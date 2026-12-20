@@ -131,7 +131,9 @@ jobs:
           "$GODOT" --headless --path . --import > import.log 2>&1 || true
           # 只產生專案時 Godot 的結束碼不準，看檔案和紀錄
           "$GODOT" --headless --path . --export-release iOS build/homerun.ipa > export.log 2>&1 || true
-          grep -E -A4 "ERROR|AdMob" import.log export.log | head -80 || true
+          for log in import.log export.log; do
+            echo "== $log"; grep -E -A4 "ERROR|AdMob" "$log" | head -80 || true
+          done
           if grep -E "Project export for preset .* failed" export.log; then exit 1; fi
           plutil -lint build/homerun.xcodeproj/project.pbxproj
           # Godot 會留下三個空白的權限說明。遊戲不用相機、麥克風、相簿，拿掉才不會被 Apple 退
