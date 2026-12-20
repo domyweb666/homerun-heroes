@@ -7,4 +7,4 @@ Godot 4.7.2 做的 iPhone 直式棒球遊戲。投手一直投，抓準時機點
 - 音效：[Helton Yan's Pixel Combat](https://heltonyan.itch.io/pixelcombat)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，有剪短、轉成單聲道
 - 音樂：AlkaKrab
 
-程式和圖保留所有權利。`addons/admob` 是 Poing Studios 的外掛（MIT 授權）。
+程式和圖保留所有權利。`addons/admob` 是 Poing Studios 的外掛（MIT 授權）。字型是[思源黑體](https://github.com/notofonts/noto-cjk)裁成常用字的版本，授權 [SIL OFL 1.1](https://openfontlicense.org)。

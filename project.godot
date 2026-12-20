@@ -27,7 +27,7 @@ window/handheld/orientation=1
 
 [gui]
 
-theme/custom_font="res://default_font.tres"
+theme/custom_font="res://features/batting/game_font.ttf"
 
 [input_devices]
 

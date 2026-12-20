@@ -131,9 +131,16 @@ jobs:
           "$GODOT" --headless --path . --import > import.log 2>&1 || true
           # 只產生專案時 Godot 的結束碼不準，看檔案和紀錄
           "$GODOT" --headless --path . --export-release iOS build/homerun.ipa > export.log 2>&1 || true
-          grep -E -A4 "ERROR|AdMob" import.log export.log || true
+          grep -E -A4 "ERROR|AdMob" import.log export.log | head -80 || true
           if grep -E "Project export for preset .* failed" export.log; then exit 1; fi
           plutil -lint build/homerun.xcodeproj/project.pbxproj
+          # Godot 會留下三個空白的權限說明。遊戲不用相機、麥克風、相簿，拿掉才不會被 Apple 退
+          PLIST=build/homerun/homerun-Info.plist
+          for k in NSCameraUsageDescription NSMicrophoneUsageDescription NSPhotoLibraryUsageDescription; do
+            if V="$(/usr/libexec/PlistBuddy -c "Print :$k" "$PLIST" 2>/dev/null)" && [ -z "$V" ]; then
+              /usr/libexec/PlistBuddy -c "Delete :$k" "$PLIST"
+            fi
+          done
 
       - name: 只編譯（不簽章）
         if: ${{ inputs.compile_only }}
@@ -148,6 +155,10 @@ jobs:
           set -euo pipefail
           APP="$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphoneos/*.app | head -1)"
           du -sh "$APP"
+          echo "== 用到權限的程式"; for b in "$APP/homerun" "$APP"/Frameworks/*.framework/*; do
+            if file "$b" | grep -q Mach-O; then echo "$b: $(nm -u "$b" 2>/dev/null | grep -oE 'AVCapture[A-Za-z]*|PHPhotoLibrary|PHAsset|UIImagePickerController|ATTrackingManager' | sort -u | tr '\n' ' ')"; fi
+          done
+          echo "== 錄音"; grep -c requestRecordPermission "$APP/homerun" || true
           echo "== Info.plist"; plutil -convert xml1 -o - "$APP/Info.plist"
           find "$APP" -name PrivacyInfo.xcprivacy | while read -r f; do echo "== ${f#"$APP"/}"; plutil -convert xml1 -o - "$f"; done
 
