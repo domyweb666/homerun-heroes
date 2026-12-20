@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/batting/ball_tail.gd" id="1_tail"]
+[ext_resource type="Shader" path="res://features/batting/ball_tail.gdshader" id="2_tail_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tail"]
+render_priority = 1
+shader = ExtResource("2_tail_shader")
+
+[node name="BallTail" type="MeshInstance3D"]
+visible = false
+material_override = SubResource("ShaderMaterial_tail")
+cast_shadow = 0
+custom_aabb = AABB(-5, -2, -25, 10, 10, 32)
+script = ExtResource("1_tail")

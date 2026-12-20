@@ -1,0 +1,217 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/batting/hit_effects.gd" id="1_effects"]
+[ext_resource type="Texture2D" path="res://features/batting/ball_seams.png" id="2_ball_seams"]
+[ext_resource type="AnimationLibrary" path="res://features/batting/ball_spin.tres" id="3_ball_spin"]
+
+[sub_resource type="Gradient" id="Gradient_glow"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_glow"]
+gradient = SubResource("Gradient_glow")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glow"]
+render_priority = 4
+transparency = 1
+no_depth_test = true
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_glow")
+billboard_mode = 1
+billboard_keep_scale = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_core"]
+render_priority = 5
+transparency = 1
+no_depth_test = true
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_glow")
+billboard_mode = 1
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_glow"]
+size = Vector2(1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_core"]
+size = Vector2(0.5, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hit_ball"]
+render_priority = 5
+transparency = 1
+no_depth_test = true
+shading_mode = 0
+albedo_texture = ExtResource("2_ball_seams")
+
+[sub_resource type="SphereMesh" id="SphereMesh_hit_ball"]
+radius = 0.15
+height = 0.3
+radial_segments = 24
+rings = 12
+
+[sub_resource type="Gradient" id="Gradient_trail"]
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.9)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_trail"]
+gradient = SubResource("Gradient_trail")
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_trail"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_trail")
+texture_filter = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_trail"]
+top_radius = 0.0
+bottom_radius = 0.1
+height = 1.0
+radial_segments = 12
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ray"]
+render_priority = 3
+transparency = 1
+no_depth_test = true
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 0.9, 0.3, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ray"]
+material = SubResource("StandardMaterial3D_ray")
+size = Vector3(0.022, 0.9, 0.022)
+
+[sub_resource type="Gradient" id="Gradient_fade_out"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dust"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 0.96, 0.84, 0.9)
+albedo_texture = SubResource("GradientTexture2D_glow")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_dust"]
+material = SubResource("StandardMaterial3D_dust")
+size = Vector2(0.34, 0.34)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_swing_arc"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.78, 0.78, 0.82, 0.85)
+
+[node name="HitEffects" type="Node3D"]
+script = ExtResource("1_effects")
+
+[node name="SwingArc" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+visible = false
+material_override = SubResource("StandardMaterial3D_swing_arc")
+cast_shadow = 0
+
+[node name="Dust" type="CPUParticles3D" parent="."]
+unique_name_in_owner = true
+emitting = false
+amount = 16
+lifetime = 0.55
+one_shot = true
+explosiveness = 0.9
+mesh = SubResource("QuadMesh_dust")
+emission_shape = 1
+emission_sphere_radius = 0.45
+direction = Vector3(0, 1, 0)
+spread = 70.0
+gravity = Vector3(0, -1.5, 0)
+initial_velocity_min = 1.0
+initial_velocity_max = 2.4
+scale_amount_min = 0.5
+color_ramp = SubResource("Gradient_fade_out")
+
+[node name="Rays" type="CPUParticles3D" parent="."]
+unique_name_in_owner = true
+rotation_degrees = Vector3(90, 0, 0)
+emitting = false
+amount = 28
+lifetime = 0.4
+mesh = SubResource("BoxMesh_ray")
+particle_flag_align_y = true
+direction = Vector3(1, 0, 0)
+spread = 180.0
+flatness = 1.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 5.0
+initial_velocity_max = 9.0
+color_ramp = SubResource("Gradient_fade_out")
+
+[node name="Orb" type="Node3D" parent="."]
+unique_name_in_owner = true
+visible = false
+
+[node name="OrbGlow" type="MeshInstance3D" parent="Orb"]
+unique_name_in_owner = true
+material_override = SubResource("StandardMaterial3D_glow")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_glow")
+
+[node name="OrbCore" type="MeshInstance3D" parent="Orb"]
+unique_name_in_owner = true
+material_override = SubResource("StandardMaterial3D_core")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_core")
+
+[node name="HitBall" type="Node3D" parent="."]
+unique_name_in_owner = true
+visible = false
+
+[node name="HitBallTrail" type="Node3D" parent="HitBall"]
+unique_name_in_owner = true
+
+[node name="TrailMesh" type="MeshInstance3D" parent="HitBall/HitBallTrail"]
+unique_name_in_owner = true
+position = Vector3(0, 0, 0.5)
+rotation_degrees = Vector3(90, 0, 0)
+material_override = SubResource("StandardMaterial3D_trail")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_trail")
+
+[node name="HitBallGlow" type="MeshInstance3D" parent="HitBall"]
+material_override = SubResource("StandardMaterial3D_glow")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_glow")
+
+[node name="HitBallCore" type="MeshInstance3D" parent="HitBall"]
+material_override = SubResource("StandardMaterial3D_hit_ball")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_hit_ball")
+
+[node name="HitBallSpin" type="AnimationPlayer" parent="HitBall"]
+root_node = NodePath("../HitBallCore")
+callback_mode_process = 0
+libraries/ = ExtResource("3_ball_spin")
+autoplay = &"spin"
+
+[node name="Surprise" type="Label3D" parent="."]
+unique_name_in_owner = true
+visible = false
+pixel_size = 0.008
+billboard = 1
+no_depth_test = true
+render_priority = 6
+outline_render_priority = 5
+modulate = Color(1, 0.2, 0.15, 1)
+outline_modulate = Color(1, 0.92, 0.3, 1)
+text = "！"
+font_size = 160
+outline_size = 48

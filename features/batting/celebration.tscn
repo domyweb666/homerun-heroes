@@ -1,0 +1,254 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/batting/celebration.gd" id="1_celebration"]
+[ext_resource type="Shader" path="res://features/batting/firework.gdshader" id="2_firework"]
+[ext_resource type="Shader" path="res://features/batting/confetti.gdshader" id="3_confetti"]
+[ext_resource type="PackedScene" path="res://features/batting/batting_sound.tscn" id="4_sound"]
+
+[sub_resource type="SystemFont" id="SystemFont_board"]
+font_names = PackedStringArray("Microsoft JhengHei", "PingFang TC", "Heiti TC", "Noto Sans CJK TC", "sans-serif")
+font_weight = 800
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_board_flash"]
+shading_mode = 0
+albedo_color = Color(0.86, 0.16, 0.14, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_board_flash"]
+material = SubResource("StandardMaterial3D_board_flash")
+size = Vector2(23, 10)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_firework"]
+render_priority = 1
+shader = ExtResource("2_firework")
+
+[sub_resource type="QuadMesh" id="QuadMesh_firework"]
+material = SubResource("ShaderMaterial_firework")
+size = Vector2(2, 2)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_confetti"]
+shader = ExtResource("3_confetti")
+
+[sub_resource type="QuadMesh" id="QuadMesh_confetti"]
+material = SubResource("ShaderMaterial_confetti")
+size = Vector2(0.1, 0.18)
+
+[sub_resource type="Gradient" id="Gradient_confetti"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.2, 0.4, 0.6, 0.8)
+colors = PackedColorArray(1, 0.82, 0.1, 1, 1, 0.27, 0.3, 1, 1, 0.55, 0.1, 1, 0.66, 0.4, 1, 1, 1, 1, 1, 1)
+
+[sub_resource type="Curve" id="Curve_confetti_size"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.75, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[node name="Celebration" type="Node3D"]
+script = ExtResource("1_celebration")
+
+[node name="Board" type="Node3D" parent="."]
+position = Vector3(0, 12, -123.4)
+
+[node name="BoardFlash" type="MeshInstance3D" parent="Board"]
+unique_name_in_owner = true
+visible = false
+cast_shadow = 0
+mesh = SubResource("QuadMesh_board_flash")
+
+[node name="BoardScore" type="Label3D" parent="Board"]
+unique_name_in_owner = true
+position = Vector3(0, 1.2, 0.2)
+pixel_size = 0.036
+modulate = Color(1, 0.92, 0.3, 1)
+outline_modulate = Color(0.05, 0.05, 0.08, 1)
+text = "0"
+font = SubResource("SystemFont_board")
+font_size = 256
+outline_size = 24
+
+[node name="BoardTitle" type="Label3D" parent="Board"]
+unique_name_in_owner = true
+position = Vector3(0, -3.9, 0.2)
+pixel_size = 0.018
+modulate = Color(0.85, 0.87, 0.93, 1)
+outline_modulate = Color(0.05, 0.05, 0.08, 1)
+text = "分數"
+font = SubResource("SystemFont_board")
+font_size = 128
+outline_size = 12
+
+[node name="BoardMessage" type="Label3D" parent="Board"]
+unique_name_in_owner = true
+visible = false
+position = Vector3(0.4, 0.6, 0.2)
+pixel_size = 0.0178
+modulate = Color(1, 0.92, 0.3, 1)
+outline_modulate = Color(0.05, 0.05, 0.08, 1)
+text = "全壘打！"
+font = SubResource("SystemFont_board")
+font_size = 256
+outline_size = 48
+
+[node name="ConfettiLeft" type="CPUParticles3D" parent="."]
+unique_name_in_owner = true
+visible = false
+position = Vector3(-2.15, 0.7, -4)
+cast_shadow = 0
+emitting = false
+amount = 30
+lifetime = 0.82
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("QuadMesh_confetti")
+emission_shape = 1
+emission_sphere_radius = 0.15
+direction = Vector3(0.35, 1, 0)
+spread = 16.0
+gravity = Vector3(0, -7, 0)
+initial_velocity_min = 2.8
+initial_velocity_max = 5.4
+angular_velocity_min = -900.0
+angular_velocity_max = 900.0
+angle_max = 360.0
+scale_amount_min = 0.9
+scale_amount_max = 1.4
+scale_amount_curve = SubResource("Curve_confetti_size")
+color_initial_ramp = SubResource("Gradient_confetti")
+
+[node name="ConfettiRight" type="CPUParticles3D" parent="."]
+unique_name_in_owner = true
+visible = false
+position = Vector3(2.15, 0.7, -4)
+cast_shadow = 0
+emitting = false
+amount = 30
+lifetime = 0.82
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("QuadMesh_confetti")
+emission_shape = 1
+emission_sphere_radius = 0.15
+direction = Vector3(-0.35, 1, 0)
+spread = 16.0
+gravity = Vector3(0, -7, 0)
+initial_velocity_min = 2.8
+initial_velocity_max = 5.4
+angular_velocity_min = -900.0
+angular_velocity_max = 900.0
+angle_max = 360.0
+scale_amount_min = 0.9
+scale_amount_max = 1.4
+scale_amount_curve = SubResource("Curve_confetti_size")
+color_initial_ramp = SubResource("Gradient_confetti")
+
+[node name="ConfettiRain" type="CPUParticles3D" parent="."]
+unique_name_in_owner = true
+visible = false
+position = Vector3(0, 4.4, -5)
+cast_shadow = 0
+emitting = false
+amount = 70
+lifetime = 1.3
+one_shot = true
+explosiveness = 0.4
+mesh = SubResource("QuadMesh_confetti")
+emission_shape = 3
+emission_box_extents = Vector3(1.7, 0.3, 1.5)
+direction = Vector3(0, -1, 0)
+spread = 25.0
+gravity = Vector3(0, -1.5, 0)
+initial_velocity_min = 1.8
+initial_velocity_max = 3.2
+angular_velocity_min = -500.0
+angular_velocity_max = 500.0
+angle_max = 360.0
+scale_amount_min = 0.5
+scale_amount_max = 0.8
+scale_amount_curve = SubResource("Curve_confetti_size")
+color_initial_ramp = SubResource("Gradient_confetti")
+
+[node name="Sound" parent="." instance=ExtResource("4_sound")]
+unique_name_in_owner = true
+
+[node name="Fireworks" type="Node3D" parent="."]
+unique_name_in_owner = true
+position = Vector3(0, 0, -122)
+
+[node name="Firework1" type="MeshInstance3D" parent="Fireworks"]
+visible = false
+position = Vector3(-9, 26, 0)
+scale = Vector3(7, 7, 1)
+cast_shadow = 0
+instance_shader_parameters/long_color = Color(1, 0.82, 0.1, 1)
+instance_shader_parameters/short_color = Color(1, 0.27, 0.3, 1)
+mesh = SubResource("QuadMesh_firework")
+
+[node name="Firework2" type="MeshInstance3D" parent="Fireworks"]
+visible = false
+position = Vector3(10, 27, 0)
+scale = Vector3(7.5, 7.5, 1)
+cast_shadow = 0
+instance_shader_parameters/long_color = Color(1, 0.5, 0.75, 1)
+instance_shader_parameters/short_color = Color(0.66, 0.4, 1, 1)
+mesh = SubResource("QuadMesh_firework")
+
+[node name="Firework3" type="MeshInstance3D" parent="Fireworks"]
+visible = false
+position = Vector3(-16, 16, 0)
+scale = Vector3(5, 5, 1)
+cast_shadow = 0
+instance_shader_parameters/long_color = Color(1, 0.55, 0.1, 1)
+instance_shader_parameters/short_color = Color(1, 0.82, 0.1, 1)
+mesh = SubResource("QuadMesh_firework")
+
+[node name="Firework4" type="MeshInstance3D" parent="Fireworks"]
+visible = false
+position = Vector3(1, 28.5, 0)
+scale = Vector3(8, 8, 1)
+cast_shadow = 0
+instance_shader_parameters/long_color = Color(1, 0.27, 0.3, 1)
+instance_shader_parameters/short_color = Color(1, 0.82, 0.1, 1)
+mesh = SubResource("QuadMesh_firework")
+
+[node name="Firework5" type="MeshInstance3D" parent="Fireworks"]
+visible = false
+position = Vector3(16, 15, 0)
+scale = Vector3(5, 5, 1)
+cast_shadow = 0
+instance_shader_parameters/long_color = Color(0.66, 0.4, 1, 1)
+instance_shader_parameters/short_color = Color(1, 0.5, 0.75, 1)
+mesh = SubResource("QuadMesh_firework")
+
+[node name="Firework6" type="MeshInstance3D" parent="Fireworks"]
+visible = false
+position = Vector3(-10, 27.5, 0)
+scale = Vector3(7.5, 7.5, 1)
+cast_shadow = 0
+instance_shader_parameters/long_color = Color(1, 0.5, 0.75, 1)
+instance_shader_parameters/short_color = Color(1, 0.55, 0.1, 1)
+mesh = SubResource("QuadMesh_firework")
+
+[node name="Firework7" type="MeshInstance3D" parent="Fireworks"]
+visible = false
+position = Vector3(9, 25.5, 0)
+scale = Vector3(7, 7, 1)
+cast_shadow = 0
+instance_shader_parameters/long_color = Color(1, 0.82, 0.1, 1)
+instance_shader_parameters/short_color = Color(1, 0.55, 0.1, 1)
+mesh = SubResource("QuadMesh_firework")
+
+[node name="Firework8" type="MeshInstance3D" parent="Fireworks"]
+visible = false
+position = Vector3(-15, 20, 0)
+scale = Vector3(5.5, 5.5, 1)
+cast_shadow = 0
+instance_shader_parameters/long_color = Color(1, 0.27, 0.3, 1)
+instance_shader_parameters/short_color = Color(1, 0.82, 0.1, 1)
+mesh = SubResource("QuadMesh_firework")
+
+[node name="Firework9" type="MeshInstance3D" parent="Fireworks"]
+visible = false
+position = Vector3(1, 27, 0)
+scale = Vector3(9, 9, 1)
+cast_shadow = 0
+instance_shader_parameters/long_color = Color(1, 0.82, 0.1, 1)
+instance_shader_parameters/short_color = Color(1, 0.5, 0.75, 1)
+mesh = SubResource("QuadMesh_firework")

@@ -1,0 +1,308 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/batting/batting.gd" id="1_batting"]
+[ext_resource type="Script" path="res://features/batting/field_view.gd" id="2_field_view"]
+[ext_resource type="Script" path="res://features/batting/batting_camera.gd" id="3_camera"]
+[ext_resource type="PackedScene" path="res://features/batting/batting_hud.tscn" id="4_hud"]
+[ext_resource type="PackedScene" path="res://features/batting/stadium.glb" id="5_stadium"]
+[ext_resource type="PackedScene" path="res://features/batting/batter_sprite.tscn" id="6_batter"]
+[ext_resource type="PackedScene" path="res://features/batting/pitcher_sprite.tscn" id="11_pitcher_sprite"]
+[ext_resource type="Shader" path="res://features/batting/timing_ring.gdshader" id="8_ring_shader"]
+[ext_resource type="PackedScene" path="res://features/batting/hit_effects.tscn" id="9_hit_effects"]
+[ext_resource type="Texture2D" path="res://features/batting/ball_seams.png" id="12_ball_seams"]
+[ext_resource type="AnimationLibrary" path="res://features/batting/ball_spin.tres" id="13_ball_spin"]
+[ext_resource type="PackedScene" path="res://features/batting/celebration.tscn" id="14_celebration"]
+[ext_resource type="PackedScene" path="res://features/batting/ball_tail.tscn" id="15_ball_tail"]
+[ext_resource type="Script" path="res://features/batting/pitched_ball.gd" id="16_pitched_ball"]
+[ext_resource type="PackedScene" path="res://features/batting/batting_sound.tscn" id="17_sound"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tap_area"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_night"]
+sky_top_color = Color(0.02, 0.03, 0.1, 1)
+sky_horizon_color = Color(0.13, 0.16, 0.34, 1)
+sky_curve = 0.2
+ground_bottom_color = Color(0.02, 0.03, 0.08, 1)
+ground_horizon_color = Color(0.13, 0.16, 0.34, 1)
+
+[sub_resource type="Sky" id="Sky_night"]
+sky_material = SubResource("ProceduralSkyMaterial_night")
+
+[sub_resource type="Environment" id="Environment_night"]
+background_mode = 2
+sky = SubResource("Sky_night")
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.68, 0.9, 1)
+ambient_light_energy = 0.75
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ball"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("12_ball_seams")
+
+[sub_resource type="SphereMesh" id="SphereMesh_ball"]
+material = SubResource("StandardMaterial3D_ball")
+radius = 0.06
+height = 0.12
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shadow"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.03, 0.06, 0.03, 0.62)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_shadow"]
+material = SubResource("StandardMaterial3D_shadow")
+top_radius = 0.15
+bottom_radius = 0.15
+height = 0.002
+radial_segments = 20
+rings = 1
+cap_bottom = false
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_zone_frame"]
+shading_mode = 0
+albedo_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_zone_line"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 1, 1, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_frame_horizontal"]
+material = SubResource("StandardMaterial3D_zone_frame")
+size = Vector3(0.434, 0.014, 0.004)
+
+[sub_resource type="BoxMesh" id="BoxMesh_frame_vertical"]
+material = SubResource("StandardMaterial3D_zone_frame")
+size = Vector3(0.014, 0.434, 0.004)
+
+[sub_resource type="BoxMesh" id="BoxMesh_line_horizontal"]
+material = SubResource("StandardMaterial3D_zone_line")
+size = Vector3(0.42, 0.007, 0.002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_line_vertical"]
+material = SubResource("StandardMaterial3D_zone_line")
+size = Vector3(0.007, 0.42, 0.002)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_marker"]
+render_priority = 2
+shader = ExtResource("8_ring_shader")
+shader_parameter/ring_color = Color(0.25, 1, 0.85, 0.75)
+shader_parameter/radius_uv = 0.4
+shader_parameter/width_uv = 0.2
+shader_parameter/fill_alpha = 0.3
+
+[sub_resource type="QuadMesh" id="QuadMesh_marker"]
+size = Vector2(0.135, 0.135)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_marker_cross"]
+render_priority = 3
+transparency = 1
+no_depth_test = true
+shading_mode = 0
+albedo_color = Color(1, 1, 1, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cross_horizontal"]
+material = SubResource("StandardMaterial3D_marker_cross")
+size = Vector3(0.04, 0.007, 0.002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cross_vertical"]
+material = SubResource("StandardMaterial3D_marker_cross")
+size = Vector3(0.007, 0.04, 0.002)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_timing_ring"]
+render_priority = 4
+shader = ExtResource("8_ring_shader")
+shader_parameter/fill_alpha = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_timing_ring"]
+size = Vector2(1, 1)
+
+[node name="Batting" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_batting")
+
+[node name="FieldView" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2_field_view")
+
+[node name="NightSky" type="WorldEnvironment" parent="FieldView"]
+environment = SubResource("Environment_night")
+
+[node name="StadiumLight" type="DirectionalLight3D" parent="FieldView"]
+rotation_degrees = Vector3(-52, 28, 0)
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 1.1
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 40.0
+sky_mode = 1
+
+[node name="Camera" type="Camera3D" parent="FieldView"]
+unique_name_in_owner = true
+current = true
+script = ExtResource("3_camera")
+
+[node name="Stadium" parent="FieldView" instance=ExtResource("5_stadium")]
+unique_name_in_owner = true
+
+[node name="Pitcher" parent="FieldView" instance=ExtResource("11_pitcher_sprite")]
+unique_name_in_owner = true
+position = Vector3(0, 0.25, -17.6)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Batter" parent="FieldView" instance=ExtResource("6_batter")]
+unique_name_in_owner = true
+position = Vector3(-1, 0, 0.3)
+
+[node name="Fielders" type="Node3D" parent="FieldView"]
+unique_name_in_owner = true
+
+[node name="FielderLeft" parent="FieldView/Fielders" instance=ExtResource("11_pitcher_sprite")]
+position = Vector3(-6.5, 0, -30)
+
+[node name="FielderCenter" parent="FieldView/Fielders" instance=ExtResource("11_pitcher_sprite")]
+position = Vector3(-5, 0, -75)
+
+[node name="FielderRight" parent="FieldView/Fielders" instance=ExtResource("11_pitcher_sprite")]
+position = Vector3(2.5, 0, -31)
+
+[node name="BallShadow" type="MeshInstance3D" parent="FieldView"]
+unique_name_in_owner = true
+visible = false
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_shadow")
+
+[node name="StrikeZone" type="Node3D" parent="FieldView"]
+unique_name_in_owner = true
+position = Vector3(0, 0.64, 0)
+
+[node name="ZoneFrameTop" type="MeshInstance3D" parent="FieldView/StrikeZone"]
+position = Vector3(0, 0.21, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_frame_horizontal")
+
+[node name="ZoneFrameBottom" type="MeshInstance3D" parent="FieldView/StrikeZone"]
+position = Vector3(0, -0.21, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_frame_horizontal")
+
+[node name="ZoneFrameLeft" type="MeshInstance3D" parent="FieldView/StrikeZone"]
+position = Vector3(-0.21, 0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_frame_vertical")
+
+[node name="ZoneFrameRight" type="MeshInstance3D" parent="FieldView/StrikeZone"]
+position = Vector3(0.21, 0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_frame_vertical")
+
+[node name="ZoneLineH1" type="MeshInstance3D" parent="FieldView/StrikeZone"]
+position = Vector3(0, 0.07, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_line_horizontal")
+
+[node name="ZoneLineH2" type="MeshInstance3D" parent="FieldView/StrikeZone"]
+position = Vector3(0, -0.07, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_line_horizontal")
+
+[node name="ZoneLineV1" type="MeshInstance3D" parent="FieldView/StrikeZone"]
+position = Vector3(-0.07, 0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_line_vertical")
+
+[node name="ZoneLineV2" type="MeshInstance3D" parent="FieldView/StrikeZone"]
+position = Vector3(0.07, 0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_line_vertical")
+
+[node name="TargetMarker" type="Node3D" parent="FieldView"]
+unique_name_in_owner = true
+visible = false
+
+[node name="MarkerDisc" type="MeshInstance3D" parent="FieldView/TargetMarker"]
+unique_name_in_owner = true
+material_override = SubResource("ShaderMaterial_marker")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_marker")
+
+[node name="MarkerCrossH" type="MeshInstance3D" parent="FieldView/TargetMarker"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cross_horizontal")
+
+[node name="MarkerCrossV" type="MeshInstance3D" parent="FieldView/TargetMarker"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cross_vertical")
+
+[node name="TimingRing" type="MeshInstance3D" parent="FieldView"]
+unique_name_in_owner = true
+visible = false
+material_override = SubResource("ShaderMaterial_timing_ring")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_timing_ring")
+
+[node name="BallFrame" type="Node3D" parent="FieldView"]
+unique_name_in_owner = true
+script = ExtResource("16_pitched_ball")
+
+[node name="Ball" type="MeshInstance3D" parent="FieldView/BallFrame"]
+unique_name_in_owner = true
+visible = false
+cast_shadow = 0
+mesh = SubResource("SphereMesh_ball")
+
+[node name="BallTail" parent="FieldView" instance=ExtResource("15_ball_tail")]
+unique_name_in_owner = true
+
+[node name="BallSpin" type="AnimationPlayer" parent="FieldView"]
+root_node = NodePath("../BallFrame/Ball")
+callback_mode_process = 0
+libraries/ = ExtResource("13_ball_spin")
+autoplay = &"spin"
+
+[node name="HitEffects" parent="FieldView" instance=ExtResource("9_hit_effects")]
+unique_name_in_owner = true
+
+[node name="Celebration" parent="FieldView" instance=ExtResource("14_celebration")]
+unique_name_in_owner = true
+
+[node name="Hud" parent="." instance=ExtResource("4_hud")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="TapArea" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+theme_override_styles/focus = SubResource("StyleBoxEmpty_tap_area")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_tap_area")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_tap_area")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_tap_area")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_tap_area")
+flat = true
+
+[node name="Sound" parent="." instance=ExtResource("17_sound")]
+unique_name_in_owner = true
+
+[node name="PrepareTimer" type="Timer" parent="."]
+unique_name_in_owner = true
+process_callback = 0
+one_shot = true
+
+[node name="ResultTimer" type="Timer" parent="."]
+unique_name_in_owner = true
+process_callback = 0
+one_shot = true

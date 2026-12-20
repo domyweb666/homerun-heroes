@@ -1,0 +1,1118 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/batting/round_over.gd" id="1_round_over"]
+[ext_resource type="Texture2D" path="res://features/batting/batter_sprite_atlas.png" id="2_batter"]
+[ext_resource type="PackedScene" path="res://features/batting/batting_sound.tscn" id="3_sound"]
+
+[sub_resource type="StyleBoxFlat" id="Box_tile"]
+bg_color = Color(0.11, 0.12, 0.17, 0.85)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+corner_detail = 16
+
+[sub_resource type="StyleBoxFlat" id="Box_disc"]
+bg_color = Color(0.2, 0.22, 0.31, 1)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(0.32, 0.34, 0.42, 1)
+corner_radius_top_left = 70
+corner_radius_top_right = 70
+corner_radius_bottom_right = 70
+corner_radius_bottom_left = 70
+corner_detail = 16
+
+[sub_resource type="StyleBoxFlat" id="Box_gold"]
+bg_color = Color(0.93, 0.66, 0.1, 1)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(1, 0.92, 0.3, 1)
+corner_radius_top_left = 70
+corner_radius_top_right = 70
+corner_radius_bottom_right = 70
+corner_radius_bottom_left = 70
+corner_detail = 16
+
+[sub_resource type="StyleBoxFlat" id="Box_new"]
+bg_color = Color(0.86, 0.27, 0.2, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+corner_detail = 16
+
+[sub_resource type="StyleBoxFlat" id="Box_retry"]
+bg_color = Color(0.86, 0.27, 0.2, 1)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 80
+corner_radius_top_right = 80
+corner_radius_bottom_right = 80
+corner_radius_bottom_left = 80
+corner_detail = 16
+
+[sub_resource type="StyleBoxFlat" id="Box_retry_pressed"]
+bg_color = Color(0.6, 0.16, 0.12, 1)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 80
+corner_radius_top_right = 80
+corner_radius_bottom_right = 80
+corner_radius_bottom_left = 80
+corner_detail = 16
+
+[sub_resource type="Gradient" id="Gradient_confetti"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.25, 0.5, 0.75)
+colors = PackedColorArray(1, 0.92, 0.3, 1, 0.9, 0.3, 0.25, 1, 0.35, 0.75, 1, 1, 1, 1, 1, 1)
+
+[node name="RoundOver" type="CanvasLayer"]
+visible = false
+script = ExtResource("1_round_over")
+
+[node name="Sound" parent="." instance=ExtResource("3_sound")]
+unique_name_in_owner = true
+
+[node name="Background" type="ColorRect" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.07, 0.17, 1)
+
+[node name="Content" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -540.0
+offset_top = -960.0
+offset_right = 540.0
+offset_bottom = 960.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Rays" type="Polygon2D" parent="Content"]
+unique_name_in_owner = true
+position = Vector2(540, 560)
+color = Color(0.09, 0.12, 0.26, 1)
+polygon = PackedVector2Array(0, 0, 2181.2, -287.2, 2181.2, 287.2, 2032.5, 841.9, 1745.4, 1339.3, 1339.3, 1745.4, 841.9, 2032.5, 287.2, 2181.2, -287.2, 2181.2, -841.9, 2032.5, -1339.3, 1745.4, -1745.4, 1339.3, -2032.5, 841.9, -2181.2, 287.2, -2181.2, -287.2, -2032.5, -841.9, -1745.4, -1339.3, -1339.3, -1745.4, -841.9, -2032.5, -287.2, -2181.2, 287.2, -2181.2, 841.9, -2032.5, 1339.3, -1745.4, 1745.4, -1339.3, 2032.5, -841.9)
+polygons = [PackedInt32Array(0, 1, 2), PackedInt32Array(0, 3, 4), PackedInt32Array(0, 5, 6), PackedInt32Array(0, 7, 8), PackedInt32Array(0, 9, 10), PackedInt32Array(0, 11, 12), PackedInt32Array(0, 13, 14), PackedInt32Array(0, 15, 16), PackedInt32Array(0, 17, 18), PackedInt32Array(0, 19, 20), PackedInt32Array(0, 21, 22), PackedInt32Array(0, 23, 24)]
+
+[node name="Confetti" type="CPUParticles2D" parent="Content"]
+unique_name_in_owner = true
+position = Vector2(540, -60)
+emitting = false
+amount = 90
+lifetime = 3.5
+one_shot = true
+explosiveness = 0.35
+emission_shape = 3
+emission_rect_extents = Vector2(540, 40)
+direction = Vector2(0, 1)
+spread = 30.0
+gravity = Vector2(0, 420)
+initial_velocity_min = 120.0
+initial_velocity_max = 480.0
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+angle_max = 360.0
+scale_amount_min = 14.0
+scale_amount_max = 26.0
+color_initial_ramp = SubResource("Gradient_confetti")
+
+[node name="TitleLabel" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 90.0
+offset_right = 1080.0
+offset_bottom = 280.0
+rotation = -0.06
+pivot_offset = Vector2(540, 95)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.15, 1)
+theme_override_constants/outline_size = 40
+theme_override_font_sizes/font_size = 140
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Batter" type="Sprite2D" parent="Content"]
+unique_name_in_owner = true
+position = Vector2(230, 580)
+scale = Vector2(1.05, 1.05)
+texture = ExtResource("2_batter")
+region_enabled = true
+region_rect = Rect2(632, 538, 282, 518)
+
+[node name="ScoreTitle" type="Label" parent="Content"]
+layout_mode = 0
+offset_left = 400.0
+offset_top = 320.0
+offset_right = 1040.0
+offset_bottom = 390.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.15, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 52
+text = "這一輪得分"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FinalScoreLabel" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 400.0
+offset_top = 380.0
+offset_right = 1040.0
+offset_bottom = 700.0
+pivot_offset = Vector2(320, 160)
+theme_override_colors/font_color = Color(1, 0.92, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.15, 1)
+theme_override_constants/outline_size = 40
+theme_override_font_sizes/font_size = 280
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BestLabel" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 400.0
+offset_top = 710.0
+offset_right = 1040.0
+offset_bottom = 790.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.15, 1)
+theme_override_constants/outline_size = 16
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HitTile" type="Panel" parent="Content"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 880.0
+offset_right = 360.0
+offset_bottom = 1030.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_tile")
+
+[node name="HitTitle" type="Label" parent="Content"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 888.0
+offset_right = 360.0
+offset_bottom = 938.0
+theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
+theme_override_font_sizes/font_size = 38
+text = "安打"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HitValue" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 40.0
+offset_top = 932.0
+offset_right = 360.0
+offset_bottom = 1026.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 76
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HomeRunTile" type="Panel" parent="Content"]
+layout_mode = 0
+offset_left = 380.0
+offset_top = 880.0
+offset_right = 700.0
+offset_bottom = 1030.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_tile")
+
+[node name="HomeRunTitle" type="Label" parent="Content"]
+layout_mode = 0
+offset_left = 380.0
+offset_top = 888.0
+offset_right = 700.0
+offset_bottom = 938.0
+theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
+theme_override_font_sizes/font_size = 38
+text = "全壘打"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HomeRunValue" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 380.0
+offset_top = 932.0
+offset_right = 700.0
+offset_bottom = 1026.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 76
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PitchTile" type="Panel" parent="Content"]
+layout_mode = 0
+offset_left = 720.0
+offset_top = 880.0
+offset_right = 1040.0
+offset_bottom = 1030.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_tile")
+
+[node name="PitchTitle" type="Label" parent="Content"]
+layout_mode = 0
+offset_left = 720.0
+offset_top = 888.0
+offset_right = 1040.0
+offset_bottom = 938.0
+theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
+theme_override_font_sizes/font_size = 38
+text = "球數"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PitchValue" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 720.0
+offset_top = 932.0
+offset_right = 1040.0
+offset_bottom = 1026.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 76
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MedalPanel" type="Panel" parent="Content"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 1050.0
+offset_right = 1040.0
+offset_bottom = 1640.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_tile")
+
+[node name="MedalCountLabel" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 80.0
+offset_top = 1062.0
+offset_right = 480.0
+offset_bottom = 1132.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 46
+vertical_alignment = 1
+
+[node name="NewMedalLabel" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 480.0
+offset_top = 1062.0
+offset_right = 1000.0
+offset_bottom = 1132.0
+theme_override_colors/font_color = Color(1, 0.92, 0.3, 1)
+theme_override_font_sizes/font_size = 46
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Medals" type="Control" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 40.0
+offset_top = 1140.0
+offset_right = 1040.0
+offset_bottom = 1640.0
+mouse_filter = 2
+
+[node name="FirstHit" type="Control" parent="Content/Medals"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 0.0
+offset_right = 255.0
+offset_bottom = 240.0
+pivot_offset = Vector2(122.5, 72)
+mouse_filter = 2
+
+[node name="Disc" type="Panel" parent="Content/Medals/FirstHit"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 2.0
+offset_right = 192.0
+offset_bottom = 142.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_disc")
+
+[node name="GoldDisc" type="Panel" parent="Content/Medals/FirstHit"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 2.0
+offset_right = 192.0
+offset_bottom = 142.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_gold")
+
+[node name="Number" type="Label" parent="Content/Medals/FirstHit"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 12.0
+offset_right = 192.0
+offset_bottom = 88.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 62
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Unit" type="Label" parent="Content/Medals/FirstHit"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 82.0
+offset_right = 192.0
+offset_bottom = 124.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Content/Medals/FirstHit"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 146.0
+offset_right = 245.0
+offset_bottom = 192.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Progress" type="Label" parent="Content/Medals/FirstHit"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 190.0
+offset_right = 245.0
+offset_bottom = 232.0
+theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NewTag" type="Panel" parent="Content/Medals/FirstHit"]
+layout_mode = 0
+offset_left = 164.0
+offset_top = -6.0
+offset_right = 234.0
+offset_bottom = 44.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_new")
+
+[node name="NewText" type="Label" parent="Content/Medals/FirstHit/NewTag"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 70.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 34
+text = "新"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FirstHomeRun" type="Control" parent="Content/Medals"]
+layout_mode = 0
+offset_left = 255.0
+offset_top = 0.0
+offset_right = 500.0
+offset_bottom = 240.0
+pivot_offset = Vector2(122.5, 72)
+mouse_filter = 2
+
+[node name="Disc" type="Panel" parent="Content/Medals/FirstHomeRun"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 2.0
+offset_right = 192.0
+offset_bottom = 142.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_disc")
+
+[node name="GoldDisc" type="Panel" parent="Content/Medals/FirstHomeRun"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 2.0
+offset_right = 192.0
+offset_bottom = 142.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_gold")
+
+[node name="Number" type="Label" parent="Content/Medals/FirstHomeRun"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 12.0
+offset_right = 192.0
+offset_bottom = 88.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 62
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Unit" type="Label" parent="Content/Medals/FirstHomeRun"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 82.0
+offset_right = 192.0
+offset_bottom = 124.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Content/Medals/FirstHomeRun"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 146.0
+offset_right = 245.0
+offset_bottom = 192.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Progress" type="Label" parent="Content/Medals/FirstHomeRun"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 190.0
+offset_right = 245.0
+offset_bottom = 232.0
+theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NewTag" type="Panel" parent="Content/Medals/FirstHomeRun"]
+layout_mode = 0
+offset_left = 164.0
+offset_top = -6.0
+offset_right = 234.0
+offset_bottom = 44.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_new")
+
+[node name="NewText" type="Label" parent="Content/Medals/FirstHomeRun/NewTag"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 70.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 34
+text = "新"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ThreeHomeRuns" type="Control" parent="Content/Medals"]
+layout_mode = 0
+offset_left = 500.0
+offset_top = 0.0
+offset_right = 745.0
+offset_bottom = 240.0
+pivot_offset = Vector2(122.5, 72)
+mouse_filter = 2
+
+[node name="Disc" type="Panel" parent="Content/Medals/ThreeHomeRuns"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 2.0
+offset_right = 192.0
+offset_bottom = 142.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_disc")
+
+[node name="GoldDisc" type="Panel" parent="Content/Medals/ThreeHomeRuns"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 2.0
+offset_right = 192.0
+offset_bottom = 142.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_gold")
+
+[node name="Number" type="Label" parent="Content/Medals/ThreeHomeRuns"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 12.0
+offset_right = 192.0
+offset_bottom = 88.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 62
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Unit" type="Label" parent="Content/Medals/ThreeHomeRuns"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 82.0
+offset_right = 192.0
+offset_bottom = 124.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Content/Medals/ThreeHomeRuns"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 146.0
+offset_right = 245.0
+offset_bottom = 192.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Progress" type="Label" parent="Content/Medals/ThreeHomeRuns"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 190.0
+offset_right = 245.0
+offset_bottom = 232.0
+theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NewTag" type="Panel" parent="Content/Medals/ThreeHomeRuns"]
+layout_mode = 0
+offset_left = 164.0
+offset_top = -6.0
+offset_right = 234.0
+offset_bottom = 44.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_new")
+
+[node name="NewText" type="Label" parent="Content/Medals/ThreeHomeRuns/NewTag"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 70.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 34
+text = "新"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EightHomeRuns" type="Control" parent="Content/Medals"]
+layout_mode = 0
+offset_left = 745.0
+offset_top = 0.0
+offset_right = 990.0
+offset_bottom = 240.0
+pivot_offset = Vector2(122.5, 72)
+mouse_filter = 2
+
+[node name="Disc" type="Panel" parent="Content/Medals/EightHomeRuns"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 2.0
+offset_right = 192.0
+offset_bottom = 142.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_disc")
+
+[node name="GoldDisc" type="Panel" parent="Content/Medals/EightHomeRuns"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 2.0
+offset_right = 192.0
+offset_bottom = 142.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_gold")
+
+[node name="Number" type="Label" parent="Content/Medals/EightHomeRuns"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 12.0
+offset_right = 192.0
+offset_bottom = 88.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 62
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Unit" type="Label" parent="Content/Medals/EightHomeRuns"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 82.0
+offset_right = 192.0
+offset_bottom = 124.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Content/Medals/EightHomeRuns"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 146.0
+offset_right = 245.0
+offset_bottom = 192.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Progress" type="Label" parent="Content/Medals/EightHomeRuns"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 190.0
+offset_right = 245.0
+offset_bottom = 232.0
+theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NewTag" type="Panel" parent="Content/Medals/EightHomeRuns"]
+layout_mode = 0
+offset_left = 164.0
+offset_top = -6.0
+offset_right = 234.0
+offset_bottom = 44.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_new")
+
+[node name="NewText" type="Label" parent="Content/Medals/EightHomeRuns/NewTag"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 70.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 34
+text = "新"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TenHits" type="Control" parent="Content/Medals"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 246.0
+offset_right = 255.0
+offset_bottom = 486.0
+pivot_offset = Vector2(122.5, 72)
+mouse_filter = 2
+
+[node name="Disc" type="Panel" parent="Content/Medals/TenHits"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 2.0
+offset_right = 192.0
+offset_bottom = 142.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_disc")
+
+[node name="GoldDisc" type="Panel" parent="Content/Medals/TenHits"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 2.0
+offset_right = 192.0
+offset_bottom = 142.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_gold")
+
+[node name="Number" type="Label" parent="Content/Medals/TenHits"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 12.0
+offset_right = 192.0
+offset_bottom = 88.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 62
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Unit" type="Label" parent="Content/Medals/TenHits"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 82.0
+offset_right = 192.0
+offset_bottom = 124.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Content/Medals/TenHits"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 146.0
+offset_right = 245.0
+offset_bottom = 192.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Progress" type="Label" parent="Content/Medals/TenHits"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 190.0
+offset_right = 245.0
+offset_bottom = 232.0
+theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NewTag" type="Panel" parent="Content/Medals/TenHits"]
+layout_mode = 0
+offset_left = 164.0
+offset_top = -6.0
+offset_right = 234.0
+offset_bottom = 44.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_new")
+
+[node name="NewText" type="Label" parent="Content/Medals/TenHits/NewTag"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 70.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 34
+text = "新"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TwentyRuns" type="Control" parent="Content/Medals"]
+layout_mode = 0
+offset_left = 255.0
+offset_top = 246.0
+offset_right = 500.0
+offset_bottom = 486.0
+pivot_offset = Vector2(122.5, 72)
+mouse_filter = 2
+
+[node name="Disc" type="Panel" parent="Content/Medals/TwentyRuns"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 2.0
+offset_right = 192.0
+offset_bottom = 142.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_disc")
+
+[node name="GoldDisc" type="Panel" parent="Content/Medals/TwentyRuns"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 2.0
+offset_right = 192.0
+offset_bottom = 142.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_gold")
+
+[node name="Number" type="Label" parent="Content/Medals/TwentyRuns"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 12.0
+offset_right = 192.0
+offset_bottom = 88.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 62
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Unit" type="Label" parent="Content/Medals/TwentyRuns"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 82.0
+offset_right = 192.0
+offset_bottom = 124.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Content/Medals/TwentyRuns"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 146.0
+offset_right = 245.0
+offset_bottom = 192.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Progress" type="Label" parent="Content/Medals/TwentyRuns"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 190.0
+offset_right = 245.0
+offset_bottom = 232.0
+theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NewTag" type="Panel" parent="Content/Medals/TwentyRuns"]
+layout_mode = 0
+offset_left = 164.0
+offset_top = -6.0
+offset_right = 234.0
+offset_bottom = 44.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_new")
+
+[node name="NewText" type="Label" parent="Content/Medals/TwentyRuns/NewTag"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 70.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 34
+text = "新"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ThirtyRuns" type="Control" parent="Content/Medals"]
+layout_mode = 0
+offset_left = 500.0
+offset_top = 246.0
+offset_right = 745.0
+offset_bottom = 486.0
+pivot_offset = Vector2(122.5, 72)
+mouse_filter = 2
+
+[node name="Disc" type="Panel" parent="Content/Medals/ThirtyRuns"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 2.0
+offset_right = 192.0
+offset_bottom = 142.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_disc")
+
+[node name="GoldDisc" type="Panel" parent="Content/Medals/ThirtyRuns"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 2.0
+offset_right = 192.0
+offset_bottom = 142.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_gold")
+
+[node name="Number" type="Label" parent="Content/Medals/ThirtyRuns"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 12.0
+offset_right = 192.0
+offset_bottom = 88.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 62
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Unit" type="Label" parent="Content/Medals/ThirtyRuns"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 82.0
+offset_right = 192.0
+offset_bottom = 124.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Content/Medals/ThirtyRuns"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 146.0
+offset_right = 245.0
+offset_bottom = 192.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Progress" type="Label" parent="Content/Medals/ThirtyRuns"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 190.0
+offset_right = 245.0
+offset_bottom = 232.0
+theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NewTag" type="Panel" parent="Content/Medals/ThirtyRuns"]
+layout_mode = 0
+offset_left = 164.0
+offset_top = -6.0
+offset_right = 234.0
+offset_bottom = 44.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_new")
+
+[node name="NewText" type="Label" parent="Content/Medals/ThirtyRuns/NewTag"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 70.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 34
+text = "新"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ThirtyPitches" type="Control" parent="Content/Medals"]
+layout_mode = 0
+offset_left = 745.0
+offset_top = 246.0
+offset_right = 990.0
+offset_bottom = 486.0
+pivot_offset = Vector2(122.5, 72)
+mouse_filter = 2
+
+[node name="Disc" type="Panel" parent="Content/Medals/ThirtyPitches"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 2.0
+offset_right = 192.0
+offset_bottom = 142.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_disc")
+
+[node name="GoldDisc" type="Panel" parent="Content/Medals/ThirtyPitches"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 2.0
+offset_right = 192.0
+offset_bottom = 142.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_gold")
+
+[node name="Number" type="Label" parent="Content/Medals/ThirtyPitches"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 12.0
+offset_right = 192.0
+offset_bottom = 88.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 62
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Unit" type="Label" parent="Content/Medals/ThirtyPitches"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 82.0
+offset_right = 192.0
+offset_bottom = 124.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Content/Medals/ThirtyPitches"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 146.0
+offset_right = 245.0
+offset_bottom = 192.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Progress" type="Label" parent="Content/Medals/ThirtyPitches"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 190.0
+offset_right = 245.0
+offset_bottom = 232.0
+theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NewTag" type="Panel" parent="Content/Medals/ThirtyPitches"]
+layout_mode = 0
+offset_left = 164.0
+offset_top = -6.0
+offset_right = 234.0
+offset_bottom = 44.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_new")
+
+[node name="NewText" type="Label" parent="Content/Medals/ThirtyPitches/NewTag"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 70.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 34
+text = "新"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RetryButton" type="Button" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 220.0
+offset_top = 1670.0
+offset_right = 860.0
+offset_bottom = 1830.0
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 76
+theme_override_styles/normal = SubResource("Box_retry")
+theme_override_styles/hover = SubResource("Box_retry")
+theme_override_styles/disabled = SubResource("Box_retry")
+theme_override_styles/pressed = SubResource("Box_retry_pressed")
+text = "再來一次"
+
+[node name="SaveNotice" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 1836.0
+offset_right = 1080.0
+offset_bottom = 1890.0
+theme_override_colors/font_color = Color(1, 0.6, 0.5, 1)
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+vertical_alignment = 1

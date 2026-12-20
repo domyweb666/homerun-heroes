@@ -1,0 +1,22 @@
+# Godot
+.godot/
+*.translation
+# iOS 匯出結果
+build/
+*.ipa
+*.xcarchive/
+# 簽章憑證、金鑰、解音檔的密碼，不能外流
+.secrets/
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+
+# VibeRails 暫存
+.vibe/.turn-count
+
+# 提交前檢查用的 Python 工具（gdtoolkit），照 .githooks/requirements.txt 重建
+.venv/
+
+# Godot 執行檔（從官方 4.7.2 穩定版壓縮檔解出來，不進版本庫）
+tools/godot/

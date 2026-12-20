@@ -1,0 +1,10 @@
+# 提交前檢查的腳本一定要用 LF 換行，Windows 的 CRLF 會讓 Git Bash 跑不起來。
+.githooks/* text eol=lf
+
+# GDScript 一律 LF，Windows 和 Mac 拿到的檔案才會一樣。
+*.gd text eol=lf
+
+# 雲端 Mac 上跑的腳本
+*.sh text eol=lf
+*.mjs text eol=lf
+*.yml text eol=lf
