@@ -2,7 +2,7 @@ class_name BattingCamera
 extends Camera3D
 ## 打擊畫面的鏡頭：站在本壘正後方往投手看，好球帶、本壘板、投手排在畫面左右正中間。
 ## 平常幾乎平視，球場佔滿整個畫面。
-## 打中時往擊球點推近、歪一點、震一下；定格結束跟著打出去的球抬頭。
+## 打中時往擊球點推近、歪一點、震一下；定格結束跟著打出去的球抬頭，全壘打再整個畫面震動。
 ## 擊球點在哪、球飛去哪由打擊畫面傳進來；定格幾秒問 HitEffects。
 ## 數字照 .vibe/3D改版-技術約定.md 的「鏡頭」「打中的表演」兩段，要調先改那一份。
 
@@ -28,19 +28,51 @@ const CONTACT_ZOOM_SCALE: float = 1.35
 # 參考錄影打中那一格鏡頭就已經推到位，這裡用兩格（60Hz）推過去，看得出「推」又不拖。
 const CONTACT_ZOOM_SEC: float = 0.034
 const CONTACT_ROLL_DEG: float = 3.0
-# 完美定格那 1.2 秒，鏡頭從打中的倍率慢慢再擠到這個倍率。
+# 完美定格的那段時間，鏡頭從打中的倍率慢慢再擠到這個倍率。
 const PERFECT_ZOOM_SCALE: float = 1.6
-# 震一下：鏡頭上下各偏這麼多公尺，越來越小，最後回正。每一下停這麼久。
+# 震一下：鏡頭上下各偏這麼多公尺，越來越小，最後回正。這是沒分級之前的大小，現在當基準。
 const SHAKE_OFFSETS_M: Array[float] = [0.07, -0.05, 0.03, -0.015, 0.0]
-const SHAKE_STEP_SEC: float = 0.034
+# 打出什麼震多大：基準的幾倍（多米 2026-12-22：「震動幅度會隨著越高價值越高」）。沒列在這裡的結果不推近、不震。
+const SHAKE_SCALES: Dictionary[TimingJudge.SwingResult, float] = {
+	TimingJudge.SwingResult.SINGLE: 0.6,
+	TimingJudge.SwingResult.DOUBLE: 1.2,
+	TimingJudge.SwingResult.HOME_RUN: 2.0,
+}
+# 每一下停這麼久，越值錢震越久：五下加起來約 0.17、0.25、0.33 秒。
+# 都是 60Hz 的整數格（2、3、4 格）。試過 1.5 格，每一下的最高點落在兩格中間，量到的幅度只剩六成。
+const SHAKE_STEP_SECS: Dictionary[TimingJudge.SwingResult, float] = {
+	TimingJudge.SwingResult.SINGLE: 0.034,
+	TimingJudge.SwingResult.DOUBLE: 0.05,
+	TimingJudge.SwingResult.HOME_RUN: 0.067,
+}
 # 跟球只轉到「正對著球」的這幾成：全轉過去球會停在畫面正中間，被結果大字蓋住。
-const FOLLOW_TURN_SHARE: float = 0.7
+const FOLLOW_TURN_SHARE: float = 0.42
+# 全壘打飛出去的震動。這時畫面上多半是遠處的看台和夜空，鏡頭左右上下移幾公分根本看不出來，
+# 所以主要靠轉角度，位移只讓近的打者跟著晃。單支的大小，加上連轟每多一支多多少；到上限就不再加，再大會暈。
+const HOME_RUN_SHAKE_DEG: float = 0.4
+const COMBO_SHAKE_STEP_DEG: float = 0.16
+const MAX_SHAKE_DEG: float = 1.3
+const HOME_RUN_SHAKE_SEC: float = 0.4
+const COMBO_SHAKE_STEP_SEC: float = 0.05
+# 要在 Celebration.HOME_RUN_SEC 之前停下來，下一球的鏡頭才是穩的。
+const MAX_SHAKE_SEC: float = 0.75
+# 上下、左右、歪斜各用不一樣快的波，震起來才不會像在畫圓。一秒幾下，震動不用亂數，免得動到球路的那一組。
+const SHAKE_WAVES_PER_SEC: Vector3 = Vector3(13.0, 10.0, 7.0)
+const SHAKE_ROLL_SCALE: float = 1.5
+# 角度每 1 度，鏡頭跟著移這麼多公尺。
+const SHAKE_OFFSET_M_PER_DEG: float = 0.04
 
-# 打完到下一球之間鏡頭慢慢擺回平常的位置，不用暗場遮。要比投手動之前那一秒短。
+# 打完到下一球之間鏡頭慢慢擺回平常的位置，不用暗場遮。要比 batting.gd 的 PREPARE_SEC 短。
 const RETURN_SEC: float = 0.3
 
 var _view_tween: Tween = null
 var _shake_tween: Tween = null
+# 鏡頭朝哪裡、震動偏多少分開記，最後才加起來：跟球和震動同時在動，都直接改 rotation 會互相蓋掉。
+var _view_rotation_rad: Vector3 = Vector3.ZERO:
+	set(view_rotation_rad):
+		_view_rotation_rad = view_rotation_rad
+		rotation = _view_rotation_rad + _shake_rotation_rad
+var _shake_rotation_rad: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
@@ -53,21 +85,22 @@ func reset_view() -> void:
 	_stop_tweens()
 	fov = REST_FOV_DEG
 	position = REST_POSITION_M
-	rotation_degrees = _calc_rest_rotation_deg(get_viewport().get_visible_rect().size)
-	v_offset = 0.0
+	var rest_rotation_deg := _calc_rest_rotation_deg(get_viewport().get_visible_rect().size)
+	_view_rotation_rad = rest_rotation_deg * deg_to_rad(1.0)
+	_set_shake(Vector3.ZERO)
 
 
 # 從現在的樣子慢慢回到 reset_view 的擺法。呼叫完的當下鏡頭已經在平常的位置，補間同一格才從舊的樣子開始走：
 # 投球提示的點距要照平常的鏡頭算，緊接著呼叫就算得對。
 func return_to_rest() -> void:
 	var start_fov_deg := fov
-	var start_rotation_deg := rotation_degrees
+	var start_rotation_rad := rotation
 	var start_v_offset_m := v_offset
 	reset_view()
 	_view_tween = _create_physics_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_view_tween.tween_property(self, "fov", fov, RETURN_SEC).from(start_fov_deg)
-	_view_tween.tween_property(self, "rotation_degrees", rotation_degrees, RETURN_SEC).from(
-		start_rotation_deg
+	_view_tween.tween_property(self, "_view_rotation_rad", _view_rotation_rad, RETURN_SEC).from(
+		start_rotation_rad
 	)
 	_view_tween.tween_property(self, "v_offset", v_offset, RETURN_SEC).from(start_v_offset_m)
 
@@ -99,19 +132,22 @@ static func calc_extra_drop_px(screen_size_px: Vector2) -> float:
 	)
 
 
-# 打中那一下：往擊球點推近、歪一點、震一下。完美的話接著在定格期間慢慢再往前擠。
+# 打中那一下：往擊球點推近、歪一點、震一下，震多大多久看打出什麼。全壘打接著在定格期間慢慢再往前擠。
 # 要在平常的擺法下呼叫，推近是從現在的鏡頭算起的。
-func push_in(contact_position_m: Vector3, is_perfect: bool) -> void:
+func push_in(contact_position_m: Vector3, result: TimingJudge.SwingResult) -> void:
+	if not SHAKE_SCALES.has(result):
+		push_error("打擊鏡頭：結果 %d 不是安打也不是全壘打，不推近" % result)
+		return
 	_view_tween = _create_physics_tween()
 	_tween_zoom(contact_position_m, CONTACT_ZOOM_SCALE, CONTACT_ZOOM_SEC)
-	if is_perfect:
+	if result == TimingJudge.SwingResult.HOME_RUN:
+		var squeeze_sec := HitEffects.get_stop_sec(result) - CONTACT_ZOOM_SEC
 		_view_tween.chain()
-		_tween_zoom(
-			contact_position_m, PERFECT_ZOOM_SCALE, HitEffects.PERFECT_STOP_SEC - CONTACT_ZOOM_SEC
-		)
+		_tween_zoom(contact_position_m, PERFECT_ZOOM_SCALE, squeeze_sec)
 	_shake_tween = _create_physics_tween()
 	for shake_offset_m in SHAKE_OFFSETS_M:
-		_shake_tween.chain().tween_property(self, "v_offset", shake_offset_m, SHAKE_STEP_SEC)
+		var offset_m := shake_offset_m * SHAKE_SCALES[result]
+		_shake_tween.chain().tween_property(self, "v_offset", offset_m, SHAKE_STEP_SECS[result])
 
 
 # 定格結束：鏡頭擺正，跟著打出去的球抬頭。球是先快後慢，鏡頭也先快後慢才跟得上。
@@ -119,15 +155,49 @@ func follow_ball(target_position_m: Vector3, follow_sec: float) -> void:
 	if _view_tween != null:
 		_view_tween.kill()
 	var look_rotation_rad := global_transform.looking_at(target_position_m).basis.get_euler()
-	var follow_rotation_rad := rotation.lerp(look_rotation_rad, FOLLOW_TURN_SHARE)
+	var follow_rotation_rad := _view_rotation_rad.lerp(look_rotation_rad, FOLLOW_TURN_SHARE)
 	follow_rotation_rad.z = 0.0
 	_view_tween = _create_physics_tween()
 	(
 		_view_tween
-		. tween_property(self, "rotation", follow_rotation_rad, follow_sec)
+		. tween_property(self, "_view_rotation_rad", follow_rotation_rad, follow_sec)
 		. set_trans(Tween.TRANS_SINE)
 		. set_ease(Tween.EASE_OUT)
 	)
+
+
+# 全壘打飛出去那一刻整個畫面震動，越震越小。跟 follow_ball 一起跑，誰先呼叫都可以。
+# combo_count 是全壘打連到第幾支，沒連起來是 0。
+func shake_combo(combo_count: int) -> void:
+	if _shake_tween != null:
+		_shake_tween.kill()
+	var shake_deg := calc_shake_deg(combo_count)
+	var shake_sec := calc_shake_sec(combo_count)
+	_shake_tween = _create_physics_tween()
+	_shake_tween.tween_method(_shake_at.bind(shake_deg, shake_sec), 0.0, shake_sec, shake_sec)
+
+
+static func calc_shake_deg(combo_count: int) -> float:
+	return minf(HOME_RUN_SHAKE_DEG + COMBO_SHAKE_STEP_DEG * combo_count, MAX_SHAKE_DEG)
+
+
+static func calc_shake_sec(combo_count: int) -> float:
+	return minf(HOME_RUN_SHAKE_SEC + COMBO_SHAKE_STEP_SEC * combo_count, MAX_SHAKE_SEC)
+
+
+# 震到第幾秒。最後一格剛好回到 0，不會突然彈回去。用餘弦，第一格就偏到最大，才有「被打到」的感覺。
+func _shake_at(elapsed_sec: float, shake_deg: float, shake_sec: float) -> void:
+	var remaining := 1.0 - elapsed_sec / shake_sec
+	var wave_rad := SHAKE_WAVES_PER_SEC * TAU * elapsed_sec
+	var wave := Vector3(cos(wave_rad.x), -cos(wave_rad.y), SHAKE_ROLL_SCALE * cos(wave_rad.z))
+	_set_shake(wave * shake_deg * remaining * remaining)
+
+
+func _set_shake(shake_rotation_deg: Vector3) -> void:
+	_shake_rotation_rad = shake_rotation_deg * deg_to_rad(1.0)
+	_view_rotation_rad = _view_rotation_rad
+	v_offset = shake_rotation_deg.x * SHAKE_OFFSET_M_PER_DEG
+	h_offset = shake_rotation_deg.y * SHAKE_OFFSET_M_PER_DEG
 
 
 # 放大 zoom_scale 倍，而且擊球點留在畫面上原本的位置（像把畫面以擊球點為中心放大）。
@@ -138,12 +208,12 @@ func _tween_zoom(contact_position_m: Vector3, zoom_scale: float, zoom_sec: float
 	var right_slope := contact_local_m.x / -contact_local_m.z
 	var up_slope := contact_local_m.y / -contact_local_m.z
 	var zoomed_rotation_rad := Vector3(
-		rotation.x + atan(up_slope) - atan(up_slope / zoom_scale),
-		rotation.y - atan(right_slope) + atan(right_slope / zoom_scale),
+		_view_rotation_rad.x + atan(up_slope) - atan(up_slope / zoom_scale),
+		_view_rotation_rad.y - atan(right_slope) + atan(right_slope / zoom_scale),
 		deg_to_rad(CONTACT_ROLL_DEG)
 	)
 	var zoomed_fov_deg := rad_to_deg(atan(tan(deg_to_rad(fov) * 0.5) / zoom_scale)) * 2.0
-	_view_tween.tween_property(self, "rotation", zoomed_rotation_rad, zoom_sec)
+	_view_tween.tween_property(self, "_view_rotation_rad", zoomed_rotation_rad, zoom_sec)
 	_view_tween.tween_property(self, "fov", zoomed_fov_deg, zoom_sec)
 
 

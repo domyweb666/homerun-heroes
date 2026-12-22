@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/batting/hit_flight.gd" id="1_flight"]
+[ext_resource type="Texture2D" path="res://features/batting/ball_seams.png" id="2_ball_seams"]
+[ext_resource type="AnimationLibrary" path="res://features/batting/ball_spin.tres" id="3_ball_spin"]
+
+[sub_resource type="Gradient" id="Gradient_glow"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_glow"]
+gradient = SubResource("Gradient_glow")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glow"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_glow")
+billboard_mode = 1
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_glow"]
+size = Vector2(1, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hit_ball"]
+transparency = 1
+shading_mode = 0
+albedo_texture = ExtResource("2_ball_seams")
+
+[sub_resource type="SphereMesh" id="SphereMesh_hit_ball"]
+radius = 0.15
+height = 0.3
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_trail"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[node name="HitFlight" type="Node3D"]
+script = ExtResource("1_flight")
+
+[node name="HitBall" type="Node3D" parent="."]
+unique_name_in_owner = true
+visible = false
+
+[node name="HitBallGlow" type="MeshInstance3D" parent="HitBall"]
+unique_name_in_owner = true
+material_override = SubResource("StandardMaterial3D_glow")
+sorting_offset = -0.01
+cast_shadow = 0
+mesh = SubResource("QuadMesh_glow")
+
+[node name="HitBallCore" type="MeshInstance3D" parent="HitBall"]
+unique_name_in_owner = true
+material_override = SubResource("StandardMaterial3D_hit_ball")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_hit_ball")
+
+[node name="HitBallSpin" type="AnimationPlayer" parent="HitBall"]
+root_node = NodePath("../HitBallCore")
+callback_mode_process = 0
+libraries/ = ExtResource("3_ball_spin")
+autoplay = &"spin"
+
+[node name="HitBallTrail" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+visible = false
+material_override = SubResource("StandardMaterial3D_trail")
+sorting_offset = -0.02
+sorting_use_aabb_center = false
+cast_shadow = 0

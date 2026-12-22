@@ -2,7 +2,7 @@ class_name FieldView
 extends Node3D
 ## 打擊畫面的 3D 球場那一層：投出去的球、地上的影子、落點標記、時機圓環放在哪裡，
 ## 打者站在哪裡，還有把模型換成卡通上色加描邊。
-## 只管擺。球飛了多遠、往哪一格、哪一種球都由打擊畫面傳進來，這裡只照固定換算放到球場上。
+## 只管擺。投出後第幾秒、往哪一格、哪一種球由打擊畫面傳進來，球和分身飛到哪問 PitchPath，這裡只照固定換算放到球場上。
 ## 遠小近大交給鏡頭。最佳揮擊點那一刻（圓環縮到最小）球心剛好在好球帶框的平面上、落在目標格中心，
 ## 之後照同一條線穿過去。
 
@@ -47,15 +47,16 @@ var _ring_material: ShaderMaterial = null
 
 @onready var _camera: Camera3D = %Camera
 @onready var _stadium: Node3D = %Stadium
-@onready var _pitcher: Node3D = %Pitcher
-@onready var _batter: BatterSprite = %Batter
-@onready var _fielders: Node3D = %Fielders
+@onready var _pitcher: Node3D = BatterSwitch.pick_pitcher(%Pitcher)
+@onready var _batter: Node3D = BatterSwitch.pick_batter(%Batter as BatterSprite)
+@onready var _fielders: Node3D = BatterSwitch.pick_fielders(%Fielders)
 @onready var _strike_zone: Node3D = %StrikeZone
 @onready var _ball_frame: PitchedBall = %BallFrame
 @onready var _ball: MeshInstance3D = %Ball
 @onready var _ball_shadow: MeshInstance3D = %BallShadow
 @onready var _timing_ring: MeshInstance3D = %TimingRing
 @onready var _ball_tail: BallTail = %BallTail
+@onready var _clone_balls: CloneBalls = %CloneBalls
 
 
 func _ready() -> void:
@@ -74,6 +75,7 @@ func _ready() -> void:
 	for model: Node3D in [_batter, _pitcher, _fielders, _ball]:
 		_apply_toon_materials(model, outline_material)
 	_ball_frame.use_thin_outline()
+	_clone_balls.copy_look(_ball)
 	for fielder in _fielders.get_children():
 		find_animation_player(fielder).play(IDLE_ANIMATION)
 
@@ -103,7 +105,7 @@ func is_scene_complete() -> bool:
 		if find_animation_player(fielder) == null:
 			push_error("打擊畫面的球場：野手 %s 沒有動畫" % fielder.name)
 			return false
-	return true
+	return _clone_balls.is_scene_complete()
 
 
 # 打者站哪裡照擊球那一格球棒伸到哪決定：球棒上的擊球點標記要落在好球帶中心的正上下方。
@@ -119,22 +121,33 @@ func stand_batter_at_contact() -> void:
 	)
 
 
-# 出手點不寫死，讀投手身上的標記。平面圖投手的標記不會動，投之前就能先記下來畫提示。
-func mark_release_point() -> void:
+# 出手點不寫死：先把投手擺成出手那一格，讀手上的標記。讀完停掉，開場才不會從出手的姿勢慢慢站回來。
+func mark_release_point(throw_animation: StringName, release_sec: float) -> void:
+	var pitcher_animation := find_animation_player(_pitcher)
+	pitcher_animation.play(throw_animation)
+	pitcher_animation.seek(release_sec, true)
 	_release_position_m = _calc_marker_position_m(_release_attachment, RELEASE_POINT_NAME)
+	pitcher_animation.stop()
 
 
-func show_ball_at(
-	travel_fraction: float, pitch_type: PitchPath.PitchType, target_cell: int
-) -> void:
-	var ball_position_m := _calc_ball_position_m(travel_fraction, pitch_type, target_cell)
+# 隱身球看不見的時候，球、尾巴、圓環一起收掉，影子留在地上讓人猜。
+func show_ball_at(elapsed_sec: float, pitch_type: PitchPath.PitchType, target_cell: int) -> void:
+	var sweet_spot := TimingJudge.SWEET_SPOT_PROGRESS
+	var progress := PitchPath.calc_pitch_progress(elapsed_sec, pitch_type)
+	var travel_fraction := PitchPath.calc_travel_fraction(elapsed_sec, sweet_spot, pitch_type)
+	var break_cells := PitchPath.calc_break_offset_cells(travel_fraction, sweet_spot, pitch_type)
+	var ball_position_m := _calc_ball_position_m(travel_fraction, break_cells, target_cell)
 	_ball_frame.fly_to(ball_position_m, calc_lane_fraction(travel_fraction))
-	_ball_shadow.global_position = Vector3(
-		_ball.global_position.x, SHADOW_HEIGHT_M, _ball.global_position.z
-	)
-	_ball.visible = not _camera.is_position_behind(_ball.global_position)
-	_ball_shadow.visible = _ball.visible
-	_ball_tail.follow_ball(ball_position_m, _ball_frame.get_radius_m())
+	_ball_shadow.global_position = Vector3(ball_position_m.x, SHADOW_HEIGHT_M, ball_position_m.z)
+	var is_seen := PitchPath.is_ball_visible(progress, pitch_type)
+	_ball_shadow.visible = not _camera.is_position_behind(_ball.global_position)
+	_ball.visible = _ball_shadow.visible and is_seen
+	_timing_ring.visible = is_seen
+	if is_seen:
+		_ball_tail.follow_ball(ball_position_m, _ball_frame.get_radius_m())
+	else:
+		_ball_tail.clear()
+	_clone_balls.show_at(progress, pitch_type, _calc_ball_position_m.bind(target_cell))
 
 
 func hide_ball() -> void:
@@ -142,11 +155,14 @@ func hide_ball() -> void:
 	_ball_shadow.visible = false
 	_timing_ring.visible = false
 	_ball_tail.clear()
+	_clone_balls.hide_all()
 
 
 # 要在收掉投來的球之前呼叫。回傳球棒碰到球的位置。
 func aim_bat_at_ball(target_cell: int) -> Vector3:
-	return _batter.aim_bat(_ball.global_position, calc_target_cell_center_m(target_cell))
+	return BatterSwitch.aim_bat(
+		_batter, _ball.global_position, calc_target_cell_center_m(target_cell)
+	)
 
 
 func get_batter_position_m() -> Vector3:
@@ -162,7 +178,7 @@ func calc_target_cell_center_m(cell: int) -> Vector3:
 
 
 # 圓環貼在好球帶平面上、套著落點。lane_fraction 是時間走到最佳揮擊點的幾成，到 1 剛好縮到跟球一樣大。
-# 要不要變色由打擊畫面問判定模組再傳進來，這裡不自己算窗口。
+# 要不要變色由打擊畫面問判定模組再傳進來，這裡不自己算窗口。看不看得到跟著球，見 show_ball_at。
 func show_timing_ring(target_cell: int, lane_fraction: float, is_in_hit_window: bool) -> void:
 	var shrink_left := 1.0 - pow(clampf(lane_fraction, 0.0, 1.0), RING_SHRINK_POWER)
 	var start_radius_m := STRIKE_ZONE_CELL_SIZE_M * PitchPath.STRIKE_ZONE_COLUMN_COUNT
@@ -174,41 +190,27 @@ func show_timing_ring(target_cell: int, lane_fraction: float, is_in_hit_window: 
 	var ring_color := RING_HIT_COLOR if is_in_hit_window else RING_WAIT_COLOR
 	ring_color.a *= clampf(inverse_lerp(RING_GONE_LANE_FRACTION, 1.0, lane_fraction), 0.0, 1.0)
 	_ring_material.set_shader_parameter(RING_COLOR_PARAM, ring_color)
-	_timing_ring.visible = true
 
 
 func _has_scene_nodes() -> bool:
-	var required_nodes: Array[Node] = [
-		_camera,
-		_stadium,
-		_pitcher,
-		_batter,
-		_fielders,
-		_strike_zone,
-		_ball_frame,
-		_ball,
-		_ball_shadow,
-		_timing_ring,
-		_ball_tail,
-	]
-	if required_nodes.has(null):
-		push_error("打擊畫面的球場：場景裡少了節點（第 %d 個必要節點找不到）" % required_nodes.find(null))
+	var required_nodes: Array[Node] = [_camera, _stadium, _pitcher, _batter, _fielders]
+	required_nodes += [_ball_frame, _ball, _ball_shadow, _ball_tail, _clone_balls] as Array[Node]
+	required_nodes += [_strike_zone, _timing_ring] as Array[Node]
+	if required_nodes.any(func(node: Node) -> bool: return node == null):
+		push_error("打擊畫面的球場：場景裡少了節點（null 的那個）：%s" % [required_nodes])
 		return false
 	return true
 
 
-# 球從出手點飛向落點，比直線偏開幾格問 PitchPath。到最佳揮擊點那一刻球剛好在好球帶平面上、落在目標格，
+# 球從出手點飛向落點，比直線偏開幾格由 PitchPath 算。到最佳揮擊點那一刻球剛好在好球帶平面上、落在目標格，
 # 之後照同一條線穿過去。
 func _calc_ball_position_m(
-	travel_fraction: float, pitch_type: PitchPath.PitchType, target_cell: int
+	travel_fraction: float, offset_cells: Vector2, target_cell: int
 ) -> Vector3:
-	var break_cells := PitchPath.calc_break_offset_cells(
-		travel_fraction, TimingJudge.SWEET_SPOT_PROGRESS, pitch_type
-	)
 	var ball_position_m := _release_position_m.lerp(
 		calc_target_cell_center_m(target_cell), calc_lane_fraction(travel_fraction)
 	)
-	ball_position_m += _calc_plane_offset_m(break_cells)
+	ball_position_m += _calc_plane_offset_m(offset_cells)
 	# 低的曲球過了本壘還在往下掉，最低只到貼著地面，不鑽進土裡。
 	ball_position_m.y = maxf(ball_position_m.y, _ball_radius_m)
 	return ball_position_m

@@ -7,6 +7,12 @@ extends SceneTree
 
 const TEST_PATH: String = "user://save_store_test.json"
 const BLOCKED_PATH: String = "user://save_store_test_no_such_folder/progress.json"
+# 第一版 App（build 4）存的樣子：8 個舊成就全拿。改版後要一個不少讀回來。
+const FIRST_VERSION_TEXT: String = (
+	'{"achievements":["first_hit","first_home_run","three_home_runs","eight_home_runs",'
+	+ '"ten_hits","twenty_runs","thirty_runs","thirty_pitches"],"best_score":57,"format":1}'
+)
+const FIRST_VERSION_COUNT: int = 8
 const GOOD_TEXT: String = '{"format":1,"best_score":12,"achievements":["first_hit","ten_hits"]}'
 # [存檔內容, 說明]，每一種都要當成壞檔。
 const BROKEN_TEXTS: Array[Array] = [
@@ -32,6 +38,7 @@ var _failed_count: int = 0
 func _initialize() -> void:
 	_test_first_play()
 	_test_reload()
+	_test_first_version_save()
 	_test_unknown_achievement()
 	for broken_case: Array in BROKEN_TEXTS:
 		_test_broken(broken_case[0], broken_case[1])
@@ -77,6 +84,7 @@ func _test_reload() -> void:
 	_write_test_file(GOOD_TEXT)
 	var store := SaveStore.new(TEST_PATH)
 	_check(store.get_achievement_count() == 2, "讀回兩個成就")
+	_check(store.get_best_score() == 12, "還沒打就問得到最高分")
 	_check(store.has_achievement(SaveStore.Achievement.TEN_HITS), "讀回 10 支安打")
 	var report := store.submit_round(12, [SaveStore.Achievement.FIRST_HIT])
 	_check(not report.is_new_best and report.best_score == 12, "追平不算新紀錄")
@@ -89,6 +97,23 @@ func _test_reload() -> void:
 	report = SaveStore.new(TEST_PATH).submit_round(3, [])
 	_check(report.best_score == 13, "關掉再開，最高分還在")
 	_check(SaveStore.new(TEST_PATH).get_achievement_count() == 3, "關掉再開，成就還在")
+
+
+func _test_first_version_save() -> void:
+	_write_test_file(FIRST_VERSION_TEXT)
+	var store := SaveStore.new(TEST_PATH)
+	_check(store.get_best_score() == 57, "舊存檔的最高分還在")
+	_check(store.get_achievement_count() == FIRST_VERSION_COUNT, "舊存檔只有 8 個，新的不會自己冒出來")
+	for achievement in FIRST_VERSION_COUNT:
+		_check(store.has_achievement(achievement), "舊存檔的第 %d 個成就還在" % achievement)
+	var all_goals: Array[SaveStore.Achievement] = []
+	all_goals.assign(SaveStore.ACHIEVEMENT_KEYS.keys())
+	var report := store.submit_round(3, all_goals)
+	_check(report.problem.is_empty(), "舊存檔不算壞掉")
+	_check(report.new_achievements == all_goals.slice(FIRST_VERSION_COUNT), "只有新的 16 個算新拿到")
+	store = SaveStore.new(TEST_PATH)
+	_check(store.get_achievement_count() == all_goals.size(), "24 個存進去都讀得回來")
+	_check(store.get_best_score() == 57, "加了新成就，最高分不變")
 
 
 func _test_unknown_achievement() -> void:

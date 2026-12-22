@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/batting/clone_balls.gd" id="1_clones"]
+[ext_resource type="Script" path="res://features/batting/pitched_ball.gd" id="2_pitched_ball"]
+[ext_resource type="PackedScene" path="res://features/batting/ball_tail.tscn" id="3_ball_tail"]
+[ext_resource type="AnimationLibrary" path="res://features/batting/ball_spin.tres" id="4_ball_spin"]
+[ext_resource type="Shader" path="res://features/batting/ball_tail.gdshader" id="5_tail_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_early_tail"]
+render_priority = 1
+shader = ExtResource("5_tail_shader")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_late_tail"]
+render_priority = 1
+shader = ExtResource("5_tail_shader")
+
+[node name="CloneBalls" type="Node3D"]
+script = ExtResource("1_clones")
+
+[node name="EarlyFrame" type="Node3D" parent="."]
+unique_name_in_owner = true
+visible = false
+script = ExtResource("2_pitched_ball")
+
+[node name="Ball" type="MeshInstance3D" parent="EarlyFrame"]
+cast_shadow = 0
+
+[node name="EarlyTail" parent="." instance=ExtResource("3_ball_tail")]
+unique_name_in_owner = true
+material_override = SubResource("ShaderMaterial_early_tail")
+
+[node name="EarlySpin" type="AnimationPlayer" parent="."]
+root_node = NodePath("../EarlyFrame/Ball")
+callback_mode_process = 0
+libraries/ = ExtResource("4_ball_spin")
+autoplay = &"spin"
+
+[node name="LateFrame" type="Node3D" parent="."]
+unique_name_in_owner = true
+visible = false
+script = ExtResource("2_pitched_ball")
+
+[node name="Ball" type="MeshInstance3D" parent="LateFrame"]
+cast_shadow = 0
+
+[node name="LateTail" parent="." instance=ExtResource("3_ball_tail")]
+unique_name_in_owner = true
+material_override = SubResource("ShaderMaterial_late_tail")
+
+[node name="LateSpin" type="AnimationPlayer" parent="."]
+root_node = NodePath("../LateFrame/Ball")
+callback_mode_process = 0
+libraries/ = ExtResource("4_ball_spin")
+autoplay = &"spin"

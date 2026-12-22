@@ -1,0 +1,394 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/batting/batter_model.gd" id="1_g2t8v"]
+[ext_resource type="PackedScene" path="res://features/batting/batter_rig.glb" id="2_6xt7u"]
+
+[sub_resource type="Animation" id="Animation_g2t8v"]
+length = 0.45
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AnimationTree:parameters/LoadMix/blend_amount")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("AnimationTree:parameters/SwingMix/blend_amount")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("AnimationTree:parameters/ContactMix/blend_amount")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Model/Armature/Skeleton3D/BatToBall:influence")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("AnimationTree:parameters/LoadSeek/seek_request")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.45),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 0.45]
+}
+
+[sub_resource type="Animation" id="Animation_6xt7u"]
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AnimationTree:parameters/LoadMix/blend_amount")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("AnimationTree:parameters/SwingMix/blend_amount")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("AnimationTree:parameters/ContactMix/blend_amount")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Model/Armature/Skeleton3D/BatToBall:influence")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="Animation_26jen"]
+length = 0.8
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AnimationTree:parameters/LoadMix/blend_amount")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("AnimationTree:parameters/SwingMix/blend_amount")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("AnimationTree:parameters/Contact/blend_position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("AnimationTree:parameters/ContactMix/blend_amount")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.12),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [1.0, 0.0]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Model/Armature/Skeleton3D/BatToBall:influence")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.12),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [1.0, 0.0]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("AnimationTree:parameters/SwingSeek/seek_request")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.8),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 0.8]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_n6axg"]
+_data = {
+&"load": SubResource("Animation_g2t8v"),
+&"ready": SubResource("Animation_6xt7u"),
+&"swing": SubResource("Animation_26jen")
+}
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_bexan"]
+animation = &"contact_0"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_3edls"]
+animation = &"contact_1"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_g041j"]
+animation = &"contact_2"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_0lfcg"]
+animation = &"contact_3"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_y7hw6"]
+animation = &"contact_4"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_1m3jp"]
+animation = &"contact_5"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_x2djp"]
+animation = &"contact_6"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_rlcya"]
+animation = &"contact_7"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_gx260"]
+animation = &"contact_8"
+
+[sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_pcls4"]
+blend_point_0/node = SubResource("AnimationNodeAnimation_bexan")
+blend_point_0/pos = Vector2(-1, 1)
+blend_point_0/name = &"cell_0"
+blend_point_1/node = SubResource("AnimationNodeAnimation_3edls")
+blend_point_1/pos = Vector2(0, 1)
+blend_point_1/name = &"cell_1"
+blend_point_2/node = SubResource("AnimationNodeAnimation_g041j")
+blend_point_2/pos = Vector2(1, 1)
+blend_point_2/name = &"cell_2"
+blend_point_3/node = SubResource("AnimationNodeAnimation_0lfcg")
+blend_point_3/pos = Vector2(-1, 0)
+blend_point_3/name = &"cell_3"
+blend_point_4/node = SubResource("AnimationNodeAnimation_y7hw6")
+blend_point_4/pos = Vector2(0, 0)
+blend_point_4/name = &"cell_4"
+blend_point_5/node = SubResource("AnimationNodeAnimation_1m3jp")
+blend_point_5/pos = Vector2(1, 0)
+blend_point_5/name = &"cell_5"
+blend_point_6/node = SubResource("AnimationNodeAnimation_x2djp")
+blend_point_6/pos = Vector2(-1, -1)
+blend_point_6/name = &"cell_6"
+blend_point_7/node = SubResource("AnimationNodeAnimation_rlcya")
+blend_point_7/pos = Vector2(0, -1)
+blend_point_7/name = &"cell_7"
+blend_point_8/node = SubResource("AnimationNodeAnimation_gx260")
+blend_point_8/pos = Vector2(1, -1)
+blend_point_8/name = &"cell_8"
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_n01fs"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_3hk8t"]
+animation = &"load"
+
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_3stp6"]
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_8f8x7"]
+
+[sub_resource type="AnimationNodeTimeSeek" id="AnimationNodeTimeSeek_iq5n1"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_bbb1h"]
+animation = &"ready"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_4bi2t"]
+animation = &"swing"
+
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_rqrii"]
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_gya0p"]
+
+[sub_resource type="AnimationNodeTimeSeek" id="AnimationNodeTimeSeek_gc0yj"]
+
+[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_ggjti"]
+nodes/Ready/node = SubResource("AnimationNodeAnimation_bbb1h")
+nodes/Ready/position = Vector2(0, 0)
+nodes/Load/node = SubResource("AnimationNodeAnimation_3hk8t")
+nodes/Load/position = Vector2(0, 200)
+nodes/LoadFreeze/node = SubResource("AnimationNodeTimeScale_3stp6")
+nodes/LoadFreeze/position = Vector2(200, 200)
+nodes/LoadSeek/node = SubResource("AnimationNodeTimeSeek_iq5n1")
+nodes/LoadSeek/position = Vector2(400, 200)
+nodes/Swing/node = SubResource("AnimationNodeAnimation_4bi2t")
+nodes/Swing/position = Vector2(0, 400)
+nodes/SwingFreeze/node = SubResource("AnimationNodeTimeScale_rqrii")
+nodes/SwingFreeze/position = Vector2(200, 400)
+nodes/SwingSeek/node = SubResource("AnimationNodeTimeSeek_gc0yj")
+nodes/SwingSeek/position = Vector2(400, 400)
+nodes/Contact/node = SubResource("AnimationNodeBlendSpace2D_pcls4")
+nodes/Contact/position = Vector2(400, 600)
+nodes/LoadMix/node = SubResource("AnimationNodeBlend2_8f8x7")
+nodes/LoadMix/position = Vector2(600, 200)
+nodes/SwingMix/node = SubResource("AnimationNodeBlend2_gya0p")
+nodes/SwingMix/position = Vector2(800, 200)
+nodes/ContactMix/node = SubResource("AnimationNodeBlend2_n01fs")
+nodes/ContactMix/position = Vector2(1000, 200)
+node_connections = [&"output", 0, &"ContactMix", &"LoadFreeze", 0, &"Load", &"LoadSeek", 0, &"LoadFreeze", &"SwingFreeze", 0, &"Swing", &"SwingSeek", 0, &"SwingFreeze", &"LoadMix", 0, &"Ready", &"LoadMix", 1, &"LoadSeek", &"SwingMix", 0, &"LoadMix", &"SwingMix", 1, &"SwingSeek", &"ContactMix", 0, &"SwingMix", &"ContactMix", 1, &"Contact"]
+
+[node name="BatterModel" type="Node3D" unique_id=672940512]
+script = ExtResource("1_g2t8v")
+
+[node name="Model" parent="." unique_id=664510006 instance=ExtResource("2_6xt7u")]
+
+[node name="Skeleton3D" parent="Model/Armature" parent_id_path=PackedInt32Array(664510006, 1183440706) index="0" unique_id=428077911]
+modifier_callback_mode_process = 0
+
+[node name="BatToBall" type="CCDIK3D" parent="Model/Armature/Skeleton3D" index="2" unique_id=682103286]
+influence = 0.0
+max_iterations = 32
+deterministic = true
+setting_count = 1
+settings/0/target_node = NodePath("../../../../AimTarget")
+settings/0/root_bone_name = "mixamorig_LeftShoulder"
+settings/0/root_bone = -1
+settings/0/end_bone_name = "SweetSpot"
+settings/0/end_bone = -1
+settings/0/joint_count = 0
+
+[node name="RightGripTarget" type="ModifierBoneTarget3D" parent="Model/Armature/Skeleton3D" index="3" unique_id=752851780]
+bone_name = "RightGrip"
+
+[node name="RightElbowPole" type="ModifierBoneTarget3D" parent="Model/Armature/Skeleton3D" index="4" unique_id=1003523898]
+bone_name = "mixamorig_RightForeArm"
+
+[node name="RightHandHold" type="TwoBoneIK3D" parent="Model/Armature/Skeleton3D" index="5" unique_id=2048358676]
+setting_count = 1
+settings/0/target_node = NodePath("../RightGripTarget")
+settings/0/pole_node = NodePath("../RightElbowPole")
+settings/0/root_bone_name = "mixamorig_RightArm"
+settings/0/root_bone = -1
+settings/0/middle_bone_name = "mixamorig_RightForeArm"
+settings/0/middle_bone = -1
+settings/0/pole_direction = 0
+settings/0/end_bone_name = "mixamorig_RightHand"
+settings/0/end_bone = -1
+
+[node name="RightHandTurn" type="CopyTransformModifier3D" parent="Model/Armature/Skeleton3D" index="6" unique_id=766313503]
+setting_count = 1
+settings/0/amount = 1.0
+settings/0/apply_bone_name = "mixamorig_RightHand"
+settings/0/apply_bone = -1
+settings/0/reference_type = 1
+settings/0/reference_node = NodePath("../RightGripTarget")
+settings/0/copy = 2
+settings/0/axes = 7
+settings/0/invert = 0
+settings/0/additive = false
+
+[node name="AimTarget" type="Node3D" parent="." unique_id=757797235]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6123, 0.64, -0.3401)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=164744601]
+unique_name_in_owner = true
+libraries/ = SubResource("AnimationLibrary_n6axg")
+blend_times = [&"load", &"ready", 0.15, &"ready", &"load", 0.08, &"swing", &"ready", 0.15]
+
+[node name="AnimationTree" type="AnimationTree" parent="." unique_id=1657776301]
+callback_mode_process = 0
+tree_root = SubResource("AnimationNodeBlendTree_ggjti")
+anim_player = NodePath("../Model/AnimationPlayer")
+parameters/LoadFreeze/scale = 0.0
+parameters/LoadSeek/seek_request = -1.0
+parameters/SwingFreeze/scale = 0.0
+parameters/SwingSeek/seek_request = -1.0
+parameters/Contact/blend_position = Vector2(0, 0)
+parameters/LoadMix/blend_amount = 0.0
+parameters/SwingMix/blend_amount = 0.0
+parameters/ContactMix/blend_amount = 0.0
+
+[node name="StandSkeleton" type="Skeleton3D" parent="." unique_id=1309992614]
+bones/0/name = "Stand"
+bones/0/parent = -1
+bones/0/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+bones/0/enabled = true
+bones/0/position = Vector3(0, 0, 0)
+bones/0/rotation = Quaternion(0, 0, 0, 1)
+bones/0/scale = Vector3(1, 1, 1)
+
+[node name="StandAttachment" type="BoneAttachment3D" parent="StandSkeleton" unique_id=178859962]
+bone_name = "Stand"
+bone_idx = 0
+
+[node name="ContactPoint" type="Node3D" parent="StandSkeleton/StandAttachment" unique_id=82813764]
+unique_name_in_owner = true
+
+[editable path="Model"]

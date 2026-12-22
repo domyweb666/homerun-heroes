@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://features/batting/pitcher_rig.glb" id="1_rig"]
+
+[node name="PitcherModel" instance=ExtResource("1_rig")]
+
+[node name="AnimationPlayer" parent="."]
+next/throw = &"idle"
+blend_times = [&"idle", &"throw", 0.1, &"throw", &"idle", 0.3]
+
+[node name="ReleaseAttachment" type="BoneAttachment3D" parent="Armature/Skeleton3D"]
+bone_name = "mixamorig_LeftHand"
+
+[node name="ReleasePoint" type="Node3D" parent="Armature/Skeleton3D/ReleaseAttachment"]
+position = Vector3(0.0124, 0.1332, -0.0556)
+
+[node name="Head" parent="Armature/Skeleton3D"]
+cast_shadow = 0

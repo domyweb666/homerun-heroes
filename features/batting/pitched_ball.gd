@@ -18,7 +18,8 @@ const OUTLINE_WIDTH_M: float = 0.011
 const OUTLINE_WIDTH_PARAM: StringName = &"outline_width_m"
 const OUTLINE_SHADER: Shader = preload("res://features/batting/ball_outline.gdshader")
 
-@onready var _ball: MeshInstance3D = %Ball
+# 真球和分身的兩顆假球都用這支腳本，所以照自己底下的位置找，不用整個場景唯一的名稱。
+@onready var _ball: MeshInstance3D = $Ball
 
 
 # 球的材質由球場那一層換成卡通上色，換完才呼叫這個，把大家共用的描邊換成球自己的。
@@ -31,6 +32,12 @@ func use_thin_outline() -> void:
 	outline_material.shader = OUTLINE_SHADER
 	outline_material.set_shader_parameter(OUTLINE_WIDTH_PARAM, OUTLINE_WIDTH_M)
 	toon_material.next_pass = outline_material
+
+
+# 分身的假球用：網格和材質（連同黑邊）跟真球共用同一份。
+func copy_look(real_ball: MeshInstance3D) -> void:
+	_ball.mesh = real_ball.mesh
+	_ball.set_surface_override_material(0, real_ball.get_surface_override_material(0))
 
 
 # 含黑邊。尾巴照這個決定多寬。

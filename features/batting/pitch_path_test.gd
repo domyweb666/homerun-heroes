@@ -4,15 +4,18 @@ extends SceneTree
 ## 執行：Godot --headless --path . --script res://features/batting/pitch_path_test.gd
 ## 有任何一條沒過，結束碼是 1。
 ## 測不合法輸入時 PitchPath 會照設計印出 ERROR，那幾行是預期的。
-## 落點（好球帶九格）的測試在 pitch_path_zone_test.gd，轉彎在 pitch_path_break_test.gd，這個檔案塞不下了。
+## 落點（好球帶九格）的測試在 pitch_path_zone_test.gd，轉彎在 pitch_path_break_test.gd，
+## 五種特殊球什麼時候出現、怎麼飛在 pitch_path_special_test.gd，這個檔案塞不下了。
 
 const INVALID_NEGATIVE_SEC: float = -1.0
 const INVALID_NEGATIVE_PROGRESS: float = -0.1
 const INVALID_OVER_PROGRESS: float = 1.1
 # 下面是多米核准的數字，測試自己寫一份，不借用被測模組的常數來對答案。
-# 順序是快速球、曲球、變速球、滑球。秒數照參考錄影量的，滑球取快速球和曲球中間；球速是畫面上要顯示的數字。
-const EXPECTED_DURATIONS_SEC: Array[float] = [0.6, 0.73, 0.93, 0.66]
-const EXPECTED_SPEEDS_KMH: Array[int] = [150, 132, 100, 141]
+# 順序是快速球、曲球、變速球、滑球、蝴蝶球、螺旋球、分身球、急停球、隱身球。
+# 前四種秒數照參考錄影量的，滑球取快速球和曲球中間；球速是畫面上要顯示的數字。
+const EXPECTED_DURATIONS_SEC: Array[float] = [0.6, 0.73, 0.93, 0.66, 0.9, 0.75, 0.7, 0.82, 0.8]
+const EXPECTED_SPEEDS_KMH: Array[int] = [150, 132, 100, 141, 104, 129, 136, 118, 121]
+const SWEET_SPOT: float = 0.8
 # 全壘打窗口至少要有 60Hz 的兩格（1/30 秒），不然手機上幾乎按不到。
 const MIN_HOME_RUN_WINDOW_SEC: float = 1.0 / 30.0
 const INVALID_PITCH_TYPE: int = 99
@@ -21,10 +24,15 @@ const ALL_PITCH_TYPES: Array[PitchPath.PitchType] = [
 	PitchPath.PitchType.CURVEBALL,
 	PitchPath.PitchType.CHANGEUP,
 	PitchPath.PitchType.SLIDER,
+	PitchPath.PitchType.KNUCKLEBALL,
+	PitchPath.PitchType.SPIRAL_BALL,
+	PitchPath.PitchType.CLONE_BALL,
+	PitchPath.PitchType.STOP_BALL,
+	PitchPath.PitchType.HIDDEN_BALL,
 ]
-# 照無限難度研究訂的變快表（2026-12-20）：表上的點、兩點中間的內插、超過最後一點。
+# 2026-12-21 調難的變快表：表上的點、兩點中間的內插、超過最後一點。
 const EXPECTED_SPEED_SCALES: Dictionary[int, float] = {
-	0: 1.0, 3: 1.075, 6: 1.15, 15: 1.32, 40: 1.62, 100: 1.85, 250: 1.95, 1000: 2.0, 9999: 2.0
+	0: 1.3, 3: 1.415, 6: 1.53, 15: 1.7, 30: 1.83, 100: 1.95, 250: 1.98, 1000: 2.0, 9999: 2.0
 }
 # 掃全程時切成幾段：偏移是不是一路變大、幾成和秒數來回換是不是對得上。
 const OFFSET_SCAN_STEP_COUNT: int = 200
@@ -102,10 +110,12 @@ func _test_invalid_elapsed_sec() -> void:
 	)
 	_check(is_zero_approx(PitchPath.calc_pitch_progress(NAN, fastball)), "不是數字的秒數，球留在出手點")
 	_check(
-		is_zero_approx(PitchPath.calc_travel_fraction(INVALID_NEGATIVE_SEC, fastball)),
+		is_zero_approx(PitchPath.calc_travel_fraction(INVALID_NEGATIVE_SEC, SWEET_SPOT, fastball)),
 		"負的秒數，畫的球在出手點"
 	)
-	_check(is_zero_approx(PitchPath.calc_travel_fraction(NAN, fastball)), "不是數字的秒數，畫的球在出手點")
+	_check(
+		is_zero_approx(PitchPath.calc_travel_fraction(NAN, SWEET_SPOT, fastball)), "不是數字的秒數，畫的球在出手點"
+	)
 	_check(PitchPath.is_pitch_finished(INVALID_NEGATIVE_SEC, fastball), "負的秒數當成飛完，畫面才會收尾")
 	_check(PitchPath.is_pitch_finished(NAN, fastball), "不是數字的秒數當成飛完，畫面才會收尾")
 
@@ -125,14 +135,17 @@ func _test_elapsed_sec(pitch_type: PitchPath.PitchType) -> void:
 		var elapsed_sec := PitchPath.calc_elapsed_sec(progress, pitch_type)
 		if not is_equal_approx(PitchPath.calc_pitch_progress(elapsed_sec, pitch_type), progress):
 			is_round_trip = false
-		if not is_equal_approx(PitchPath.calc_travel_fraction(elapsed_sec, pitch_type), progress):
+		var travel_fraction := PitchPath.calc_travel_fraction(elapsed_sec, SWEET_SPOT, pitch_type)
+		if not is_equal_approx(travel_fraction, progress):
 			is_travel_matched = false
 	_check(is_round_trip, "幾成換成秒數再換回來，還是同一個幾成")
-	# 第 1 步三種球都等速，畫面才會跟拆開之前一模一樣。之後加減速，這條要跟著改。
-	_check(is_travel_matched, "等速的球，每一刻飛了多遠都等於時間的幾成")
+	var is_stop_ball := pitch_type == PitchPath.PitchType.STOP_BALL
+	_check(is_travel_matched != is_stop_ball, "只有急停球忽快忽慢，其他每一刻飛了多遠都等於時間的幾成")
 	var duration_sec := PitchPath.get_duration_sec(pitch_type)
 	_check(
-		is_equal_approx(PitchPath.calc_travel_fraction(duration_sec * 2, pitch_type), 1.0),
+		is_equal_approx(
+			PitchPath.calc_travel_fraction(duration_sec * 2, SWEET_SPOT, pitch_type), 1.0
+		),
 		"超過飛完的時間，畫的球停在打者面前"
 	)
 	print("（接下來 3 行 ERROR 是故意餵壞的幾成，屬於預期）")
@@ -144,22 +157,7 @@ func _test_elapsed_sec(pitch_type: PitchPath.PitchType) -> void:
 
 
 func _test_pitch_types() -> void:
-	_check(ALL_PITCH_TYPES.size() == PitchPath.PITCH_TYPE_COUNT, "一共四種球")
-	var type_counts: Array[int] = [0, 0, 0, 0]
-	var is_same_every_time := true
-	for pitch_roll in range(-PitchPath.PITCH_TYPE_COUNT * 4, PitchPath.PITCH_TYPE_COUNT * 4):
-		var pitch_type := PitchPath.calc_pitch_type(pitch_roll)
-		if pitch_type != PitchPath.calc_pitch_type(pitch_roll):
-			is_same_every_time = false
-		if PitchPath.is_valid_pitch_type(pitch_type):
-			type_counts[pitch_type] += 1
-	_check(
-		type_counts.min() == type_counts.max() and type_counts.min() > 0, "負的、零、正的擲數都換得到球種，四種機會一樣"
-	)
-	_check(is_same_every_time, "同一個擲數問兩次，球種一模一樣")
-	_check(
-		PitchPath.is_valid_pitch_type(PitchPath.calc_pitch_type(randi())), "Godot 亂數擲出來的大數字也換得到球種"
-	)
+	_check(ALL_PITCH_TYPES.size() == PitchPath.PITCH_TYPE_COUNT, "一共九種球")
 	for pitch_type in ALL_PITCH_TYPES:
 		var duration_sec := PitchPath.get_duration_sec(pitch_type)
 		_check(
@@ -222,18 +220,20 @@ func _test_invalid_pitch_type() -> void:
 func _test_speed_scale() -> void:
 	for pitch_count in EXPECTED_SPEED_SCALES:
 		var expected := EXPECTED_SPEED_SCALES[pitch_count]
-		var speed_scale := PitchPath.calc_speed_scale(pitch_count, 0.5)
+		var speed_scale := PitchPath.calc_speed_scale(pitch_count, 0.5, 1)
 		_check(is_equal_approx(speed_scale, expected), "投完 %d 球，快 %.3f 倍" % [pitch_count, expected])
-	_check(is_equal_approx(PitchPath.calc_speed_scale(0, 0.0), 0.8), "第一球最慢是原速的 0.8 倍")
-	_check(is_equal_approx(PitchPath.calc_speed_scale(0, 1.0), 1.2), "第一球最快是原速的 1.2 倍")
-	_check(is_equal_approx(PitchPath.calc_speed_scale(100, 1.0), 2.0), "再快也不超過 2 倍")
+	_check(is_equal_approx(PitchPath.calc_speed_scale(0, 0.0, 1), 1.04), "第一球最慢是原速的 1.04 倍")
+	_check(is_equal_approx(PitchPath.calc_speed_scale(0, 1.0, 1), 1.56), "第一球最快是原速的 1.56 倍")
+	_check(is_equal_approx(PitchPath.calc_speed_scale(100, 1.0, 1), 2.0), "再快也不超過 2 倍")
+	_check(is_equal_approx(PitchPath.calc_speed_scale(0, 0.5, 0), 0.975), "第一位投手的球只有七成五快")
 	var fastest_home_run_sec := (
 		TimingJudge.HOME_RUN_WIDTH_PROGRESS * EXPECTED_DURATIONS_SEC[0] * 0.5
 	)
 	_check(fastest_home_run_sec >= 1.0 / 60.0, "快到 2 倍時，快速球的全壘打窗口還有 60Hz 的一格")
 	print("（接下來 4 行 ERROR 是故意餵壞的球數和亂數，屬於預期）")
-	_check(is_equal_approx(PitchPath.calc_speed_scale(-1, 1.0), 1.0), "球數是負的：照原本的速度")
+	_check(is_equal_approx(PitchPath.calc_speed_scale(-1, 1.0, 1), 1.0), "球數是負的：照原本的速度")
 	for bad_roll: float in [INVALID_NEGATIVE_PROGRESS, INVALID_OVER_PROGRESS, NAN]:
-		_check(PitchPath.calc_speed_scale(0, bad_roll) == 1.0, "壞掉的亂數（%s）：照表上的倍率" % bad_roll)
+		var speed_scale := PitchPath.calc_speed_scale(0, bad_roll, 1)
+		_check(is_equal_approx(speed_scale, 1.3), "壞掉的亂數（%s）：照表上的倍率" % bad_roll)
 	var fastest_kmh := PitchPath.get_speed_kmh(PitchPath.PitchType.FASTBALL, 2.0)
 	_check(fastest_kmh == 300, "最快時快速球顯示 150 的 2 倍，300 km/h（實際 %d）" % fastest_kmh)

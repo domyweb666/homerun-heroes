@@ -26,7 +26,7 @@ enum Cue {
 	ROUND_OVER,
 }
 
-# 多米 2026-12-20 從 E:\多米遊戲素材大全 挑的。每一球都會響的聲音放三個變化輪流播，連著聽才不像同一聲在重播。
+# 多米 2026-12-22 嫌素材包的聲音不適合，音樂和音效全部換成自己用程式合成的。每一球都會響的聲音放三個變化輪流播，連著聽才不像同一聲在重播。
 const CUE_STREAMS: Dictionary[Cue, Array] = {
 	Cue.PITCH:
 	[
@@ -88,23 +88,23 @@ const CUE_STREAMS: Dictionary[Cue, Array] = {
 }
 # 0 是音檔本來的大小。音效的峰值都先對齊過，這裡照「多常聽到、多重要」分大小：
 # 打中最大聲，每一球都有的出手聲和沒打到的提示壓低，一輪聽幾十次才不會煩。
-# 多米還沒在手機上聽過，這一張表是照量到的響度先訂的。換檔時那一列要重新量過再調。
+# 多米還沒聽過，這一張表是照合成檔量到的響度（250 Hz 以上，手機喇叭放得出來的部分）先訂的。換檔時那一列要重新量過再調。
 const CUE_VOLUME_DB: Dictionary[Cue, float] = {
-	Cue.PITCH: -10.0,
-	Cue.SWING: -4.0,
-	Cue.HIT_SINGLE: -3.0,
-	Cue.HIT_DOUBLE: -3.0,
-	Cue.HIT_HOME_RUN: 0.0,
+	Cue.PITCH: -11.0,
+	Cue.SWING: -5.0,
+	Cue.HIT_SINGLE: -4.5,
+	Cue.HIT_DOUBLE: -4.5,
+	Cue.HIT_HOME_RUN: -4.0,
 	Cue.FOUL: -5.0,
-	Cue.MITT: -6.0,
-	Cue.MISS: -10.0,
-	Cue.STRIKEOUT: -4.0,
-	Cue.RUN: -7.0,
-	Cue.COMBO: -5.0,
-	Cue.CHEER_HIT: -9.0,
-	Cue.FIREWORK: -10.0,
-	Cue.MEDAL: -3.0,
-	Cue.UI_TAP: -4.0,
+	Cue.MITT: -7.0,
+	Cue.MISS: -13.0,
+	Cue.STRIKEOUT: -7.5,
+	Cue.RUN: -10.0,
+	Cue.COMBO: -11.0,
+	Cue.CHEER_HIT: -10.5,
+	Cue.FIREWORK: -13.5,
+	Cue.MEDAL: -7.5,
+	Cue.UI_TAP: -6.0,
 	Cue.NEW_BEST: -3.0,
 	Cue.ROUND_OVER: -5.0,
 }
@@ -129,6 +129,24 @@ const MUSIC_VOLUME_DB: float = -14.0
 const MUSIC_FADE_OUT_SEC: float = 0.6
 # 補間淡到這麼小聲就當作沒聲音，再停掉。
 const SILENT_DB: float = -60.0
+# 全壘打連到第幾支喊哪一句，8 是 8 支以上。換聲音只換檔案；少了哪一列，那一支就安靜略過。
+const COMBO_VOICES: Dictionary[int, AudioStream] = {
+	2: preload("res://features/batting/voice_combo_2.wav"),
+	3: preload("res://features/batting/voice_combo_3.wav"),
+	4: preload("res://features/batting/voice_combo_4.wav"),
+	5: preload("res://features/batting/voice_combo_5.wav"),
+	6: preload("res://features/batting/voice_combo_6.wav"),
+	7: preload("res://features/batting/voice_combo_7.wav"),
+	8: preload("res://features/batting/voice_combo_8.wav"),
+}
+# 這樣放出來比煙火、連轟聲、全壘打那一聲都大 5 dB 以上，又不會爆音。
+const VOICE_VOLUME_DB: float = -3.0
+# 喊的時候音樂從 MUSIC_VOLUME_DB 壓到這麼小聲，喊完再回來。
+const DUCKED_MUSIC_DB: float = -24.0
+const DUCK_FADE_SEC: float = 0.15
+# 連轟那一聲每多一支高這麼多，越打越高昂。到上限就不再高，再高像卡通。
+const COMBO_PITCH_STEP: float = 0.07
+const MAX_COMBO_PITCH_SCALE: float = 1.5
 # 同一個音檔最多疊幾個：上一聲還沒放完下一聲又來時，不會把前一聲切掉。
 const MAX_POLYPHONY: int = 3
 
@@ -137,6 +155,7 @@ var _players: Dictionary[Cue, Array] = {}
 # 每個時刻下一次輪到第幾個變化。用輪的不用亂數：不動球路用的那一組亂數，同一個種子投出來的球才會一樣。
 var _next_variants: Dictionary[Cue, int] = {}
 var _music_player: AudioStreamPlayer = null
+var _voice_player: AudioStreamPlayer = null
 var _music_tween: Tween = null
 
 
@@ -149,6 +168,7 @@ func _ready() -> void:
 		for stream: AudioStream in CUE_STREAMS[cue]:
 			_players[cue].append(_add_player(stream, CUE_VOLUME_DB[cue]))
 	_music_player = _add_player(BATTING_MUSIC, MUSIC_VOLUME_DB)
+	_voice_player = _add_player(null, VOICE_VOLUME_DB)
 
 
 # 表少了一列，要放的時候才會沒聲音，所以開場就查。
@@ -164,13 +184,14 @@ func is_scene_complete() -> bool:
 	return true
 
 
-func play(cue: Cue) -> void:
+func play(cue: Cue, pitch_scale: float = 1.0) -> void:
 	var cue_players: Array = _players.get(cue, [])
 	if cue_players.is_empty():
 		push_error("聲音：第 %d 種聲音沒有播放器，這一聲不放" % cue)
 		return
 	var player := cue_players[_next_variants[cue]] as AudioStreamPlayer
 	_next_variants[cue] = (_next_variants[cue] + 1) % cue_players.size()
+	player.pitch_scale = pitch_scale
 	player.play()
 
 
@@ -205,9 +226,27 @@ func play_pitch_end(is_round_over: bool) -> void:
 # 球飛出去那一刻的慶祝聲。combo_count 是全壘打連到第幾支，沒連起來是 0。
 func play_celebration(result: TimingJudge.SwingResult, combo_count: int) -> void:
 	if combo_count > 0:
-		play(Cue.COMBO)
+		play(Cue.COMBO, calc_combo_pitch_scale(combo_count))
 	elif result in CHEER_RESULTS:
 		play(Cue.CHEER_HIT)
+
+
+static func calc_combo_pitch_scale(combo_count: int) -> float:
+	return minf(1.0 + COMBO_PITCH_STEP * (combo_count - 2), MAX_COMBO_PITCH_SCALE)
+
+
+# 喊連到第幾支，音樂先讓開。只有正在放音樂的那一份壓得到音樂，所以接在打擊畫面自己的聲音上。
+func play_combo_voice(combo_count: int) -> void:
+	var voice: AudioStream = COMBO_VOICES.get(mini(combo_count, ComboShow.MAX_COMBO), null)
+	if voice == null or _voice_player == null:
+		return
+	_voice_player.stream = voice
+	_voice_player.play()
+	_kill_music_tween()
+	_music_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_music_tween.tween_property(_music_player, "volume_db", DUCKED_MUSIC_DB, DUCK_FADE_SEC)
+	_music_tween.tween_interval(voice.get_length())
+	_music_tween.tween_property(_music_player, "volume_db", MUSIC_VOLUME_DB, DUCK_FADE_SEC)
 
 
 # 結算頁揭曉有沒有破紀錄的那一刻：放一段短曲，結算頁的音樂接著循環。

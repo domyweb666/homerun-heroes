@@ -6,7 +6,6 @@ extends CanvasLayer
 
 signal retry_pressed
 
-const TITLE_TEXT: String = "三振出局"
 const NEW_BEST_TITLE_TEXT: String = "新紀錄！"
 const NO_BEST_TEXT: String = "還沒有最高分"
 const FIRST_BEST_TEXT: String = "第一次留下最高分"
@@ -15,8 +14,6 @@ const TIE_BEST_FORMAT: String = "追平最高分 %d 分"
 const BELOW_BEST_FORMAT: String = "最高分 %d 分，還差 %d 分"
 const MEDAL_COUNT_FORMAT: String = "成就 %d / %d"
 const NEW_MEDAL_FORMAT: String = "拿到 %d 個新成就！"
-const MEDAL_PROGRESS_FORMAT: String = "%d / %d"
-const MEDAL_EARNED_TEXT: String = "達成"
 const GOLD_COLOR: Color = Color(1.0, 0.92, 0.3)
 const DIM_TEXT_COLOR: Color = Color(0.8, 0.82, 0.88)
 const MEDAL_TEXT_COLOR: Color = Color(0.24, 0.12, 0.02)
@@ -30,7 +27,7 @@ const FADE_IN_SEC: float = 0.2
 const COUNT_UP_SEC: float = 0.7
 const POP_START_SCALE: float = 2.2
 const POP_SEC: float = 0.25
-const MEDAL_INTERVAL_SEC: float = 0.2
+const MEDAL_SCROLL_SEC: float = 0.3
 const BATTER_HOP_PX: float = 60.0
 const BATTER_HOP_SEC: float = 1.0
 const BATTER_HOP_COUNT: int = 3
@@ -48,6 +45,7 @@ const NO_ROOM_FOR_BANNER: float = -1.0
 var _store: SaveStore = null
 var _tween: Tween = null
 var _rays_tween: Tween = null
+var _scroll_tween: Tween = null
 var _batter_rest_y_px: float = 0.0
 var _has_banner_room: bool = false
 
@@ -56,6 +54,7 @@ var _has_banner_room: bool = false
 @onready var _rays: Polygon2D = %Rays
 @onready var _title_label: Label = %TitleLabel
 @onready var _batter: Sprite2D = %Batter
+@onready var _score_title: Label = %ScoreTitle
 @onready var _final_score_label: Label = %FinalScoreLabel
 @onready var _best_label: Label = %BestLabel
 @onready var _hit_value: Label = %HitValue
@@ -63,6 +62,7 @@ var _has_banner_room: bool = false
 @onready var _pitch_value: Label = %PitchValue
 @onready var _medal_count_label: Label = %MedalCountLabel
 @onready var _new_medal_label: Label = %NewMedalLabel
+@onready var _medal_scroll: ScrollContainer = %MedalScroll
 @onready var _medals: Control = %Medals
 @onready var _retry_button: Button = %RetryButton
 @onready var _save_notice: Label = %SaveNotice
@@ -81,27 +81,13 @@ func _ready() -> void:
 
 
 func is_scene_complete() -> bool:
-	var required_nodes: Array[Node] = [
-		_background,
-		_content,
-		_rays,
-		_title_label,
-		_batter,
-		_final_score_label,
-		_best_label,
-		_hit_value,
-		_home_run_value,
-		_pitch_value,
-		_medal_count_label,
-		_new_medal_label,
-		_medals,
-		_retry_button,
-		_save_notice,
-		_confetti,
-		_sound,
-	]
-	if required_nodes.has(null):
-		push_error("結算頁：場景裡少了節點（第 %d 個必要節點找不到）" % required_nodes.find(null))
+	var required_nodes: Array[Node] = [_background, _content, _rays, _title_label, _batter]
+	required_nodes.append_array([_final_score_label, _score_title, _best_label, _hit_value])
+	required_nodes.append_array([_home_run_value, _pitch_value, _medal_count_label, _medals])
+	required_nodes.append_array([_new_medal_label, _medal_scroll, _retry_button, _save_notice])
+	required_nodes.append_array([_confetti, _sound])
+	if required_nodes.any(func(node: Node) -> bool: return node == null):
+		push_error("結算頁：場景裡少了節點（null 的那個）：%s" % [required_nodes])
 		return false
 	if _medals.get_child_count() != RoundGoals.GOAL_TARGETS.size():
 		push_error(
@@ -109,6 +95,11 @@ func is_scene_complete() -> bool:
 		)
 		return false
 	return true
+
+
+# 大看板要顯示最高分。存檔只有這一頁在讀寫，別處都來這裡問。
+func get_best_score() -> int:
+	return _store.get_best_score()
 
 
 # 標題要往下讓多少，橫幅才不會壓到。短螢幕往下讓會把最底下擠出畫面，就回 NO_ROOM_FOR_BANNER。
@@ -122,11 +113,9 @@ static func calc_banner_push_px(view_height_px: float, banner_bottom_px: float) 
 
 func _make_room_for_banner() -> void:
 	var view_size := _background.get_viewport_rect().size
-	var banner_bottom_px := AdsPlayer.calc_banner_bottom_px(view_size.x)
-	var push_px := calc_banner_push_px(view_size.y, banner_bottom_px)
+	var push_px := calc_banner_push_px(view_size.y, AdsPlayer.calc_banner_bottom_px(view_size.x))
 	_has_banner_room = push_px != NO_ROOM_FOR_BANNER
-	if not _has_banner_room:
-		push_px = 0.0
+	push_px = maxf(push_px, 0.0)
 	_content.offset_top = push_px - CONTENT_HEIGHT_PX / 2.0
 	_content.offset_bottom = push_px + CONTENT_HEIGHT_PX / 2.0
 
@@ -141,15 +130,15 @@ func open(game_flow: GameFlow) -> void:
 	_best_label.text = _get_best_text(game_flow.score, report)
 	_show_medals(game_flow, report)
 	_make_room_for_banner()
-	_reset_stage()
+	_reset_stage(game_flow)
 	visible = true
 	AdsPlayer.count_round()
 	# 破紀錄是最開心的一刻，不拿廣告打斷，順延到下一輪。
 	if report.is_new_best or not AdsPlayer.is_full_screen_due():
-		_play(game_flow.score, report)
+		_play(game_flow, report)
 		return
 	_tween = _create_physics_tween()
-	var play_result := _play.bind(game_flow.score, report)
+	var play_result := _play.bind(game_flow, report)
 	_tween.tween_callback(AdsPlayer.show_full_screen.bind(play_result)).set_delay(
 		FULL_SCREEN_AD_DELAY_SEC
 	)
@@ -157,7 +146,7 @@ func open(game_flow: GameFlow) -> void:
 
 func close() -> void:
 	AdsPlayer.hide_banner()
-	for tween: Tween in [_tween, _rays_tween]:
+	for tween: Tween in [_tween, _rays_tween, _scroll_tween]:
 		if tween != null:
 			tween.kill()
 	_confetti.emitting = false
@@ -182,21 +171,9 @@ func _show_medals(game_flow: GameFlow, report: SaveStore.RoundReport) -> void:
 	_show_medal_count(_store.get_achievement_count() - report.new_achievements.size())
 	_new_medal_label.text = NEW_MEDAL_FORMAT % report.new_achievements.size()
 	for achievement: SaveStore.Achievement in RoundGoals.GOAL_TARGETS:
-		var medal := _medals.get_child(achievement) as Control
-		var target := RoundGoals.GOAL_TARGETS[achievement]
-		var is_earned := _store.has_achievement(achievement)
-		(medal.get_node("Number") as Label).text = str(target)
-		(medal.get_node("Unit") as Label).text = RoundGoals.GOAL_UNITS[
-			RoundGoals.GOAL_STATS[achievement]
-		]
-		(medal.get_node("Name") as Label).text = RoundGoals.GOAL_NAMES[achievement]
-		var progress_label := medal.get_node("Progress") as Label
-		progress_label.text = MEDAL_EARNED_TEXT
-		if not is_earned:
-			var reached_count := RoundGoals.calc_goal_value(achievement, game_flow)
-			progress_label.text = MEDAL_PROGRESS_FORMAT % [reached_count, target]
 		var is_new := report.new_achievements.has(achievement)
-		_set_medal_lit(medal, is_earned and not is_new, is_new)
+		var is_lit := _store.has_achievement(achievement) and not is_new
+		_set_medal_lit(achievement, game_flow, is_lit, is_new)
 
 
 func _show_medal_count(medal_count: int) -> void:
@@ -204,7 +181,13 @@ func _show_medal_count(medal_count: int) -> void:
 
 
 # 這一輪才拿到的等一下才亮，亮之前不寫「達成」，亮了掛上「新」。
-func _set_medal_lit(medal: Control, is_lit: bool, is_new: bool) -> void:
+func _set_medal_lit(
+	achievement: SaveStore.Achievement, game_flow: GameFlow, is_lit: bool, is_new: bool
+) -> void:
+	var medal := _medals.get_child(achievement) as Control
+	var medal_texts := RoundGoals.get_medal_texts(achievement, game_flow, is_lit)
+	for label_name in medal_texts:
+		(medal.get_node(label_name) as Label).text = medal_texts[label_name]
 	(medal.get_node("GoldDisc") as CanvasItem).visible = is_lit
 	(medal.get_node("NewTag") as CanvasItem).visible = is_lit and is_new
 	(medal.get_node("Name") as Label).modulate = GOLD_COLOR if is_lit else DIM_TEXT_COLOR
@@ -214,8 +197,9 @@ func _set_medal_lit(medal: Control, is_lit: bool, is_new: bool) -> void:
 
 
 # 破沒破紀錄等分數跳完才揭曉，所以一開始都長一樣。
-func _reset_stage() -> void:
-	_title_label.text = TITLE_TEXT
+func _reset_stage(game_flow: GameFlow) -> void:
+	_title_label.text = Arena.get_ending_text(game_flow)
+	_score_title.text = Arena.get_reached_text(game_flow)
 	_title_label.modulate = Color.WHITE
 	_title_label.scale = Vector2.ONE
 	_background.color = BACKGROUND_COLOR
@@ -224,18 +208,19 @@ func _reset_stage() -> void:
 	_best_label.visible = false
 	_new_medal_label.visible = false
 	_confetti.emitting = false
+	_medal_scroll.scroll_vertical = 0
 	_content.modulate.a = 0.0
 	_show_counted_score(0)
 	_retry_button.disabled = true
 
 
-func _play(score: int, report: SaveStore.RoundReport) -> void:
+func _play(game_flow: GameFlow, report: SaveStore.RoundReport) -> void:
 	_rays_tween = _create_physics_tween().set_loops()
 	_rays_tween.tween_property(_rays, "rotation", TAU, RAYS_TURN_SEC).from(0.0)
 	_tween = _create_physics_tween().set_parallel()
 	_tween.tween_property(_content, "modulate:a", 1.0, FADE_IN_SEC)
 	_tween.tween_callback(_unlock_retry).set_delay(RETRY_GUARD_SEC)
-	_tween.tween_method(_show_counted_score, 0, score, COUNT_UP_SEC)
+	_tween.tween_method(_show_counted_score, 0, game_flow.score, COUNT_UP_SEC)
 	_tween.tween_callback(_best_label.show).set_delay(COUNT_UP_SEC)
 	_tween.tween_callback(_sound.play_round_result.bind(report.is_new_best)).set_delay(COUNT_UP_SEC)
 	if report.is_new_best:
@@ -243,18 +228,40 @@ func _play(score: int, report: SaveStore.RoundReport) -> void:
 		_pop(_title_label, COUNT_UP_SEC)
 		_pop(_final_score_label, COUNT_UP_SEC)
 		_tween.tween_method(_hop_batter, 0.0, 1.0, BATTER_HOP_SEC).set_delay(COUNT_UP_SEC)
-	if report.new_achievements.is_empty():
-		return
 	var medal_delay_sec := COUNT_UP_SEC + POP_SEC
-	_tween.tween_callback(_new_medal_label.show).set_delay(medal_delay_sec)
-	var medal_count := _store.get_achievement_count()
-	_tween.tween_callback(_show_medal_count.bind(medal_count)).set_delay(medal_delay_sec)
-	for achievement in report.new_achievements:
+	_scroll_tween = _create_physics_tween().set_parallel()
+	# 手指一碰就停。不等 scroll_started：補間每寫一次捲動位置都會取消拖曳，它永遠不會來。
+	_medal_scroll.gui_input.connect(_scroll_tween.kill.unbind(1))
+	var new_goals := report.new_achievements
+	var first_goal := RoundGoals.find_nearest_goal(game_flow, _store.has_achievement)
+	if not new_goals.is_empty():
+		first_goal = new_goals[0]
+		_tween.tween_callback(_new_medal_label.show).set_delay(medal_delay_sec)
+		var count_medals := _show_medal_count.bind(_store.get_achievement_count())
+		_tween.tween_callback(count_medals).set_delay(medal_delay_sec)
+	var scroll_px := (_medals.get_child(first_goal) as Control).position.y
+	_scroll_medals(scroll_px, medal_delay_sec)
+	_scroll_medals(scroll_px, medal_delay_sec + RoundGoals.SCROLL_BACK_SEC)
+	for achievement in new_goals:
 		var medal := _medals.get_child(achievement) as Control
-		_tween.tween_callback(_set_medal_lit.bind(medal, true, true)).set_delay(medal_delay_sec)
+		# 後面的獎牌在更下面的列，亮到才跟著捲，不然只聽到聲音看不到。
+		var row_end_px := medal.position.y + medal.size.y - _medal_scroll.size.y
+		if row_end_px > scroll_px:
+			scroll_px = row_end_px
+			_scroll_medals(scroll_px, medal_delay_sec)
+		var light_medal := _set_medal_lit.bind(achievement, game_flow, true, true)
+		_tween.tween_callback(light_medal).set_delay(medal_delay_sec)
 		_tween.tween_callback(_sound.play.bind(BattingSound.Cue.MEDAL)).set_delay(medal_delay_sec)
 		_pop(medal, medal_delay_sec)
-		medal_delay_sec += MEDAL_INTERVAL_SEC
+		medal_delay_sec += RoundGoals.calc_light_interval_sec(new_goals.size())
+
+
+# 剛好在 arrive_sec 捲到，獎牌亮的時候已經停在眼前。
+func _scroll_medals(scroll_px: float, arrive_sec: float) -> void:
+	var scrolling := _scroll_tween.tween_property(
+		_medal_scroll, "scroll_vertical", int(scroll_px), MEDAL_SCROLL_SEC
+	)
+	scrolling.set_delay(arrive_sec - MEDAL_SCROLL_SEC).set_trans(Tween.TRANS_SINE)
 
 
 func _unlock_retry() -> void:

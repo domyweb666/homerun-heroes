@@ -17,17 +17,39 @@ const RESULT_TEXTS: Dictionary[TimingJudge.SwingResult, String] = {
 	TimingJudge.SwingResult.TOO_LATE: "太晚",
 	TimingJudge.SwingResult.NO_SWING: NO_SWING_TEXT,
 }
+# 打得越好字越大、顏色越搶眼，沒打好的用灰色。單支全壘打有一級裝飾，再上去是連轟（ComboShow）的事。
+const RESULT_COLORS: Dictionary[TimingJudge.SwingResult, Color] = {
+	TimingJudge.SwingResult.HOME_RUN: Color("ffd91a"),
+	TimingJudge.SwingResult.DOUBLE: Color("2ee6e0"),
+	TimingJudge.SwingResult.SINGLE: Color("58b0ff"),
+}
+const RESULT_FONT_SIZES_PX: Dictionary[TimingJudge.SwingResult, int] = {
+	TimingJudge.SwingResult.HOME_RUN: 186,
+	TimingJudge.SwingResult.DOUBLE: 160,
+	TimingJudge.SwingResult.SINGLE: 150,
+	TimingJudge.SwingResult.FOUL: 126,
+}
+const MISS_COLOR: Color = Color("a0a2c0")
+const MISS_FONT_SIZE_PX: int = 118
+const STRIKEOUT_COLOR: Color = Color("ff5c4d")
+const STRIKEOUT_FONT_SIZE_PX: int = 160
+const HOME_RUN_LEVEL: int = 1
 const CHANGEUP_TEXT: String = "變速球"
 const PITCH_TYPE_TEXTS: Dictionary[PitchPath.PitchType, String] = {
 	PitchPath.PitchType.FASTBALL: "快速球",
 	PitchPath.PitchType.CURVEBALL: "曲球",
 	PitchPath.PitchType.CHANGEUP: CHANGEUP_TEXT,
 	PitchPath.PitchType.SLIDER: "滑球",
+	PitchPath.PitchType.KNUCKLEBALL: "蝴蝶球",
+	PitchPath.PitchType.SPIRAL_BALL: "螺旋球",
+	PitchPath.PitchType.CLONE_BALL: "分身球",
+	PitchPath.PitchType.STOP_BALL: "急停球",
+	PitchPath.PitchType.HIDDEN_BALL: "隱身球",
 }
 const DISTANCE_FORMAT: String = "飛 %d 公尺"
 const PITCH_INFO_FORMAT: String = "%d km/h\n%s"
 const RUN_POP_FORMAT: String = "+%d 分"
-# 結果大字是砸進來的：從這麼大摔回原本的大小，落地時彈一下。斜幾度寫在場景的 ResultLabel 上。
+# 結果大字是砸進來的：從這麼大摔回原本的大小，落地時彈一下。斜幾度寫在場景的 ResultWord 上。
 const RESULT_SLAM_START_SCALE: float = 2.6
 const RESULT_SLAM_SEC: float = 0.14
 const RUN_POP_START_SCALE: float = 0.3
@@ -38,7 +60,8 @@ const TOP_BOARD_MARGIN_PX: float = 60.0
 
 var _run_pop_tween: Tween = null
 
-@onready var _result_label: Label = %ResultLabel
+@onready var _result_word: BigWord = %ResultWord
+@onready var _word_warm_up: BigWord = %WordWarmUp
 @onready var _distance_label: Label = %DistanceLabel
 @onready var _strike_dots: Node2D = %StrikeDots
 @onready var _score_label: Label = %ScoreLabel
@@ -64,6 +87,7 @@ func _ready() -> void:
 	)
 	_top_board.offset_top += board_drop_px
 	_top_board.offset_bottom += board_drop_px
+	_warm_up_words()
 
 
 # 牌子要往下移多少才不會被瀏海和動態島蓋到。本來就在安全區裡的手機不動。
@@ -73,7 +97,8 @@ static func calc_top_board_drop_px(safe_top_px: float) -> float:
 
 func is_scene_complete() -> bool:
 	var required_nodes: Array[Node] = [
-		_result_label,
+		_result_word,
+		_word_warm_up,
 		_distance_label,
 		_strike_dots,
 		_score_label,
@@ -85,8 +110,8 @@ func is_scene_complete() -> bool:
 		_top_board,
 		_round_over,
 	]
-	if required_nodes.has(null):
-		push_error("打擊畫面的字：場景裡少了節點（第 %d 個必要節點找不到）" % required_nodes.find(null))
+	if required_nodes.any(func(node: Node) -> bool: return node == null):
+		push_error("打擊畫面的字：場景裡少了節點（null 的那個）：%s" % [required_nodes])
 		return false
 	return _round_over.is_scene_complete()
 
@@ -142,7 +167,7 @@ func _show_bases(is_base_occupied: Array[bool]) -> void:
 # 投手動之前就先說是哪一種球。上一球的結果字還在的話先讓位，等它收掉再出來。
 func show_pitch_type(pitch_type: PitchPath.PitchType) -> void:
 	_pitch_type_label.text = _get_pitch_type_text(pitch_type)
-	_pitch_type_label.visible = not _result_label.visible
+	_pitch_type_label.visible = not _result_word.visible
 
 
 # 球速是球路模組的答案，這裡只排成字。
@@ -157,7 +182,11 @@ func show_result(outcome: TimingJudge.SwingOutcome, is_struck_out: bool) -> void
 	_pitch_type_label.visible = false
 	_distance_label.visible = outcome.distance_m > 0
 	_distance_label.text = DISTANCE_FORMAT % outcome.distance_m
-	_slam_result_text(STRIKEOUT_TEXT if is_struck_out else _get_result_text(outcome.result))
+	if is_struck_out:
+		_dress_strikeout(_result_word)
+	else:
+		_dress_result(_result_word, outcome.result)
+	_slam_result_word()
 
 
 func hide_result() -> void:
@@ -168,8 +197,13 @@ func hide_result() -> void:
 
 # 全壘打的球飛出去之後換外野看板閃大字，畫面中間的大字和距離要先讓開，不然會疊在看板上。
 func hide_result_text() -> void:
-	_result_label.visible = false
+	_result_word.visible = false
 	_distance_label.visible = false
+
+
+# 存檔只有結算頁手上那一份，看板要顯示最高分就往下問。
+func get_best_score() -> int:
+	return _round_over.get_best_score()
 
 
 func show_round_over(game_flow: GameFlow) -> void:
@@ -181,14 +215,39 @@ func hide_round_over() -> void:
 	_round_over.close()
 
 
-func _slam_result_text(result_text: String) -> void:
-	_result_label.text = result_text
-	_result_label.visible = true
-	_result_label.scale = Vector2.ONE * RESULT_SLAM_START_SCALE
+# 一個字第一次畫要先算字形，手機會頓一下。開場先用看不見的字把每一句畫過一遍，一格一句，打的時候就不用算。
+# 場景裡的 WordWarmUp 留 0.01 的不透明度：全透明的東西引擎會跳過，等於沒畫。再縮成一個點，疊起來才看不到。
+func _warm_up_words() -> void:
+	_word_warm_up.visible = true
+	for result: TimingJudge.SwingResult in RESULT_TEXTS:
+		_dress_result(_word_warm_up, result)
+		await get_tree().physics_frame
+	_dress_strikeout(_word_warm_up)
+	await get_tree().physics_frame
+	for level: int in ComboShow.MESSAGES:
+		ComboShow.dress_word(_word_warm_up, level)
+		await get_tree().physics_frame
+	_word_warm_up.visible = false
+
+
+func _dress_strikeout(word: BigWord) -> void:
+	word.show_word(STRIKEOUT_TEXT, STRIKEOUT_FONT_SIZE_PX, STRIKEOUT_COLOR, 0)
+
+
+func _dress_result(word: BigWord, result: TimingJudge.SwingResult) -> void:
+	var font_size_px: int = RESULT_FONT_SIZES_PX.get(result, MISS_FONT_SIZE_PX)
+	var word_color: Color = RESULT_COLORS.get(result, MISS_COLOR)
+	var level := HOME_RUN_LEVEL if result == TimingJudge.SwingResult.HOME_RUN else 0
+	word.show_word(_get_result_text(result), font_size_px, word_color, level)
+
+
+func _slam_result_word() -> void:
+	_result_word.visible = true
+	_result_word.scale = Vector2.ONE * RESULT_SLAM_START_SCALE
 	var slam_tween := _create_physics_tween()
 	(
 		slam_tween
-		. tween_property(_result_label, "scale", Vector2.ONE, RESULT_SLAM_SEC)
+		. tween_property(_result_word, "scale", Vector2.ONE, RESULT_SLAM_SEC)
 		. set_trans(Tween.TRANS_BACK)
 		. set_ease(Tween.EASE_OUT)
 	)

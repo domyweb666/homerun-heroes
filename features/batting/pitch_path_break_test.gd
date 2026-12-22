@@ -1,5 +1,6 @@
 extends SceneTree
 ## PitchPath 轉彎的測試：往哪彎、彎幾格、是不是一條拋物線、有沒有彎回落點。不開視窗就能跑。
+## 蝴蝶球、螺旋球這些特殊球的路線在 pitch_path_special_test.gd，這裡只查四種普通球是不是拋物線。
 ##
 ## 執行：Godot --headless --path . --script res://features/batting/pitch_path_break_test.gd
 ## 有任何一條沒過，結束碼是 1。
@@ -13,6 +14,8 @@ const SCAN_STEP_COUNT: int = 200
 # 浮點數比大小時容許的誤差（格）。
 const TOLERANCE_CELLS: float = 0.0001
 const INVALID_PITCH_TYPE: int = 99
+# 四種普通球：快速球、曲球、變速球、滑球。
+const NORMAL_PITCH_TYPE_COUNT: int = 4
 
 var _pass_count: int = 0
 var _failure_count: int = 0
@@ -21,6 +24,7 @@ var _failure_count: int = 0
 func _initialize() -> void:
 	for pitch_type: PitchPath.PitchType in PitchPath.PITCH_TYPE_COUNT:
 		_test_lands_on_target(pitch_type)
+	for pitch_type: PitchPath.PitchType in NORMAL_PITCH_TYPE_COUNT:
 		_test_is_parabola(pitch_type)
 	_test_straight_pitches()
 	_test_slider_and_curveball()
@@ -71,7 +75,11 @@ func _test_is_parabola(pitch_type: PitchPath.PitchType) -> void:
 
 func _test_straight_pitches() -> void:
 	for pitch_type: PitchPath.PitchType in [
-		PitchPath.PitchType.FASTBALL, PitchPath.PitchType.CHANGEUP
+		PitchPath.PitchType.FASTBALL,
+		PitchPath.PitchType.CHANGEUP,
+		PitchPath.PitchType.CLONE_BALL,
+		PitchPath.PitchType.STOP_BALL,
+		PitchPath.PitchType.HIDDEN_BALL,
 	]:
 		var is_straight := true
 		for step_index in range(SCAN_STEP_COUNT + 1):

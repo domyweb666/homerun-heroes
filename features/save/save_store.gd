@@ -14,6 +14,22 @@ enum Achievement {
 	TWENTY_RUNS,
 	THIRTY_RUNS,
 	THIRTY_PITCHES,
+	TWO_HOME_RUN_STREAK,
+	THREE_HOME_RUN_STREAK,
+	FOUR_HOME_RUN_STREAK,
+	FIVE_HOME_RUN_STREAK,
+	GRAND_SLAM,
+	FIFTEEN_HOME_RUNS,
+	TWENTY_FIVE_HITS,
+	FIFTY_HITS,
+	SIXTY_RUNS,
+	HUNDRED_RUNS,
+	TWO_HUNDRED_RUNS,
+	SIXTY_PITCHES,
+	HUNDRED_PITCHES,
+	FIVE_SPECIAL_HITS,
+	TEN_HIT_STREAK,
+	FIRST_SKY_HIT,
 }
 
 const SAVE_PATH: String = "user://progress.json"
@@ -33,6 +49,22 @@ const ACHIEVEMENT_KEYS: Dictionary[Achievement, String] = {
 	Achievement.TWENTY_RUNS: "twenty_runs",
 	Achievement.THIRTY_RUNS: "thirty_runs",
 	Achievement.THIRTY_PITCHES: "thirty_pitches",
+	Achievement.TWO_HOME_RUN_STREAK: "two_home_run_streak",
+	Achievement.THREE_HOME_RUN_STREAK: "three_home_run_streak",
+	Achievement.FOUR_HOME_RUN_STREAK: "four_home_run_streak",
+	Achievement.FIVE_HOME_RUN_STREAK: "five_home_run_streak",
+	Achievement.GRAND_SLAM: "grand_slam",
+	Achievement.FIFTEEN_HOME_RUNS: "fifteen_home_runs",
+	Achievement.TWENTY_FIVE_HITS: "twenty_five_hits",
+	Achievement.FIFTY_HITS: "fifty_hits",
+	Achievement.SIXTY_RUNS: "sixty_runs",
+	Achievement.HUNDRED_RUNS: "hundred_runs",
+	Achievement.TWO_HUNDRED_RUNS: "two_hundred_runs",
+	Achievement.SIXTY_PITCHES: "sixty_pitches",
+	Achievement.HUNDRED_PITCHES: "hundred_pitches",
+	Achievement.FIVE_SPECIAL_HITS: "five_special_hits",
+	Achievement.TEN_HIT_STREAK: "ten_hit_streak",
+	Achievement.FIRST_SKY_HIT: "first_sky_hit",
 }
 # 一球最多 4 分、一球好幾秒，一百萬分要連打好幾天，超過只可能是檔案被改過。
 const BEST_SCORE_MAX: int = 1000000
@@ -71,6 +103,10 @@ func has_achievement(achievement: Achievement) -> bool:
 
 func get_achievement_count() -> int:
 	return _achievements.size()
+
+
+func get_best_score() -> int:
+	return _best_score
 
 
 # 寫不進去時，這次開著的期間還是記得新的紀錄，畫面才不會一邊說新紀錄、一邊顯示舊分數。

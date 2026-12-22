@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/batting/big_word.gd" id="1_big_word"]
+[ext_resource type="Shader" path="res://features/batting/big_word.gdshader" id="2_big_word"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_face"]
+resource_local_to_scene = true
+shader = ExtResource("2_big_word")
+
+[node name="BigWord" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("1_big_word")
+
+[node name="Back" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Face" type="Control" parent="."]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_face")
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Front" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 0
+mouse_filter = 2

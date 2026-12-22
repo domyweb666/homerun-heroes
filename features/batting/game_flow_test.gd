@@ -78,6 +78,7 @@ func _initialize() -> void:
 	for row in SCENARIOS:
 		_check_scenario(row[0], row[1], row[2], row[3])
 	_test_start_new_game()
+	_test_goal_counts()
 	print("GameFlow 測試：通過 %d 條，沒過 %d 條" % [_pass_count, _failure_count])
 	quit(1 if _failure_count > 0 else 0)
 
@@ -106,6 +107,9 @@ func _run(flow: GameFlow, play_text: String) -> String:
 	var runs := ""
 	for token in play_text.split(" ", false):
 		runs += str(flow.record_swing(_make_swing(token)))
+		# 這張表只對跑壘和計分的帳，達標就直接換下一位。過關和選卡另外測。
+		if flow.round_step == GameFlow.RoundStep.PITCHER_BEATEN:
+			flow.start_next_pitcher()
 	return runs
 
 
@@ -143,3 +147,28 @@ func _test_start_new_game() -> void:
 	var second := GameFlow.start_new_game()
 	_check(second != first and GameFlow.current_game == second, "再來一次拿到的是另一本帳")
 	_check(_snapshot(second) == NEW_ROUND, "新的一輪分數、好球數、壘包、球數全部從頭")
+
+
+# 給成就看的那幾個數字，和天上的東西的獎勵分。
+func _test_goal_counts() -> void:
+	var flow := GameFlow.new()
+	for swing_name: String in ["一", "一", "一", "全", "全", "界", "全", "沒", "全", "二"]:
+		var outcome := TimingJudge.SwingOutcome.new()
+		outcome.result = SWING_RESULTS[swing_name]
+		flow.record_swing(outcome, swing_name == "全" or swing_name == "沒" or swing_name == "界")
+		if flow.round_step == GameFlow.RoundStep.PITCHER_BEATEN:
+			flow.start_next_pitcher()
+	_check(flow.best_home_run_streak == 3, "最多連續 3 支全壘打，斷掉後還記得")
+	_check(flow.grand_slam_count == 1, "滿壘全壘打 1 支")
+	_check(flow.best_hit_streak == 6 and flow.hit_streak == 2, "最多連續 6 支安打，界外球不斷、漏球才斷")
+	_check(flow.special_hit_count == 4, "特殊球打成安打才算，界外球和漏球不算")
+	var old_score := flow.score
+	var old_pitch_count := flow.pitch_count
+	flow.record_sky_hit(5)
+	_check(flow.score == old_score + 5 and flow.sky_hit_count == 1, "打中天上的東西加 5 分、記 1 次")
+	_check(flow.pitch_count == old_pitch_count and flow.hit_count == 8, "獎勵分不算一球，也不算安打")
+	print("（接下來 2 行 ERROR 是故意餵壞的獎勵分和結束後再記，屬於預期）")
+	flow.record_sky_hit(0)
+	flow.strike_count = EXPECTED_STRIKES
+	flow.record_sky_hit(5)
+	_check(flow.score == old_score + 5 and flow.sky_hit_count == 1, "0 分和結束後的獎勵分都不算")
