@@ -1,7 +1,7 @@
 class_name SaveStore
 extends RefCounted
-## 玩家進度的存檔與讀檔：最高分、拿過哪些成就。手機上讀寫檔案只准在這支，改一邊就兩邊一起改。
-## 存檔的時機只有一個：一輪結算，結算頁呼叫 submit_round()。
+## 玩家進度的存檔與讀檔：擂台最高分、最遠打到第幾位、拿過哪些成就。手機上讀寫檔案只准在這支，改一邊就兩邊一起改。
+## 存檔的時機只有結算頁：通關，還有一輪結束，都呼叫 submit_round()。
 ## 檔案壞掉、被改成奇怪的數字、讀不到，進度一律回到起始值；寫不進去也不當機。兩種都把要給玩家看的字放在結算單上。
 
 # 要加新的成就就接在最後面，並在 ACHIEVEMENT_KEYS 給它一個名字。
@@ -30,6 +30,14 @@ enum Achievement {
 	FIVE_SPECIAL_HITS,
 	TEN_HIT_STREAK,
 	FIRST_SKY_HIT,
+	BEAT_BOSS,
+	BEAT_THREE_BOSSES,
+	CLEAR_ARENA,
+	REACH_FIFTEEN,
+	REACH_TWENTY,
+	THOUSAND_HIT,
+	FIVE_THOUSAND_HIT,
+	SAVER,
 }
 
 const SAVE_PATH: String = "user://progress.json"
@@ -37,7 +45,11 @@ const SAVE_PATH: String = "user://progress.json"
 const TEMP_SUFFIX: String = ".tmp"
 const FORMAT_VERSION: int = 1
 const KEY_FORMAT: String = "format"
-const KEY_BEST: String = "best_score"
+# 無限模式時代的最高分。那時一分是跑回來一人，跟現在的分數不能比，只原封不動留著。
+const KEY_OLD_BEST: String = "best_score"
+# 下面兩個是 2026-12-23 加的，更早的存檔沒有，當成 0。
+const KEY_ARENA_BEST: String = "arena_best_score"
+const KEY_FARTHEST: String = "farthest_pitcher"
 const KEY_ACHIEVEMENTS: String = "achievements"
 # 存檔裡寫名字，不寫 enum 的號碼：以後調換順序，舊存檔才不會對到別的成就。這些名字定了就不能改。
 const ACHIEVEMENT_KEYS: Dictionary[Achievement, String] = {
@@ -65,14 +77,26 @@ const ACHIEVEMENT_KEYS: Dictionary[Achievement, String] = {
 	Achievement.FIVE_SPECIAL_HITS: "five_special_hits",
 	Achievement.TEN_HIT_STREAK: "ten_hit_streak",
 	Achievement.FIRST_SKY_HIT: "first_sky_hit",
+	Achievement.BEAT_BOSS: "beat_boss",
+	Achievement.BEAT_THREE_BOSSES: "beat_three_bosses",
+	Achievement.CLEAR_ARENA: "clear_arena",
+	Achievement.REACH_FIFTEEN: "reach_fifteen",
+	Achievement.REACH_TWENTY: "reach_twenty",
+	Achievement.THOUSAND_HIT: "thousand_hit",
+	Achievement.FIVE_THOUSAND_HIT: "five_thousand_hit",
+	Achievement.SAVER: "saver",
 }
-# 一球最多 4 分、一球好幾秒，一百萬分要連打好幾天，超過只可能是檔案被改過。
-const BEST_SCORE_MAX: int = 1000000
+# 超過這些數字只可能是檔案被改過。無限模式一球最多 4 分；擂台高手一輪大約五萬分、打到二十位上下。
+const OLD_BEST_MAX: int = 1000000
+const ARENA_BEST_MAX: int = 1000000000
+const FARTHEST_MAX: int = 1000
 const PROBLEM_BROKEN: String = "存檔壞掉了，最高分和成就從頭算"
 const PROBLEM_WRITE: String = "存檔寫不進去，關掉遊戲後這次的紀錄會不見"
 
 var _save_path: String = SAVE_PATH
+var _old_best_score: int = 0
 var _best_score: int = 0
+var _farthest_pitcher: int = 0
 var _achievements: Array[Achievement] = []
 var _is_broken: bool = false
 # 讀到壞檔、或上次寫失敗：就算這一輪沒有新東西，也要再寫一份好的。
@@ -85,6 +109,8 @@ class RoundReport:
 	var previous_best: int = 0
 	var best_score: int = 0
 	var is_new_best: bool = false
+	# 最遠打到第幾位，1 是第一位。
+	var farthest_pitcher: int = 0
 	# 以前沒拿過、這一輪才拿到的。
 	var new_achievements: Array[Achievement] = []
 	# 空字串代表一切正常；有字就要顯示在畫面上。
@@ -110,23 +136,32 @@ func get_best_score() -> int:
 
 
 # 寫不進去時，這次開著的期間還是記得新的紀錄，畫面才不會一邊說新紀錄、一邊顯示舊分數。
-func submit_round(score: int, reached: Array[Achievement]) -> RoundReport:
+# reached_pitcher 是這一輪打到第幾位，1 是第一位。
+func submit_round(score: int, reached_pitcher: int, reached: Array[Achievement]) -> RoundReport:
 	var report := RoundReport.new()
 	report.previous_best = _best_score
 	report.best_score = _best_score
-	if score < 0 or score > BEST_SCORE_MAX:
+	report.farthest_pitcher = _farthest_pitcher
+	if not _is_count(float(score), ARENA_BEST_MAX):
 		push_error("存檔：分數 %d 不合理，這一輪不存" % score)
+		return report
+	if not _is_count(float(reached_pitcher), FARTHEST_MAX):
+		push_error("存檔：打到第 %d 位不合理，這一輪不存" % reached_pitcher)
 		return report
 	report.is_new_best = score > _best_score
 	_best_score = maxi(score, _best_score)
 	report.best_score = _best_score
+	var is_farther := reached_pitcher > _farthest_pitcher
+	_farthest_pitcher = maxi(reached_pitcher, _farthest_pitcher)
+	report.farthest_pitcher = _farthest_pitcher
 	for achievement in reached:
 		if ACHIEVEMENT_KEYS.has(achievement) and not _achievements.has(achievement):
 			_achievements.append(achievement)
 			report.new_achievements.append(achievement)
 	if _is_broken:
 		report.problem = PROBLEM_BROKEN
-	if report.is_new_best or not report.new_achievements.is_empty() or _needs_write:
+	var has_news := report.is_new_best or is_farther or not report.new_achievements.is_empty()
+	if has_news or _needs_write:
 		_needs_write = not _write_progress()
 		if _needs_write:
 			report.problem = PROBLEM_WRITE
@@ -152,7 +187,9 @@ func _load_progress() -> void:
 	if not _is_valid_progress(saved):
 		_mark_broken("內容不對")
 		return
-	_best_score = int(saved[KEY_BEST])
+	_old_best_score = int(saved[KEY_OLD_BEST])
+	_best_score = int(saved.get(KEY_ARENA_BEST, 0.0))
+	_farthest_pitcher = int(saved.get(KEY_FARTHEST, 0.0))
 	for achievement: Achievement in ACHIEVEMENT_KEYS:
 		if saved[KEY_ACHIEVEMENTS].has(ACHIEVEMENT_KEYS[achievement]):
 			_achievements.append(achievement)
@@ -163,12 +200,23 @@ func _is_valid_progress(saved: Dictionary) -> bool:
 	# Godot 把 JSON 的數字一律讀成 float。
 	if not saved.get(KEY_FORMAT) is float or saved[KEY_FORMAT] != FORMAT_VERSION:
 		return false
-	if not saved.get(KEY_ACHIEVEMENTS) is Array or not saved.get(KEY_BEST) is float:
-		return false
-	var best_number: float = saved[KEY_BEST]
-	if best_number < 0.0 or best_number > BEST_SCORE_MAX:
-		return false
-	return best_number == floorf(best_number)
+	return (
+		saved.get(KEY_ACHIEVEMENTS) is Array
+		and _is_saved_count(saved, KEY_OLD_BEST, OLD_BEST_MAX)
+		and (
+			not saved.has(KEY_ARENA_BEST) or _is_saved_count(saved, KEY_ARENA_BEST, ARENA_BEST_MAX)
+		)
+		and (not saved.has(KEY_FARTHEST) or _is_saved_count(saved, KEY_FARTHEST, FARTHEST_MAX))
+	)
+
+
+func _is_saved_count(saved: Dictionary, key: String, max_count: int) -> bool:
+	return saved.get(key) is float and _is_count(saved[key], max_count)
+
+
+# 0 到上限之間的整數。
+func _is_count(number: float, max_count: int) -> bool:
+	return number >= 0.0 and number <= max_count and number == floorf(number)
 
 
 func _mark_broken(reason: String) -> void:
@@ -188,7 +236,9 @@ func _write_progress() -> bool:
 		achievement_keys.append(ACHIEVEMENT_KEYS[achievement])
 	var saved := {
 		KEY_FORMAT: FORMAT_VERSION,
-		KEY_BEST: _best_score,
+		KEY_OLD_BEST: _old_best_score,
+		KEY_ARENA_BEST: _best_score,
+		KEY_FARTHEST: _farthest_pitcher,
 		KEY_ACHIEVEMENTS: achievement_keys,
 	}
 	file.store_string(JSON.stringify(saved))

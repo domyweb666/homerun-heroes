@@ -4,7 +4,7 @@ extends Node3D
 ## 噴彩帶、觀眾跳起來，全壘打再加煙火（Fireworks）。
 ## 只管演。打出什麼、幾分、最高分都由外面傳進來，這裡不判定、不記帳。
 
-# 全壘打連起來的那一刻發出去，大字、人聲接這個。
+# 全壘打連起來的那一刻發出去，大字、升級音效接這個。
 signal combo_hit(combo_count: int)
 
 # 從球飛出去那一刻算起的秒數。安打的慶祝要在投手動之前演完，所以要比 batting.gd 的 PREPARE_SEC 短。
@@ -26,7 +26,7 @@ const COMBO_FORMAT: String = "%d 連轟！"
 # 分數上面那行小字，場景裡的 NoteTimer 每 2 秒換下一則。
 const NOTE_COMBO_FORMAT: String = "連轟 %d"
 const NOTE_BEST_FORMAT: String = "最高分 %d"
-const NOTE_BREAK_BEST_FORMAT: String = "再 %d 分破紀錄"
+const NOTE_BREAK_BEST_FORMAT: String = "還差 %d 分"
 const NOTE_PITCH_FORMAT: String = "第 %d 球"
 # 看板寬 24 公尺，大字最寬到這裡，字多的照比例縮小。
 const MESSAGE_MAX_WIDTH_M: float = 21.5

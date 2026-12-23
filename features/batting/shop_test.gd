@@ -1,0 +1,125 @@
+extends SceneTree
+## 商店畫面的測試：真的把場景打開、按按鈕，看買、賣、上場有沒有照 GameFlow 的帳走。不開視窗就能跑。
+##
+## 執行：Godot --headless --path . --script res://features/batting/shop_test.gd
+## 有任何一條沒過，結束碼是 1。
+
+# 剛打開 0.4 秒內點了沒反應，等久一點再按。
+const GUARD_WAIT_SEC: float = 0.6
+const RICH_MONEY: int = 100
+# 字縮到比這個小，手機上就看不清楚。
+const READABLE_SIZE_PX: int = 36
+
+var _pass_count: int = 0
+var _failure_count: int = 0
+var _closed_count: int = 0
+var _shop: Shop = null
+
+
+func _initialize() -> void:
+	_shop = (load("res://features/batting/shop.tscn") as PackedScene).instantiate() as Shop
+	_shop.closed.connect(func() -> void: _closed_count += 1)
+	root.add_child(_shop)
+	await physics_frame
+	await _test_guard()
+	await _test_buying_and_selling()
+	await _test_no_money()
+	await _test_next_pitcher_text()
+	print("商店測試：通過 %d 條，沒過 %d 條" % [_pass_count, _failure_count])
+	quit(1 if _failure_count > 0 else 0)
+
+
+func _check(is_passed: bool, description: String) -> void:
+	if is_passed:
+		_pass_count += 1
+		return
+	_failure_count += 1
+	print("沒過：" + description)
+
+
+func _open(flow: GameFlow) -> void:
+	_shop.open(flow)
+	await create_timer(GUARD_WAIT_SEC, true, true).timeout
+
+
+func _press_child(row_name: String, child_index: int) -> void:
+	(_shop.get_node(row_name).get_child(child_index) as Button).pressed.emit()
+
+
+func _get_text(label_name: String) -> String:
+	return (_shop.get_node(label_name) as Label).text
+
+
+func _test_guard() -> void:
+	var flow := GameFlow.new()
+	flow.money = RICH_MONEY
+	_shop.open(flow)
+	_press_child("%Offers", 0)
+	(_shop.get_node("%GoButton") as Button).pressed.emit()
+	_check(flow.card_deck.held_cards.is_empty() and _shop.visible, "剛打開就點，不會買到也不會上場")
+	await create_timer(GUARD_WAIT_SEC, true, true).timeout
+	(_shop.get_node("%GoButton") as Button).pressed.emit()
+	(_shop.get_node("%GoButton") as Button).pressed.emit()
+	_check(not _shop.visible and _closed_count == 1, "按上場就關店，連按兩下只算一次")
+
+
+func _test_buying_and_selling() -> void:
+	var flow := GameFlow.new()
+	flow.money = RICH_MONEY
+	await _open(flow)
+	for offer_index in 3:
+		_press_child("%Offers", offer_index)
+	var held_cards := flow.card_deck.held_cards
+	_check(held_cards.size() == 3, "三張都買到，而且三張不一樣")
+	var spent_money := 0
+	for card in held_cards:
+		spent_money += CardDeck.CARD_PRICES[card]
+	_check(_get_text("%MoneyLabel") == "%d 元" % (RICH_MONEY - spent_money), "錢照價錢扣，畫面跟著變")
+	for offer in _shop.get_node("%Offers").get_children():
+		_check(not (offer as Button).visible, "買走的卡不留在架上")
+	await _open(flow)
+	_press_child("%Offers", 0)
+	_press_child("%Offers", 1)
+	_check(held_cards.size() == 5, "第二次再買兩張，五格滿了")
+	_check((_shop.get_node("%Offers").get_child(2) as Button).disabled, "滿了就不能再買")
+	var sell_button := _shop.get_node("%SellButton") as Button
+	_check(not sell_button.visible, "還沒選卡，沒有賣掉的按鈕")
+	var sold_card := held_cards[1]
+	var old_money := flow.money
+	_press_child("%Slots", 1)
+	_check(sell_button.visible and held_cards.size() == 5, "點手上的卡只是選起來，還沒賣")
+	sell_button.pressed.emit()
+	_check(held_cards.size() == 4 and not held_cards.has(sold_card), "按賣掉才賣，賣的是選的那張")
+	_check(flow.money == old_money + CardDeck.get_sell_price(sold_card), "拿回半價")
+	_check(not sell_button.visible, "賣完按鈕收起來，不會連賣")
+
+
+func _test_no_money() -> void:
+	var flow := GameFlow.new()
+	flow.money = 0
+	await _open(flow)
+	for offer in _shop.get_node("%Offers").get_children():
+		_check((offer as Button).visible and (offer as Button).disabled, "沒錢時看得到卡、按不動")
+
+
+func _test_next_pitcher_text() -> void:
+	var flow := GameFlow.new()
+	flow.pitcher_order = 1
+	flow.round_step = GameFlow.RoundStep.PITCHER_BEATEN
+	flow.last_earned_money = 6
+	await _open(flow)
+	var boss_name := BossRules.NAMES[BossRules.calc_inning_boss(2, flow.boss_roll)]
+	_check(_get_text("%TitleLabel") == "過關！領 6 元", "標題寫領了多少")
+	_check(_get_text("%BossLabel") == "第 1 局的王牌：%s" % boss_name, "先說這一局的王牌是誰")
+	_check(_get_text("%TargetLabel").begins_with("下一位就是王牌"), "下一位是王牌要講")
+	var target_label := _shop.get_node("%TargetLabel") as Label
+	_check(target_label.get_theme_font_size("font_size") == Shop.TARGET_SIZE_PX, "目標分不多時字不用縮")
+	flow.pitcher_order = 20
+	await _open(flow)
+	var small_size_px := target_label.get_theme_font_size("font_size")
+	_check(small_size_px > READABLE_SIZE_PX, "無盡的目標分位數多，字縮了還看得清楚（%d）" % small_size_px)
+	flow.pitcher_order = 2
+	await _open(flow)
+	boss_name = BossRules.NAMES[BossRules.calc_inning_boss(3, flow.boss_roll)]
+	_check(_get_text("%BossLabel") == "第 2 局的王牌：%s" % boss_name, "打贏王牌後，換成下一局的王牌")
+	_check(_get_text("%TargetLabel").begins_with("第 4 位投手"), "下一位是第幾位")

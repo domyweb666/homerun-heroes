@@ -1,0 +1,755 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/batting/shop.gd" id="script"]
+[ext_resource type="Theme" path="res://features/batting/arcade_theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://features/batting/shop_back.svg" id="back"]
+[ext_resource type="Texture2D" path="res://features/batting/ui_skin.svg" id="skin"]
+[ext_resource type="Texture2D" path="res://features/batting/pitcher_faces.png" id="faces"]
+[ext_resource type="Script" path="res://features/batting/card_face.gd" id="face"]
+
+[sub_resource type="StyleBoxFlat" id="Page"]
+bg_color = Color(0.0392, 0.0314, 0.149, 1)
+
+[sub_resource type="AtlasTexture" id="Coin"]
+atlas = ExtResource("skin")
+region = Rect2(512, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="BossFace"]
+atlas = ExtResource("faces")
+region = Rect2(536, 0, 500, 440)
+
+[node name="Shop" type="Panel"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+script = ExtResource("script")
+theme_override_styles/panel = SubResource("Page")
+
+[node name="Back" type="TextureRect" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -540.0
+offset_top = -1200.0
+offset_right = 540.0
+offset_bottom = 1200.0
+mouse_filter = 2
+texture = ExtResource("back")
+
+[node name="Content" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TitleLabel" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.38
+anchor_right = 0.5
+anchor_bottom = 0.38
+offset_left = -500.0
+offset_top = -693.6
+offset_right = 190.0
+offset_bottom = -569.6
+mouse_filter = 2
+theme_type_variation = &"PosterLabel"
+theme_override_font_sizes/font_size = 92
+theme_override_colors/font_color = Color(1, 0.851, 0.102, 1)
+theme_override_constants/outline_size = 28
+theme_override_constants/shadow_outline_size = 28
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="MoneyPlate" type="Panel" parent="Content"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.38
+anchor_right = 0.5
+anchor_bottom = 0.38
+offset_left = 184.0
+offset_top = -687.6
+offset_right = 500.0
+offset_bottom = -575.6
+mouse_filter = 2
+theme_type_variation = &"GoldPanel"
+
+[node name="Coin" type="TextureRect" parent="Content/MoneyPlate"]
+layout_mode = 0
+offset_left = -18.0
+offset_top = 8.0
+offset_right = 78.0
+offset_bottom = 104.0
+mouse_filter = 2
+texture = SubResource("Coin")
+expand_mode = 1
+
+[node name="MoneyLabel" type="Label" parent="Content/MoneyPlate"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 80.0
+offset_top = 4.0
+offset_right = 302.0
+offset_bottom = 96.0
+mouse_filter = 2
+custom_minimum_size = Vector2(222, 0)
+theme_type_variation = &"PosterLabel"
+theme_override_font_sizes/font_size = 58
+theme_override_colors/font_color = Color(1, 0.851, 0.102, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NextBoard" type="Panel" parent="Content"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.38
+anchor_right = 0.5
+anchor_bottom = 0.38
+offset_left = -500.0
+offset_top = -563.6
+offset_right = 500.0
+offset_bottom = -387.6
+mouse_filter = 2
+theme_type_variation = &"RedPanel"
+
+[node name="BossFace" type="TextureRect" parent="Content/NextBoard"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = -16.0
+offset_right = 216.0
+offset_bottom = 160.0
+mouse_filter = 2
+texture = SubResource("BossFace")
+expand_mode = 1
+modulate = Color(1, 0.4784, 0.4196, 1)
+
+[node name="TargetLabel" type="Label" parent="Content/NextBoard"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(740, 0)
+layout_mode = 0
+offset_left = 226.0
+offset_top = 10.0
+offset_right = 990.0
+offset_bottom = 72.0
+mouse_filter = 2
+theme_type_variation = &"SmallPosterLabel"
+theme_override_font_sizes/font_size = 50
+theme_override_constants/outline_size = 0
+vertical_alignment = 1
+
+[node name="BossLabel" type="Label" parent="Content/NextBoard"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 226.0
+offset_top = 68.0
+offset_right = 990.0
+offset_bottom = 118.0
+mouse_filter = 2
+theme_type_variation = &"SmallPosterLabel"
+theme_override_font_sizes/font_size = 42
+theme_override_constants/outline_size = 0
+theme_override_colors/font_color = Color(1, 0.6039, 0.549, 1)
+vertical_alignment = 1
+
+[node name="BossRuleLabel" type="Label" parent="Content/NextBoard"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 226.0
+offset_top = 116.0
+offset_right = 990.0
+offset_bottom = 166.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 42
+vertical_alignment = 1
+
+[node name="SoldMarks" type="Control" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -540.0
+offset_top = -490.0
+offset_right = 540.0
+offset_bottom = 200.0
+mouse_filter = 2
+
+[node name="SoldMark1" type="Panel" parent="Content/SoldMarks"]
+visible = false
+layout_mode = 0
+offset_left = 22.0
+offset_top = 0.0
+offset_right = 350.0
+offset_bottom = 600.0
+mouse_filter = 2
+theme_type_variation = &"SlotPanel"
+
+[node name="SoldText" type="Label" parent="Content/SoldMarks/SoldMark1"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 240.0
+offset_right = 328.0
+offset_bottom = 360.0
+mouse_filter = 2
+theme_type_variation = &"PosterLabel"
+theme_override_font_sizes/font_size = 64
+theme_override_colors/font_color = Color(0.6275, 0.6353, 0.7529, 1)
+text = "買走了"
+horizontal_alignment = 1
+rotation = -0.14
+pivot_offset = Vector2(164, 60)
+vertical_alignment = 1
+
+[node name="SoldMark2" type="Panel" parent="Content/SoldMarks"]
+visible = false
+layout_mode = 0
+offset_left = 376.0
+offset_top = 0.0
+offset_right = 704.0
+offset_bottom = 600.0
+mouse_filter = 2
+theme_type_variation = &"SlotPanel"
+
+[node name="SoldText" type="Label" parent="Content/SoldMarks/SoldMark2"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 240.0
+offset_right = 328.0
+offset_bottom = 360.0
+mouse_filter = 2
+theme_type_variation = &"PosterLabel"
+theme_override_font_sizes/font_size = 64
+theme_override_colors/font_color = Color(0.6275, 0.6353, 0.7529, 1)
+text = "買走了"
+horizontal_alignment = 1
+rotation = -0.14
+pivot_offset = Vector2(164, 60)
+vertical_alignment = 1
+
+[node name="SoldMark3" type="Panel" parent="Content/SoldMarks"]
+visible = false
+layout_mode = 0
+offset_left = 730.0
+offset_top = 0.0
+offset_right = 1058.0
+offset_bottom = 600.0
+mouse_filter = 2
+theme_type_variation = &"SlotPanel"
+
+[node name="SoldText" type="Label" parent="Content/SoldMarks/SoldMark3"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 240.0
+offset_right = 328.0
+offset_bottom = 360.0
+mouse_filter = 2
+theme_type_variation = &"PosterLabel"
+theme_override_font_sizes/font_size = 64
+theme_override_colors/font_color = Color(0.6275, 0.6353, 0.7529, 1)
+text = "買走了"
+horizontal_alignment = 1
+rotation = -0.14
+pivot_offset = Vector2(164, 60)
+vertical_alignment = 1
+
+[node name="Offers" type="Control" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -540.0
+offset_top = -490.0
+offset_right = 540.0
+offset_bottom = 200.0
+mouse_filter = 2
+
+[node name="Offer1" type="Button" parent="Content/Offers"]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 0.0
+offset_right = 350.0
+offset_bottom = 676.0
+focus_mode = 0
+theme_type_variation = &"BareButton"
+pivot_offset = Vector2(164, 338)
+
+[node name="Face" type="Control" parent="Content/Offers/Offer1"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 328.0
+offset_bottom = 614.0
+mouse_filter = 2
+script = ExtResource("face")
+
+[node name="PricePlate" type="Panel" parent="Content/Offers/Offer1"]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 586.0
+offset_right = 284.0
+offset_bottom = 680.0
+mouse_filter = 2
+theme_type_variation = &"GoldPanel"
+
+[node name="Coin" type="TextureRect" parent="Content/Offers/Offer1/PricePlate"]
+layout_mode = 0
+offset_left = -14.0
+offset_top = 4.0
+offset_right = 70.0
+offset_bottom = 88.0
+mouse_filter = 2
+texture = SubResource("Coin")
+expand_mode = 1
+
+[node name="Price" type="Label" parent="Content/Offers/Offer1/PricePlate"]
+layout_mode = 0
+offset_left = 66.0
+offset_top = 8.0
+offset_right = 226.0
+offset_bottom = 80.0
+mouse_filter = 2
+theme_type_variation = &"PosterLabel"
+theme_override_font_sizes/font_size = 56
+theme_override_colors/font_color = Color(1, 0.851, 0.102, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Offer2" type="Button" parent="Content/Offers"]
+layout_mode = 0
+offset_left = 376.0
+offset_top = 0.0
+offset_right = 704.0
+offset_bottom = 676.0
+focus_mode = 0
+theme_type_variation = &"BareButton"
+pivot_offset = Vector2(164, 338)
+
+[node name="Face" type="Control" parent="Content/Offers/Offer2"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 328.0
+offset_bottom = 614.0
+mouse_filter = 2
+script = ExtResource("face")
+
+[node name="PricePlate" type="Panel" parent="Content/Offers/Offer2"]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 586.0
+offset_right = 284.0
+offset_bottom = 680.0
+mouse_filter = 2
+theme_type_variation = &"GoldPanel"
+
+[node name="Coin" type="TextureRect" parent="Content/Offers/Offer2/PricePlate"]
+layout_mode = 0
+offset_left = -14.0
+offset_top = 4.0
+offset_right = 70.0
+offset_bottom = 88.0
+mouse_filter = 2
+texture = SubResource("Coin")
+expand_mode = 1
+
+[node name="Price" type="Label" parent="Content/Offers/Offer2/PricePlate"]
+layout_mode = 0
+offset_left = 66.0
+offset_top = 8.0
+offset_right = 226.0
+offset_bottom = 80.0
+mouse_filter = 2
+theme_type_variation = &"PosterLabel"
+theme_override_font_sizes/font_size = 56
+theme_override_colors/font_color = Color(1, 0.851, 0.102, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Offer3" type="Button" parent="Content/Offers"]
+layout_mode = 0
+offset_left = 730.0
+offset_top = 0.0
+offset_right = 1058.0
+offset_bottom = 676.0
+focus_mode = 0
+theme_type_variation = &"BareButton"
+pivot_offset = Vector2(164, 338)
+
+[node name="Face" type="Control" parent="Content/Offers/Offer3"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 328.0
+offset_bottom = 614.0
+mouse_filter = 2
+script = ExtResource("face")
+
+[node name="PricePlate" type="Panel" parent="Content/Offers/Offer3"]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 586.0
+offset_right = 284.0
+offset_bottom = 680.0
+mouse_filter = 2
+theme_type_variation = &"GoldPanel"
+
+[node name="Coin" type="TextureRect" parent="Content/Offers/Offer3/PricePlate"]
+layout_mode = 0
+offset_left = -14.0
+offset_top = 4.0
+offset_right = 70.0
+offset_bottom = 88.0
+mouse_filter = 2
+texture = SubResource("Coin")
+expand_mode = 1
+
+[node name="Price" type="Label" parent="Content/Offers/Offer3/PricePlate"]
+layout_mode = 0
+offset_left = 66.0
+offset_top = 8.0
+offset_right = 226.0
+offset_bottom = 80.0
+mouse_filter = 2
+theme_type_variation = &"PosterLabel"
+theme_override_font_sizes/font_size = 56
+theme_override_colors/font_color = Color(1, 0.851, 0.102, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HeldLabel" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.56
+anchor_right = 0.5
+anchor_bottom = 0.56
+offset_left = -496.0
+offset_top = 94.8
+offset_right = -136.0
+offset_bottom = 148.8
+mouse_filter = 2
+theme_type_variation = &"SmallPosterLabel"
+theme_override_font_sizes/font_size = 44
+theme_override_colors/font_color = Color(1, 0.851, 0.102, 1)
+vertical_alignment = 1
+
+[node name="HintLabel" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.56
+anchor_right = 0.5
+anchor_bottom = 0.56
+offset_left = -136.0
+offset_top = 94.8
+offset_right = 496.0
+offset_bottom = 148.8
+mouse_filter = 2
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Slots" type="Control" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.56
+anchor_right = 0.5
+anchor_bottom = 0.56
+offset_left = -540.0
+offset_top = 164.8
+offset_right = 540.0
+offset_bottom = 394.8
+mouse_filter = 2
+
+[node name="Slot1" type="Button" parent="Content/Slots"]
+layout_mode = 0
+offset_left = 42.0
+offset_top = 0.0
+offset_right = 230.0
+offset_bottom = 230.0
+focus_mode = 0
+toggle_mode = true
+theme_type_variation = &"BareButton"
+pivot_offset = Vector2(94, 115)
+
+[node name="Empty" type="Panel" parent="Content/Slots/Slot1"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 188.0
+offset_bottom = 230.0
+mouse_filter = 2
+theme_type_variation = &"SlotPanel"
+
+[node name="Face" type="Control" parent="Content/Slots/Slot1"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 188.0
+offset_bottom = 230.0
+mouse_filter = 2
+script = ExtResource("face")
+layout = 1
+
+[node name="Ring" type="Panel" parent="Content/Slots/Slot1/Face"]
+visible = false
+layout_mode = 0
+offset_left = -9.0
+offset_top = -9.0
+offset_right = 197.0
+offset_bottom = 239.0
+mouse_filter = 2
+theme_type_variation = &"RingPanel"
+
+[node name="Slot2" type="Button" parent="Content/Slots"]
+layout_mode = 0
+offset_left = 244.0
+offset_top = 0.0
+offset_right = 432.0
+offset_bottom = 230.0
+focus_mode = 0
+toggle_mode = true
+theme_type_variation = &"BareButton"
+pivot_offset = Vector2(94, 115)
+
+[node name="Empty" type="Panel" parent="Content/Slots/Slot2"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 188.0
+offset_bottom = 230.0
+mouse_filter = 2
+theme_type_variation = &"SlotPanel"
+
+[node name="Face" type="Control" parent="Content/Slots/Slot2"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 188.0
+offset_bottom = 230.0
+mouse_filter = 2
+script = ExtResource("face")
+layout = 1
+
+[node name="Ring" type="Panel" parent="Content/Slots/Slot2/Face"]
+visible = false
+layout_mode = 0
+offset_left = -9.0
+offset_top = -9.0
+offset_right = 197.0
+offset_bottom = 239.0
+mouse_filter = 2
+theme_type_variation = &"RingPanel"
+
+[node name="Slot3" type="Button" parent="Content/Slots"]
+layout_mode = 0
+offset_left = 446.0
+offset_top = 0.0
+offset_right = 634.0
+offset_bottom = 230.0
+focus_mode = 0
+toggle_mode = true
+theme_type_variation = &"BareButton"
+pivot_offset = Vector2(94, 115)
+
+[node name="Empty" type="Panel" parent="Content/Slots/Slot3"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 188.0
+offset_bottom = 230.0
+mouse_filter = 2
+theme_type_variation = &"SlotPanel"
+
+[node name="Face" type="Control" parent="Content/Slots/Slot3"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 188.0
+offset_bottom = 230.0
+mouse_filter = 2
+script = ExtResource("face")
+layout = 1
+
+[node name="Ring" type="Panel" parent="Content/Slots/Slot3/Face"]
+visible = false
+layout_mode = 0
+offset_left = -9.0
+offset_top = -9.0
+offset_right = 197.0
+offset_bottom = 239.0
+mouse_filter = 2
+theme_type_variation = &"RingPanel"
+
+[node name="Slot4" type="Button" parent="Content/Slots"]
+layout_mode = 0
+offset_left = 648.0
+offset_top = 0.0
+offset_right = 836.0
+offset_bottom = 230.0
+focus_mode = 0
+toggle_mode = true
+theme_type_variation = &"BareButton"
+pivot_offset = Vector2(94, 115)
+
+[node name="Empty" type="Panel" parent="Content/Slots/Slot4"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 188.0
+offset_bottom = 230.0
+mouse_filter = 2
+theme_type_variation = &"SlotPanel"
+
+[node name="Face" type="Control" parent="Content/Slots/Slot4"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 188.0
+offset_bottom = 230.0
+mouse_filter = 2
+script = ExtResource("face")
+layout = 1
+
+[node name="Ring" type="Panel" parent="Content/Slots/Slot4/Face"]
+visible = false
+layout_mode = 0
+offset_left = -9.0
+offset_top = -9.0
+offset_right = 197.0
+offset_bottom = 239.0
+mouse_filter = 2
+theme_type_variation = &"RingPanel"
+
+[node name="Slot5" type="Button" parent="Content/Slots"]
+layout_mode = 0
+offset_left = 850.0
+offset_top = 0.0
+offset_right = 1038.0
+offset_bottom = 230.0
+focus_mode = 0
+toggle_mode = true
+theme_type_variation = &"BareButton"
+pivot_offset = Vector2(94, 115)
+
+[node name="Empty" type="Panel" parent="Content/Slots/Slot5"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 188.0
+offset_bottom = 230.0
+mouse_filter = 2
+theme_type_variation = &"SlotPanel"
+
+[node name="Face" type="Control" parent="Content/Slots/Slot5"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 188.0
+offset_bottom = 230.0
+mouse_filter = 2
+script = ExtResource("face")
+layout = 1
+
+[node name="Ring" type="Panel" parent="Content/Slots/Slot5/Face"]
+visible = false
+layout_mode = 0
+offset_left = -9.0
+offset_top = -9.0
+offset_right = 197.0
+offset_bottom = 239.0
+mouse_filter = 2
+theme_type_variation = &"RingPanel"
+
+[node name="DetailBoard" type="Panel" parent="Content"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.62
+anchor_right = 0.5
+anchor_bottom = 0.62
+offset_left = -500.0
+offset_top = 301.6
+offset_right = 500.0
+offset_bottom = 477.6
+mouse_filter = 2
+theme_type_variation = &"NavyPanel"
+
+[node name="DetailName" type="Label" parent="Content/DetailBoard"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 30.0
+offset_top = 8.0
+offset_right = 286.0
+offset_bottom = 148.0
+mouse_filter = 2
+theme_type_variation = &"PosterLabel"
+theme_override_font_sizes/font_size = 68
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DetailLabel" type="Label" parent="Content/DetailBoard"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 300.0
+offset_top = 14.0
+offset_right = 704.0
+offset_bottom = 170.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 42
+theme_override_constants/line_spacing = -8
+vertical_alignment = 1
+
+[node name="DetailHint" type="Label" parent="Content/DetailBoard"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 30.0
+offset_top = 20.0
+offset_right = 970.0
+offset_bottom = 164.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 46
+theme_override_colors/font_color = Color(0.6275, 0.6353, 0.7529, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SellButton" type="Button" parent="Content/DetailBoard"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 706.0
+offset_top = 20.0
+offset_right = 976.0
+offset_bottom = 152.0
+focus_mode = 0
+theme_type_variation = &"RedButton"
+theme_override_font_sizes/font_size = 54
+
+[node name="GoButton" type="Button" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.74
+anchor_right = 0.5
+anchor_bottom = 0.74
+offset_left = -380.0
+offset_top = 267.2
+offset_right = 380.0
+offset_bottom = 441.2
+focus_mode = 0
+theme_type_variation = &"GoldButton"
+theme_override_font_sizes/font_size = 104
+text = "上場"

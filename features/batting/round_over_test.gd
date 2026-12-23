@@ -5,48 +5,62 @@ extends SceneTree
 ## 有任何一條沒過，結束碼是 1。
 
 # 測試自己寫一份門檻，不借用結算頁的常數來對答案。
-# [安打, 全壘打, 分數, 球數, 預期拿到的成就（照 Achievement 的順序，1 是拿到）]
+# [安打, 全壘打, 跑回本壘幾人, 球數, 預期拿到的成就（照 Achievement 的順序，1 是拿到）]
 # 這一張只動這四個數字，另外五個數字的成就都是 0。
 # 順序：1 安打、1 轟、3 轟、8 轟、10 安打、20 分、30 分、30 球
 # 　　　連 2 轟、連 3 轟、連 4 轟、連 5 轟、滿貫、15 轟、25 安打、50 安打
 # 　　　60 分、100 分、200 分、60 球、100 球、5 怪球、連 10 安打、打下東西
 const SCENARIOS: Array[Array] = [
-	[0, 0, 0, 3, "000000000000000000000000"],
-	[1, 0, 0, 4, "100000000000000000000000"],
-	[1, 1, 1, 4, "110000000000000000000000"],
-	[2, 2, 2, 5, "110000000000000000000000"],
-	[3, 3, 3, 6, "111000000000000000000000"],
-	[9, 7, 19, 12, "111000000000000000000000"],
-	[10, 8, 20, 13, "111111000000000000000000"],
-	[24, 0, 29, 29, "100011000000000000000000"],
-	[25, 0, 30, 30, "100011110000001000000000"],
-	[49, 14, 59, 59, "111111110000001000000000"],
-	[50, 15, 60, 60, "111111110000011110010000"],
-	[51, 15, 99, 99, "111111110000011110010000"],
-	[51, 15, 100, 100, "111111110000011111011000"],
-	[51, 15, 199, 100, "111111110000011111011000"],
-	[51, 15, 200, 100, "111111110000011111111000"],
+	[0, 0, 0, 3, "00000000000000000000000000000000"],
+	[1, 0, 0, 4, "10000000000000000000000000000000"],
+	[1, 1, 1, 4, "11000000000000000000000000000000"],
+	[2, 2, 2, 5, "11000000000000000000000000000000"],
+	[3, 3, 3, 6, "11100000000000000000000000000000"],
+	[9, 7, 19, 12, "11100000000000000000000000000000"],
+	[10, 8, 20, 13, "11111100000000000000000000000000"],
+	[24, 0, 29, 29, "10001100000000000000000000000000"],
+	[25, 0, 30, 30, "10001111000000100000000000000000"],
+	[49, 14, 59, 59, "11111111000000100000000000000000"],
+	[50, 15, 60, 60, "11111111000001111001000000000000"],
+	[51, 15, 99, 99, "11111111000001111001000000000000"],
+	[51, 15, 100, 100, "11111111000001111101100000000000"],
+	[51, 15, 199, 100, "11111111000001111101100000000000"],
+	[51, 15, 200, 100, "11111111000001111111100000000000"],
 ]
 # [最長連轟, 滿貫砲, 怪球安打, 最長連續安打, 打下東西, 預期拿到的成就]
 const STREAK_SCENARIOS: Array[Array] = [
-	[1, 0, 4, 9, 0, "000000000000000000000000"],
-	[2, 0, 0, 0, 0, "000000001000000000000000"],
-	[3, 0, 0, 0, 0, "000000001100000000000000"],
-	[4, 0, 0, 0, 0, "000000001110000000000000"],
-	[5, 0, 0, 0, 0, "000000001111000000000000"],
-	[0, 1, 0, 0, 0, "000000000000100000000000"],
-	[0, 0, 5, 0, 0, "000000000000000000000100"],
-	[0, 0, 0, 10, 0, "000000000000000000000010"],
-	[0, 0, 0, 0, 1, "000000000000000000000001"],
+	[1, 0, 4, 9, 0, "00000000000000000000000000000000"],
+	[2, 0, 0, 0, 0, "00000000100000000000000000000000"],
+	[3, 0, 0, 0, 0, "00000000110000000000000000000000"],
+	[4, 0, 0, 0, 0, "00000000111000000000000000000000"],
+	[5, 0, 0, 0, 0, "00000000111100000000000000000000"],
+	[0, 1, 0, 0, 0, "00000000000010000000000000000000"],
+	[0, 0, 5, 0, 0, "00000000000000000000010000000000"],
+	[0, 0, 0, 10, 0, "00000000000000000000001000000000"],
+	[0, 0, 0, 0, 1, "00000000000000000000000100000000"],
 ]
-# [安打, 分數, 球數, 已經拿到的成就, 結算頁要捲到哪一個]
+# [第幾位（0 是第一位）, 是不是剛通關, 單球最高, 剩幾元, 預期拿到的擂台成就（最後 8 個）]
+# 順序：王牌 1、王牌 3、通關、第 15 位、第 20 位、單球 1000、單球 5000、25 元
+const ARENA_SCENARIOS: Array[Array] = [
+	[2, false, 999, 24, "00000000"],
+	[3, false, 1000, 25, "10000101"],
+	[8, false, 4999, 0, "10000100"],
+	[9, false, 5000, 0, "11000110"],
+	[11, false, 0, 0, "11000000"],
+	[11, true, 0, 0, "11100000"],
+	[13, false, 0, 0, "11100000"],
+	[14, false, 0, 0, "11110000"],
+	[19, false, 0, 0, "11111000"],
+]
+# [安打, 跑回本壘幾人, 球數, 已經拿到的成就, 結算頁要捲到哪一個]
 const NEAREST_SCENARIOS: Array[Array] = [
-	[0, 0, 0, "", SaveStore.Achievement.FIRST_HIT],
+	# 什麼都沒打到也算打到第 1 位，離第 15 位最近。
+	[0, 0, 0, "", SaveStore.Achievement.REACH_FIFTEEN],
 	[1, 0, 4, "1", SaveStore.Achievement.THIRTY_PITCHES],
 	[24, 10, 28, "11111", SaveStore.Achievement.TWENTY_FIVE_HITS],
 	[40, 190, 70, "11111111111111101101", SaveStore.Achievement.TWO_HUNDRED_RUNS],
-	[0, 0, 3, "11111111111111111111111", SaveStore.Achievement.FIRST_HIT],
-	[9, 9, 9, "111111111111111111111111", SaveStore.Achievement.FIRST_HIT],
+	[0, 0, 3, "11111111111111111111111011111111", SaveStore.Achievement.FIRST_HIT],
+	[9, 9, 9, "11111111111111111111111111111111", SaveStore.Achievement.FIRST_HIT],
 ]
 # [一次拿幾個, 隔幾秒亮一個]。舊的 8 個全拿是 7 個間隔共 1.4 秒。
 const INTERVAL_SCENARIOS: Array[Array] = [
@@ -71,7 +85,7 @@ func _initialize() -> void:
 		var game_flow := GameFlow.new()
 		game_flow.hit_count = scenario[0]
 		game_flow.home_run_count = scenario[1]
-		game_flow.score = scenario[2]
+		game_flow.run_count = scenario[2]
 		game_flow.pitch_count = scenario[3]
 		_check_reached(game_flow, scenario[4], str(scenario))
 	for scenario: Array in STREAK_SCENARIOS:
@@ -82,6 +96,15 @@ func _initialize() -> void:
 		game_flow.best_hit_streak = scenario[3]
 		game_flow.sky_hit_count = scenario[4]
 		_check_reached(game_flow, scenario[5], str(scenario))
+	for scenario: Array in ARENA_SCENARIOS:
+		var game_flow := GameFlow.new()
+		game_flow.pitcher_order = scenario[0]
+		if scenario[1]:
+			game_flow.round_step = GameFlow.RoundStep.CLEARED
+		game_flow.best_hit_score = scenario[2]
+		game_flow.money = scenario[3]
+		_check_reached(game_flow, "0".repeat(24) + scenario[4], str(scenario))
+	_test_best_text()
 	_test_tables()
 	_test_secret()
 	_test_nearest()
@@ -126,6 +149,15 @@ func _test_tables() -> void:
 		_check(RoundGoals.GOAL_UNITS.has(stat), "第 %d 種數字沒有單位" % stat)
 
 
+func _test_best_text() -> void:
+	var report := SaveStore.RoundReport.new()
+	report.best_score = 47384
+	report.farthest_pitcher = 14
+	_check(RoundGoals.get_best_text(report) == "最高 47384 分，最遠第 14 位", "沒破紀錄寫最高分")
+	report.is_new_best = true
+	_check(RoundGoals.get_best_text(report) == "新紀錄！最遠第 14 位", "破紀錄就說破了")
+
+
 func _test_secret() -> void:
 	var game_flow := GameFlow.new()
 	game_flow.sky_hit_count = 1
@@ -146,7 +178,8 @@ func _test_nearest() -> void:
 				earned.append(goal_index as SaveStore.Achievement)
 		var game_flow := GameFlow.new()
 		game_flow.hit_count = scenario[0]
-		game_flow.score = scenario[1]
+		game_flow.run_count = scenario[1]
 		game_flow.pitch_count = scenario[2]
+		game_flow.money = 0
 		var nearest_goal := RoundGoals.find_nearest_goal(game_flow, earned.has)
 		_check(nearest_goal == scenario[4], "%s 捲到第 %d 個" % [scenario, nearest_goal])

@@ -125,11 +125,11 @@ const BATTING_MUSIC: AudioStreamOggVorbis = preload("res://features/batting/bgm_
 const RESULT_MUSIC: AudioStreamOggVorbis = preload("res://features/batting/bgm_result.ogg")
 # 音樂原檔比音效大聲，壓到退在音效後面。
 const MUSIC_VOLUME_DB: float = -14.0
-# 三振後打擊音樂用這麼久淡掉，剛好接到結算頁出來。
+# 最後一球漏掉、沒過關時，打擊音樂用這麼久淡掉，剛好接到結算頁出來。
 const MUSIC_FADE_OUT_SEC: float = 0.6
 # 補間淡到這麼小聲就當作沒聲音，再停掉。
 const SILENT_DB: float = -60.0
-# 全壘打連到第幾支喊哪一句，8 是 8 支以上。換聲音只換檔案；少了哪一列，那一支就安靜略過。
+# 全壘打連到第幾支放哪一段升級音效，8 是 8 支以上。原本是人聲，檔名沿用。換聲音只換檔案；少了哪一列，那一支就安靜略過。
 const COMBO_VOICES: Dictionary[int, AudioStream] = {
 	2: preload("res://features/batting/voice_combo_2.wav"),
 	3: preload("res://features/batting/voice_combo_3.wav"),
@@ -139,9 +139,9 @@ const COMBO_VOICES: Dictionary[int, AudioStream] = {
 	7: preload("res://features/batting/voice_combo_7.wav"),
 	8: preload("res://features/batting/voice_combo_8.wav"),
 }
-# 這樣放出來比煙火、連轟聲、全壘打那一聲都大 5 dB 以上，又不會爆音。
+# 這樣放出來比煙火和連轟的「唰」都大 5 dB 以上，跟全壘打那一聲差不多大，又不會爆音。
 const VOICE_VOLUME_DB: float = -3.0
-# 喊的時候音樂從 MUSIC_VOLUME_DB 壓到這麼小聲，喊完再回來。
+# 放升級音效的時候音樂從 MUSIC_VOLUME_DB 壓到這麼小聲，放完再回來。
 const DUCKED_MUSIC_DB: float = -24.0
 const DUCK_FADE_SEC: float = 0.15
 # 連轟那一聲每多一支高這麼多，越打越高昂。到上限就不再高，再高像卡通。
@@ -204,16 +204,16 @@ func play_pitch_release() -> void:
 	play(Cue.PITCH)
 
 
-# 手指按下那一格：揮棒的風聲，碰到球再加打中的那一聲，有人回本壘再加得分聲。
-func play_swing(result: TimingJudge.SwingResult, run_count: int) -> void:
+# 手指按下那一格：揮棒的風聲，碰到球再加打中的那一聲，有得分再加得分聲。
+func play_swing(result: TimingJudge.SwingResult, gained_score: int) -> void:
 	play(Cue.SWING)
 	if CONTACT_CUES.has(result):
 		play(CONTACT_CUES[result])
-	if run_count > 0:
+	if gained_score > 0:
 		play(Cue.RUN)
 
 
-# 沒打到的球飛完：球進捕手手套。三振的話這一輪結束，打擊音樂淡掉。
+# 沒打到的球飛完：球進捕手手套。最後一球還漏掉就沒過關，放嘆氣聲、打擊音樂淡掉。
 func play_pitch_end(is_round_over: bool) -> void:
 	play(Cue.MITT)
 	if not is_round_over:
@@ -235,7 +235,7 @@ static func calc_combo_pitch_scale(combo_count: int) -> float:
 	return minf(1.0 + COMBO_PITCH_STEP * (combo_count - 2), MAX_COMBO_PITCH_SCALE)
 
 
-# 喊連到第幾支，音樂先讓開。只有正在放音樂的那一份壓得到音樂，所以接在打擊畫面自己的聲音上。
+# 放連到第幾支的升級音效，音樂先讓開。只有正在放音樂的那一份壓得到音樂，所以接在打擊畫面自己的聲音上。
 func play_combo_voice(combo_count: int) -> void:
 	var voice: AudioStream = COMBO_VOICES.get(mini(combo_count, ComboShow.MAX_COMBO), null)
 	if voice == null or _voice_player == null:

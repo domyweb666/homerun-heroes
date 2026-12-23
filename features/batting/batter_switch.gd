@@ -17,13 +17,30 @@ const NEXT_LOOKS: Dictionary[Look, Look] = {
 }
 const MODEL_SCENE: PackedScene = preload("res://features/batting/batter_model.tscn")
 const PITCHER_SCENE: PackedScene = preload("res://features/batting/pitcher_model.tscn")
+# 外星投手共用一副身體、骨架和動作，掛在立體投手底下，上場才露出來，見 show_pitcher。
+const ALIEN_SCENE: PackedScene = preload("res://features/batting/alien_model.tscn")
+const ALIEN_NAME: String = "Alien"
+const ALIEN_BODY_NAME: String = "Body"
+# 每位換一顆頭、換一張身體的貼圖。照投手名單的順序，第一位是慢郎中。最後一位影子的頭還沒建模，不在裡面。
+const ALIEN_HEAD_NAMES: Array[String] = ["Head", "HeadJelly", "HeadShell", "HeadTwin", "HeadBeetle"]
+const ALIEN_BODY_TEXTURES: Array[Texture2D] = [
+	preload("res://features/batting/alien_rig_basecolor.png"),
+	preload("res://features/batting/jelly_body.png"),
+	preload("res://features/batting/shell_body.png"),
+	preload("res://features/batting/twin_body.png"),
+	preload("res://features/batting/beetle_body.png"),
+]
+# 王牌和還沒建模的影子用原本的人類。
+const HUMAN_INDEX: int = -1
+const PITCHER_BODY_NAME: String = "Armature"
 # 外野手跟投手是同一個模型，守備姿勢也在裡面，叫這個名字。
 const FIELDER_READY_ANIMATION: StringName = &"ready"
 # 三個人各慢一點，才不會整齊劃一地晃。
 const FIELDER_SPEED_STEP: float = 0.12
 
-# static 才能撐過重新載入畫面。不存檔：遊戲關掉再開就回到平面打者。
-static var current_look: Look = Look.FLAT
+# static 才能撐過重新載入畫面。不存檔：遊戲關掉再開就回到立體。
+# 外星投手只有立體版，所以預設是立體。
+static var current_look: Look = Look.MODEL
 
 @onready var _switch_button: Button = %SwitchButton
 
@@ -60,8 +77,47 @@ static func pick_pitcher(flat_pitcher: Node3D) -> Node3D:
 	if flat_pitcher == null or current_look == Look.FLAT:
 		return flat_pitcher
 	var model_pitcher := PITCHER_SCENE.instantiate() as Node3D
+	var alien := ALIEN_SCENE.instantiate() as Node3D
+	alien.name = ALIEN_NAME
+	alien.visible = false
+	model_pitcher.add_child(alien)
 	_take_place(flat_pitcher, model_pitcher)
 	return model_pitcher
+
+
+## 換投手只換看得到的身體和動作，節點和動畫播放器都是同一個：打擊畫面一開場就記住它們，換掉就投不出球。
+## 兩副身體的動作同名、骨頭同名，播放器改指向上場的那一副就好。平面投手只有一種，不換。
+static func show_pitcher(pitcher: Node3D, alien_index: int) -> void:
+	var alien := pitcher.get_node_or_null(ALIEN_NAME) as Node3D
+	if alien == null:
+		return
+	var is_alien := alien_index != HUMAN_INDEX
+	if is_alien:
+		_dress_alien(alien, alien_index)
+	if alien.visible == is_alien:
+		return
+	var animation_player := FieldView.find_animation_player(pitcher)
+	var alien_player := FieldView.find_animation_player(alien)
+	if animation_player == null or alien_player == null:
+		push_error("人物開關：投手或外星人的模型沒有動畫，投手不換人")
+		return
+	# 收起來的那一副動作寄放在外星人的播放器，兩邊對調，下次換回來才找得到。
+	var next_library := alien_player.get_animation_library(&"")
+	var previous_library := animation_player.get_animation_library(&"")
+	animation_player.stop()
+	for player: AnimationPlayer in [animation_player, alien_player]:
+		player.remove_animation_library(&"")
+	animation_player.add_animation_library(&"", next_library)
+	alien_player.add_animation_library(&"", previous_library)
+	alien.visible = is_alien
+	(pitcher.get_node(PITCHER_BODY_NAME) as Node3D).visible = not is_alien
+	animation_player.root_node = animation_player.get_path_to(alien if is_alien else pitcher)
+
+
+## 現在露出來的是哪一副身體。出手點要在這一副的手上找。
+static func get_shown_model(model: Node3D) -> Node3D:
+	var alien := model.get_node_or_null(ALIEN_NAME) as Node3D
+	return alien if alien != null and alien.visible else model
 
 
 ## 外野手站的位置不變。球場那一層一律叫他們播待機，所以把立體外野手的待機換成守備姿勢。
@@ -106,6 +162,19 @@ static func has_animation(
 		push_error("打擊畫面：動畫「%s」不到 %s 秒" % [animation_name, min_length_sec])
 		return false
 	return true
+
+
+# 身體的材質是球場那一層開場時換上的卡通上色，這裡只換它的貼圖。
+static func _dress_alien(alien: Node3D, alien_index: int) -> void:
+	var body := alien.find_child(ALIEN_BODY_NAME) as MeshInstance3D
+	var material := body.get_surface_override_material(0) as ShaderMaterial if body else null
+	if material == null:
+		push_error("人物開關：外星投手的身體沒有卡通上色，不換人")
+		return
+	material.set_shader_parameter(FieldView.TOON_TEXTURE_PARAM, ALIEN_BODY_TEXTURES[alien_index])
+	for head_index in ALIEN_HEAD_NAMES.size():
+		var head := alien.find_child(ALIEN_HEAD_NAMES[head_index]) as Node3D
+		head.visible = head_index == alien_index
 
 
 static func _take_place(flat: Node3D, model: Node3D) -> void:

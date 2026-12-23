@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://features/batting/alien_rig.glb" id="1_rig"]
+
+[node name="Alien" instance=ExtResource("1_rig")]
+
+[node name="ReleaseAttachment" type="BoneAttachment3D" parent="Armature/Skeleton3D"]
+bone_name = "mixamorig_LeftHand"
+
+[node name="ReleasePoint" type="Node3D" parent="Armature/Skeleton3D/ReleaseAttachment"]
+position = Vector3(0.0162, 0.1213, -0.0546)
+
+[node name="Head" parent="Armature/Skeleton3D"]
+cast_shadow = 0
+
+[node name="HeadJelly" parent="Armature/Skeleton3D"]
+cast_shadow = 0
+
+[node name="HeadShell" parent="Armature/Skeleton3D"]
+cast_shadow = 0
+
+[node name="HeadTwin" parent="Armature/Skeleton3D"]
+cast_shadow = 0
+
+[node name="HeadBeetle" parent="Armature/Skeleton3D"]
+cast_shadow = 0

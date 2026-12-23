@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" path="res://features/batting/batter_switch.tscn" id="23_batter_switch"]
 [ext_resource type="PackedScene" path="res://features/batting/hit_flight.tscn" id="24_hit_flight"]
 [ext_resource type="PackedScene" path="res://features/batting/arena.tscn" id="25_arena"]
+[ext_resource type="PackedScene" path="res://features/batting/shop.tscn" id="26_shop"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tap_area"]
 
@@ -324,6 +325,11 @@ layout_mode = 1
 unique_name_in_owner = true
 layout_mode = 1
 
+[node name="Shop" parent="." instance=ExtResource("26_shop")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
 [node name="Sound" parent="." instance=ExtResource("17_sound")]
 unique_name_in_owner = true
 
@@ -342,5 +348,4 @@ one_shot = true
 [connection signal="home_run_flew_out" from="FieldView/HitFlight" to="FieldView/SkyTargets" method="watch_ball"]
 [connection signal="retry_pressed" from="Hud" to="FieldView/SkyTargets" method="clear_targets"]
 [connection signal="target_hit" from="FieldView/SkyTargets" to="." method="_on_sky_targets_target_hit"]
-[connection signal="card_taken" from="Arena" to="Sound" method="play" binds= [14]]
-[connection signal="hunter_taken" from="Arena" to="FieldView/SkyTargets" method="start_hunting"]
+[connection signal="tapped" from="Shop" to="Sound" method="play" binds= [14]]

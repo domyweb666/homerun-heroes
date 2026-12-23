@@ -39,7 +39,6 @@ const IDLE_ANIMATION: StringName = &"idle"
 const BATTER_SHIFT_TOWARD_PLATE_M: float = 0.19
 
 var _contact_attachment: BoneAttachment3D = null
-var _release_attachment: BoneAttachment3D = null
 var _release_position_m: Vector3 = Vector3.ZERO
 var _ball_radius_m: float = 0.0
 var _ring_quad_size_m: float = 0.0
@@ -63,7 +62,6 @@ func _ready() -> void:
 	if not _has_scene_nodes():
 		return
 	_contact_attachment = _find_marker_attachment(_batter, CONTACT_POINT_NAME)
-	_release_attachment = _find_marker_attachment(_pitcher, RELEASE_POINT_NAME)
 	_ring_material = _timing_ring.material_override as ShaderMaterial
 	if not is_scene_complete():
 		return
@@ -95,7 +93,7 @@ static func find_animation_player(model: Node) -> AnimationPlayer:
 func is_scene_complete() -> bool:
 	if not _has_scene_nodes():
 		return false
-	if _contact_attachment == null or _release_attachment == null:
+	if _contact_attachment == null or _find_marker_attachment(_pitcher, RELEASE_POINT_NAME) == null:
 		push_error("打擊畫面的球場：模型裡的擊球點（ContactPoint）或出手點（ReleasePoint）標記找不到，或沒有掛在骨頭上")
 		return false
 	if not (_ball.mesh is SphereMesh and _timing_ring.mesh is QuadMesh and _ring_material != null):
@@ -121,12 +119,13 @@ func stand_batter_at_contact() -> void:
 	)
 
 
-# 出手點不寫死：先把投手擺成出手那一格，讀手上的標記。讀完停掉，開場才不會從出手的姿勢慢慢站回來。
-func mark_release_point(throw_animation: StringName, release_sec: float) -> void:
+# 每換一位投手叫一次。出手點不寫死：先把投手擺成出手那一格，讀手上的標記。讀完停掉，開場才不會從出手的姿勢慢慢站回來。
+func mark_release(throw_animation: StringName, release_sec: float) -> void:
 	var pitcher_animation := find_animation_player(_pitcher)
 	pitcher_animation.play(throw_animation)
 	pitcher_animation.seek(release_sec, true)
-	_release_position_m = _calc_marker_position_m(_release_attachment, RELEASE_POINT_NAME)
+	var release_attachment := _find_marker_attachment(_pitcher, RELEASE_POINT_NAME)
+	_release_position_m = _calc_marker_position_m(release_attachment, RELEASE_POINT_NAME)
 	pitcher_animation.stop()
 
 
@@ -243,7 +242,8 @@ func _calc_marker_position_m(attachment: BoneAttachment3D, marker_name: String) 
 
 # 標記要直接掛在接著骨架的那個節點底下，才問得到骨頭。找不到就回空值，由 is_scene_complete 擋下整個畫面。
 func _find_marker_attachment(model: Node3D, marker_name: String) -> BoneAttachment3D:
-	for attachment_node in model.find_children("*", "BoneAttachment3D", true, false):
+	var shown_model := BatterSwitch.get_shown_model(model)
+	for attachment_node in shown_model.find_children("*", "BoneAttachment3D", true, false):
 		var attachment := attachment_node as BoneAttachment3D
 		if attachment.get_skeleton() != null and attachment.get_node_or_null(marker_name) is Node3D:
 			return attachment

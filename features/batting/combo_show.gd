@@ -3,9 +3,9 @@ extends Control
 ## 連轟演出：全壘打連到第 2 支開始，大字從很大砸下來，落地震一下、閃光、噴放射線，手機跟著震。
 ## 連越多字越大、越亮、光越多，顏色一級一級變，8 支以上是金色。字長什麼樣子在 BigWord。
 ## 只管演。連到第幾支由慶祝動畫的 combo_hit 傳進來，這裡不判定、不記帳，也不吃點擊。
-## 大字擺在夜空那一塊（分數牌底下、外野看板上面），位置在場景的 Center。
+## 大字擺在手上的卡底下，位置在場景的 Spot。瀏海把卡往下推的手機，大字跟著往下。
 
-# 這幾張表都照「連到第幾支」查，多米 2026-12-21 定的字，人聲喊的也是這幾句。
+# 這幾張表都照「連到第幾支」查，多米 2026-12-21 定的字。
 const MESSAGES: Dictionary[int, String] = {
 	2: "雙響砲！",
 	3: "三連轟！",
@@ -64,6 +64,7 @@ var _ray_color: Color = Color.WHITE
 var _is_top: bool = false
 
 @onready var _flash: ColorRect = %Flash
+@onready var _spot: Control = %Spot
 @onready var _center: Control = %Center
 @onready var _rays: Node2D = %Rays
 @onready var _word: BigWord = %Word
@@ -71,6 +72,8 @@ var _is_top: bool = false
 
 func _ready() -> void:
 	_rays.draw.connect(_draw_rays)
+	var safe_top_px := AdsPlayer.calc_safe_top_px(get_viewport_rect().size.x)
+	_spot.position.y += BattingHud.calc_top_board_drop_px(safe_top_px)
 	stop()
 
 

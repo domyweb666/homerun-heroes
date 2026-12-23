@@ -1,15 +1,14 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://features/batting/batting_hud.gd" id="1_hud"]
-[ext_resource type="PackedScene" path="res://features/batting/round_over.tscn" id="2_round_over"]
-[ext_resource type="PackedScene" path="res://features/batting/big_word.tscn" id="3_big_word"]
+[ext_resource type="Script" path="res://features/batting/batting_hud.gd" id="script"]
+[ext_resource type="Theme" path="res://features/batting/arcade_theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://features/batting/round_over.tscn" id="round_over"]
+[ext_resource type="PackedScene" path="res://features/batting/big_word.tscn" id="word"]
+[ext_resource type="Texture2D" path="res://features/batting/ui_skin.svg" id="skin"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_strike_panel"]
-bg_color = Color(0.11, 0.12, 0.17, 0.85)
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_right = 28
-corner_radius_bottom_left = 28
+[sub_resource type="AtlasTexture" id="Coin"]
+atlas = ExtResource("skin")
+region = Rect2(512, 0, 128, 128)
 
 [node name="BattingHud" type="Control"]
 layout_mode = 3
@@ -19,7 +18,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("1_hud")
+theme = ExtResource("theme")
+script = ExtResource("script")
 
 [node name="CenterBoard" type="Control" parent="."]
 unique_name_in_owner = true
@@ -42,14 +42,14 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 0
 offset_left = 680.0
-offset_top = 1060.0
+offset_top = 1056.0
 offset_right = 1080.0
-offset_bottom = 1196.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.15, 1)
-theme_override_constants/outline_size = 14
-theme_override_constants/line_spacing = -4
+offset_bottom = 1200.0
+mouse_filter = 2
+theme_type_variation = &"SmallPosterLabel"
+theme_override_constants/outline_size = 16
 theme_override_font_sizes/font_size = 48
+theme_override_constants/line_spacing = -4
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -57,18 +57,19 @@ vertical_alignment = 1
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
-offset_left = 760.0
+offset_left = 740.0
 offset_top = 580.0
 offset_right = 1080.0
 offset_bottom = 680.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.15, 1)
-theme_override_constants/outline_size = 20
+mouse_filter = 2
+theme_type_variation = &"PosterLabel"
 theme_override_font_sizes/font_size = 72
+theme_override_constants/outline_size = 24
+theme_override_constants/shadow_outline_size = 24
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ResultWord" parent="CenterBoard" instance=ExtResource("3_big_word")]
+[node name="ResultWord" parent="CenterBoard" instance=ExtResource("word")]
 unique_name_in_owner = true
 visible = false
 offset_left = 590.0
@@ -77,7 +78,7 @@ offset_right = 590.0
 offset_bottom = 580.0
 rotation = -0.1
 
-[node name="WordWarmUp" parent="CenterBoard" instance=ExtResource("3_big_word")]
+[node name="WordWarmUp" parent="CenterBoard" instance=ExtResource("word")]
 unique_name_in_owner = true
 visible = false
 modulate = Color(1, 1, 1, 0.01)
@@ -87,198 +88,251 @@ scale = Vector2(0.01, 0.01)
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
-offset_top = 690.0
+offset_left = 0.0
+offset_top = 704.0
 offset_right = 1080.0
-offset_bottom = 780.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.15, 1)
-theme_override_constants/outline_size = 16
-theme_override_font_sizes/font_size = 64
+offset_bottom = 794.0
+mouse_filter = 2
+theme_type_variation = &"PosterLabel"
+theme_override_font_sizes/font_size = 62
+theme_override_constants/outline_size = 22
+theme_override_constants/shadow_outline_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScorePopLabel" type="Label" parent="CenterBoard"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 40.0
+offset_top = 1212.0
+offset_right = 1040.0
+offset_bottom = 1362.0
+mouse_filter = 2
+pivot_offset = Vector2(500, 75)
+theme_type_variation = &"PosterLabel"
+theme_override_font_sizes/font_size = 116
+custom_minimum_size = Vector2(1000, 0)
+theme_override_constants/outline_size = 34
+theme_override_constants/shadow_outline_size = 34
+theme_override_colors/font_color = Color(1, 0.851, 0.102, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Formula" type="Control" parent="CenterBoard/ScorePopLabel"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 100.0
+offset_top = 0.0
+offset_right = 900.0
+offset_bottom = 150.0
+mouse_filter = 2
+
+[node name="PointsBox" type="Panel" parent="CenterBoard/ScorePopLabel/Formula"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 12.0
+offset_right = 360.0
+offset_bottom = 142.0
+mouse_filter = 2
+theme_type_variation = &"BluePanel"
+
+[node name="PointsLabel" type="Label" parent="CenterBoard/ScorePopLabel/Formula/PointsBox"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 0.0
+offset_right = 292.0
+offset_bottom = 104.0
+mouse_filter = 2
+custom_minimum_size = Vector2(284, 0)
+theme_type_variation = &"PosterLabel"
+theme_override_font_sizes/font_size = 84
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TimesBox" type="Panel" parent="CenterBoard/ScorePopLabel/Formula"]
+layout_mode = 0
+offset_left = 440.0
+offset_top = 12.0
+offset_right = 740.0
+offset_bottom = 142.0
+mouse_filter = 2
+theme_type_variation = &"HotPanel"
+
+[node name="TimesLabel" type="Label" parent="CenterBoard/ScorePopLabel/Formula/TimesBox"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 0.0
+offset_right = 292.0
+offset_bottom = 104.0
+mouse_filter = 2
+custom_minimum_size = Vector2(284, 0)
+theme_type_variation = &"PosterLabel"
+theme_override_font_sizes/font_size = 84
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TimesMark" type="Label" parent="CenterBoard/ScorePopLabel/Formula"]
+layout_mode = 0
+offset_left = 350.0
+offset_top = 14.0
+offset_right = 450.0
+offset_bottom = 134.0
+mouse_filter = 2
+theme_type_variation = &"PosterLabel"
+theme_override_font_sizes/font_size = 92
+theme_override_constants/outline_size = 26
+theme_override_constants/shadow_outline_size = 26
+theme_override_colors/font_color = Color(1, 0.851, 0.102, 1)
+text = "×"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="TopBoard" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 5
 anchor_left = 0.5
+anchor_top = 0
 anchor_right = 0.5
+anchor_bottom = 0
 offset_left = -540.0
+offset_top = 0.0
 offset_right = 540.0
 offset_bottom = 270.0
-grow_horizontal = 2
 mouse_filter = 2
 
-[node name="StrikePanel" type="Panel" parent="TopBoard"]
+[node name="MoneyPanel" type="Panel" parent="TopBoard"]
 layout_mode = 0
 offset_left = 40.0
 offset_top = 60.0
-offset_right = 494.0
-offset_bottom = 170.0
+offset_right = 358.0
+offset_bottom = 176.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_strike_panel")
+theme_type_variation = &"NavyPanel"
 
-[node name="StrikeTitle" type="Label" parent="TopBoard"]
+[node name="Coin" type="TextureRect" parent="TopBoard"]
 layout_mode = 0
-offset_left = 68.0
-offset_top = 60.0
-offset_right = 208.0
-offset_bottom = 170.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
-text = "好球"
-vertical_alignment = 1
+offset_left = 26.0
+offset_top = 66.0
+offset_right = 128.0
+offset_bottom = 168.0
+mouse_filter = 2
+texture = SubResource("Coin")
+expand_mode = 1
 
-[node name="StrikeDotSlots" type="Node2D" parent="TopBoard"]
-position = Vector2(0, 115)
-
-[node name="StrikeDotSlot1" type="Polygon2D" parent="TopBoard/StrikeDotSlots"]
-position = Vector2(258, 0)
-color = Color(0.32, 0.34, 0.42, 1)
-polygon = PackedVector2Array(26, 0, 24, 9.9, 18.4, 18.4, 9.9, 24, 0, 26, -9.9, 24, -18.4, 18.4, -24, 9.9, -26, 0, -24, -9.9, -18.4, -18.4, -9.9, -24, -0, -26, 9.9, -24, 18.4, -18.4, 24, -9.9)
-
-[node name="StrikeDotSlot2" type="Polygon2D" parent="TopBoard/StrikeDotSlots"]
-position = Vector2(338, 0)
-color = Color(0.32, 0.34, 0.42, 1)
-polygon = PackedVector2Array(26, 0, 24, 9.9, 18.4, 18.4, 9.9, 24, 0, 26, -9.9, 24, -18.4, 18.4, -24, 9.9, -26, 0, -24, -9.9, -18.4, -18.4, -9.9, -24, -0, -26, 9.9, -24, 18.4, -18.4, 24, -9.9)
-
-[node name="StrikeDotSlot3" type="Polygon2D" parent="TopBoard/StrikeDotSlots"]
-position = Vector2(418, 0)
-color = Color(0.32, 0.34, 0.42, 1)
-polygon = PackedVector2Array(26, 0, 24, 9.9, 18.4, 18.4, 9.9, 24, 0, 26, -9.9, 24, -18.4, 18.4, -24, 9.9, -26, 0, -24, -9.9, -18.4, -18.4, -9.9, -24, -0, -26, 9.9, -24, 18.4, -18.4, 24, -9.9)
-
-[node name="StrikeDots" type="Node2D" parent="TopBoard"]
+[node name="MoneyLabel" type="Label" parent="TopBoard"]
 unique_name_in_owner = true
-position = Vector2(0, 115)
-
-[node name="StrikeDot1" type="Polygon2D" parent="TopBoard/StrikeDots"]
-visible = false
-position = Vector2(258, 0)
-color = Color(1, 0.92, 0.3, 1)
-polygon = PackedVector2Array(26, 0, 24, 9.9, 18.4, 18.4, 9.9, 24, 0, 26, -9.9, 24, -18.4, 18.4, -24, 9.9, -26, 0, -24, -9.9, -18.4, -18.4, -9.9, -24, -0, -26, 9.9, -24, 18.4, -18.4, 24, -9.9)
-
-[node name="StrikeDot2" type="Polygon2D" parent="TopBoard/StrikeDots"]
-visible = false
-position = Vector2(338, 0)
-color = Color(1, 0.92, 0.3, 1)
-polygon = PackedVector2Array(26, 0, 24, 9.9, 18.4, 18.4, 9.9, 24, 0, 26, -9.9, 24, -18.4, 18.4, -24, 9.9, -26, 0, -24, -9.9, -18.4, -18.4, -9.9, -24, -0, -26, 9.9, -24, 18.4, -18.4, 24, -9.9)
-
-[node name="StrikeDot3" type="Polygon2D" parent="TopBoard/StrikeDots"]
-visible = false
-position = Vector2(418, 0)
-color = Color(1, 0.92, 0.3, 1)
-polygon = PackedVector2Array(26, 0, 24, 9.9, 18.4, 18.4, 9.9, 24, 0, 26, -9.9, 24, -18.4, 18.4, -24, 9.9, -26, 0, -24, -9.9, -18.4, -18.4, -9.9, -24, -0, -26, 9.9, -24, 18.4, -18.4, 24, -9.9)
+layout_mode = 0
+offset_left = 126.0
+offset_top = 60.0
+offset_right = 348.0
+offset_bottom = 156.0
+mouse_filter = 2
+custom_minimum_size = Vector2(222, 0)
+theme_type_variation = &"PosterLabel"
+theme_override_font_sizes/font_size = 54
+theme_override_colors/font_color = Color(1, 0.851, 0.102, 1)
+text = "0 元"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="ScorePanel" type="Panel" parent="TopBoard"]
 layout_mode = 0
-offset_left = 506.0
+offset_left = 372.0
 offset_top = 60.0
-offset_right = 818.0
-offset_bottom = 270.0
+offset_right = 856.0
+offset_bottom = 176.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_strike_panel")
+theme_type_variation = &"GoldPanel"
 
 [node name="ScoreTitle" type="Label" parent="TopBoard"]
 layout_mode = 0
-offset_left = 506.0
-offset_top = 66.0
-offset_right = 818.0
-offset_bottom = 126.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 42
+offset_left = 396.0
+offset_top = 62.0
+offset_right = 506.0
+offset_bottom = 158.0
+mouse_filter = 2
+theme_type_variation = &"SmallPosterLabel"
+theme_override_font_sizes/font_size = 44
+theme_override_colors/font_color = Color(0.6275, 0.6353, 0.7529, 1)
 text = "分數"
-horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="ScoreLabel" type="Label" parent="TopBoard"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 506.0
-offset_top = 112.0
-offset_right = 818.0
-offset_bottom = 266.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 128
+offset_left = 492.0
+offset_top = 56.0
+offset_right = 832.0
+offset_bottom = 156.0
+mouse_filter = 2
+custom_minimum_size = Vector2(340, 0)
+theme_type_variation = &"PosterLabel"
+theme_override_font_sizes/font_size = 74
 text = "0"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="RunPopLabel" type="Label" parent="TopBoard"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 0
-offset_left = 462.0
-offset_top = 490.0
-offset_right = 862.0
-offset_bottom = 610.0
-pivot_offset = Vector2(200, 60)
-theme_override_colors/font_color = Color(1, 0.92, 0.3, 1)
-theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.15, 1)
-theme_override_constants/outline_size = 24
-theme_override_font_sizes/font_size = 88
-horizontal_alignment = 1
+horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="BasePanel" type="Panel" parent="TopBoard"]
 layout_mode = 0
-offset_left = 830.0
+offset_left = 870.0
 offset_top = 60.0
 offset_right = 1040.0
-offset_bottom = 270.0
+offset_bottom = 188.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_strike_panel")
+theme_type_variation = &"NavyPanel"
 
 [node name="BasePaths" type="Line2D" parent="TopBoard"]
-points = PackedVector2Array(935, 350, 1000, 285, 935, 220, 870, 285)
+points = PackedVector2Array(955, 166, 993, 130, 955, 94, 917, 130)
 closed = true
-width = 3.0
-default_color = Color(0.32, 0.34, 0.42, 1)
-position = Vector2(0, -120)
-
-[node name="HomePlate" type="Polygon2D" parent="TopBoard"]
-position = Vector2(935, 230)
-color = Color(0.8, 0.82, 0.88, 1)
-polygon = PackedVector2Array(-15, -9, 15, -9, 15, 2, 0, 13, -15, 2)
+width = 5.0
+default_color = Color(0.3333, 0.3373, 0.5412, 1)
 
 [node name="BaseSlots" type="Node2D" parent="TopBoard"]
-position = Vector2(0, -120)
 
 [node name="FirstBaseSlot" type="Polygon2D" parent="TopBoard/BaseSlots"]
-position = Vector2(1000, 285)
-color = Color(0.32, 0.34, 0.42, 1)
-polygon = PackedVector2Array(0, -26, 26, 0, 0, 26, -26, 0)
+position = Vector2(991, 130)
+color = Color(0.3333, 0.3373, 0.5412, 1)
+polygon = PackedVector2Array(0, -21, 21, 0, 0, 21, -21, 0)
 
 [node name="SecondBaseSlot" type="Polygon2D" parent="TopBoard/BaseSlots"]
-position = Vector2(935, 220)
-color = Color(0.32, 0.34, 0.42, 1)
-polygon = PackedVector2Array(0, -26, 26, 0, 0, 26, -26, 0)
+position = Vector2(955, 96)
+color = Color(0.3333, 0.3373, 0.5412, 1)
+polygon = PackedVector2Array(0, -21, 21, 0, 0, 21, -21, 0)
 
 [node name="ThirdBaseSlot" type="Polygon2D" parent="TopBoard/BaseSlots"]
-position = Vector2(870, 285)
-color = Color(0.32, 0.34, 0.42, 1)
-polygon = PackedVector2Array(0, -26, 26, 0, 0, 26, -26, 0)
+position = Vector2(919, 130)
+color = Color(0.3333, 0.3373, 0.5412, 1)
+polygon = PackedVector2Array(0, -21, 21, 0, 0, 21, -21, 0)
 
 [node name="BaseLights" type="Node2D" parent="TopBoard"]
 unique_name_in_owner = true
-position = Vector2(0, -120)
 
 [node name="FirstBaseLight" type="Polygon2D" parent="TopBoard/BaseLights"]
 visible = false
-position = Vector2(1000, 285)
-color = Color(1, 0.92, 0.3, 1)
-polygon = PackedVector2Array(0, -26, 26, 0, 0, 26, -26, 0)
+position = Vector2(991, 130)
+color = Color(1, 0.851, 0.102, 1)
+polygon = PackedVector2Array(0, -21, 21, 0, 0, 21, -21, 0)
 
 [node name="SecondBaseLight" type="Polygon2D" parent="TopBoard/BaseLights"]
 visible = false
-position = Vector2(935, 220)
-color = Color(1, 0.92, 0.3, 1)
-polygon = PackedVector2Array(0, -26, 26, 0, 0, 26, -26, 0)
+position = Vector2(955, 96)
+color = Color(1, 0.851, 0.102, 1)
+polygon = PackedVector2Array(0, -21, 21, 0, 0, 21, -21, 0)
 
 [node name="ThirdBaseLight" type="Polygon2D" parent="TopBoard/BaseLights"]
 visible = false
-position = Vector2(870, 285)
-color = Color(1, 0.92, 0.3, 1)
-polygon = PackedVector2Array(0, -26, 26, 0, 0, 26, -26, 0)
+position = Vector2(919, 130)
+color = Color(1, 0.851, 0.102, 1)
+polygon = PackedVector2Array(0, -21, 21, 0, 0, 21, -21, 0)
 
-[node name="RoundOver" parent="." instance=ExtResource("2_round_over")]
+[node name="HomePlate" type="Polygon2D" parent="TopBoard"]
+position = Vector2(955, 160)
+color = Color(1, 1, 1, 1)
+polygon = PackedVector2Array(-12, -8, 12, -8, 12, 2, 0, 11, -12, 2)
+
+[node name="RoundOver" parent="." instance=ExtResource("round_over")]
 unique_name_in_owner = true

@@ -4,8 +4,8 @@ extends SceneTree
 ## 執行：Godot --headless --path . --script res://features/batting/sky_targets_test.gd
 ## 有任何一條沒過，結束碼是 1。
 
-# 下面是多米定的分數，測試自己寫一份，不借用被測腳本的常數來對答案。
-const EXPECTED_SCORES: Dictionary[String, int] = {"小鳥": 2, "熱氣球": 3, "飛機": 5, "UFO": 10, "流星": 15}
+# 下面是小丑牌式試作定的撿到幾元，測試自己寫一份，不借用被測腳本的常數來對答案。
+const EXPECTED_MONEY: Dictionary[String, int] = {"小鳥": 1, "熱氣球": 2, "飛機": 2, "UFO": 4, "流星": 5}
 const EYE_M: Vector3 = Vector3(0.0, 1.0, 5.0)
 const PLANE_Z_M: float = -160.0
 
@@ -32,10 +32,10 @@ func _check(is_passed: bool, description: String) -> void:
 
 func _test_tables() -> void:
 	var kind_count := SkyTargets.TargetKind.size()
-	_check(kind_count == EXPECTED_SCORES.size(), "一共五種")
+	_check(kind_count == EXPECTED_MONEY.size(), "一共五種")
 	var tables: Array[Array] = [
 		SkyTargets.TARGET_NAMES,
-		SkyTargets.BONUS_SCORES,
+		SkyTargets.BONUS_MONEY,
 		SkyTargets.APPEAR_WEIGHTS,
 		SkyTargets.CROSS_SECS,
 		SkyTargets.CLIMB_SLOPES,
@@ -51,8 +51,8 @@ func _test_tables() -> void:
 	for kind in range(kind_count):
 		var target_name := SkyTargets.TARGET_NAMES[kind]
 		_check(
-			SkyTargets.BONUS_SCORES[kind] == EXPECTED_SCORES.get(target_name, 0),
-			"%s 的分數" % target_name
+			SkyTargets.BONUS_MONEY[kind] == EXPECTED_MONEY.get(target_name, 0),
+			"%s 撿到的錢" % target_name
 		)
 		_check(absf(SkyTargets.CROSS_SECS[kind] - 1.0) <= 0.2, "%s 大約 1 秒飛過畫面" % target_name)
 	var bird_weight := SkyTargets.APPEAR_WEIGHTS[SkyTargets.TargetKind.BIRD]

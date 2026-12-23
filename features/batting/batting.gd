@@ -1,11 +1,11 @@
 extends Control
-## 直向打擊畫面，投手擂台：投手一位一位上場，抓時機揮棒，三振或沒達標這一輪結束，原地再來一次。
-## 球路問 PitchPath、揮棒的結果問 TimingJudge、好球數和分數問 GameFlow。中間不切畫面、不暗場：安打的球還在飛，下一球就開始準備。
+## 直向打擊畫面，投手擂台：投手一位一位上場，抓時機揮棒，沒達標或通關這一輪結束，原地再來一次。
+## 球路問 PitchPath、揮棒的結果問 TimingJudge、分數和錢問 GameFlow。中間不切畫面、不暗場：安打的球還在飛，下一球就開始準備。
 
 # HALTED 不投球、按了沒反應：場景沒備齊、第一位投手正要上場，或這一輪已經結束。
 # BALL_PASSING 是揮了沒打到，球照樣飛完，飛完才出結果字。
 # HIT_STOP 是打到球的定格：打者停在擊球那一格，等定格演完球才飛出去。
-# SHOWING_RESULT 是沒打到的結果字停著，或全壘打看球飛遠、看慶祝，等完才準備下一球或選卡。
+# SHOWING_RESULT 是沒打到的結果字停著，或全壘打看球飛遠、看慶祝，等完才準備下一球或進商店。
 enum BattingPhase {HALTED, PREPARING, WINDING_UP, PITCHING, BALL_PASSING, SHOWING_RESULT, HIT_STOP}
 
 # 投手動之前留這麼久看投球提示。
@@ -47,6 +47,7 @@ var _swing_outcome: TimingJudge.SwingOutcome = null
 @onready var _celebration: Celebration = %Celebration
 @onready var _sound: BattingSound = %Sound
 @onready var _arena: Arena = %Arena
+@onready var _shop: Shop = %Shop
 # 蓋滿整個畫面的透明按鈕，疊在最上面，點哪裡都算揮棒。
 @onready var _tap_area: Button = %TapArea
 @onready var _prepare_timer: Timer = %PrepareTimer
@@ -61,8 +62,10 @@ func _ready() -> void:
 		return
 	_prepare_timer.timeout.connect(_on_prepare_timer_timeout)
 	_result_timer.timeout.connect(_on_result_timer_timeout)
-	_hud.retry_pressed.connect(_start_round)
+	_hud.retry_pressed.connect(func() -> void: _start_round(GameFlow.start_new_game(randi())))
+	_hud.endless_pressed.connect(func() -> void: _start_round(_game_flow.start_endless()))
 	_arena.pitcher_ready.connect(_prepare_next_pitch)
+	_shop.closed.connect(func() -> void: _arena.call_next_pitcher(_game_flow))
 	# 手指按下那一刻就算，不等放開，時機才不會多吃一段放開的時間。
 	_tap_area.button_down.connect(_on_swing_pressed)
 	# 動畫跟投球的秒數走同一個固定步調，60Hz 和 120Hz 的手機才會一樣。
@@ -72,10 +75,10 @@ func _ready() -> void:
 	_batter_animation.play(SWING_ANIMATION)
 	_batter_animation.seek(0.0, true)
 	_field_view.stand_batter_at_contact()
-	_field_view.mark_release_point(THROW_ANIMATION, PITCHER_RELEASE_SEC)
+	_arena.pitcher_set.connect(_field_view.mark_release.bind(THROW_ANIMATION, PITCHER_RELEASE_SEC))
 	_celebration.take_over_crowd(%Stadium)
 	_arena.take_over_pitcher(%Pitcher)
-	_start_round()
+	_start_round(GameFlow.start_new_game(randi()))
 
 
 func _physics_process(delta: float) -> void:
@@ -96,18 +99,16 @@ func _physics_process(delta: float) -> void:
 	_strike_zone.visible = true
 	_target_marker.visible = true
 	_show_result()
-	_sound.play_pitch_end(_game_flow.is_struck_out())
+	_sound.play_pitch_end(_game_flow.is_finished())
 	_result_timer.start(RESULT_SHOW_SEC)
 
 
 # 節點被改名或動畫被刪掉時，寧可整個畫面不投球，也不要投到一半才壞掉。
 func _is_scene_complete() -> bool:
-	var required_nodes: Array[Node] = [_pitcher_animation, _batter_animation, _hud, _arena]
-	required_nodes += [_strike_zone, _field_view, _target_marker, _camera, _sound] as Array[Node]
-	required_nodes += (
-		[_hit_effects, _hit_flight, _celebration, _tap_area, _prepare_timer, _result_timer]
-		as Array[Node]
-	)
+	var required_nodes: Array[Node] = [_pitcher_animation, _batter_animation, _hud, _shop]
+	required_nodes += [_strike_zone, _field_view, _target_marker, _camera, _arena] as Array[Node]
+	required_nodes += [_hit_effects, _hit_flight, _celebration, _tap_area, _sound] as Array[Node]
+	required_nodes += [_prepare_timer, _result_timer] as Array[Node]
 	if required_nodes.any(func(node: Node) -> bool: return node == null):
 		push_error("打擊畫面：場景裡少了節點（null 的那個）：%s" % [required_nodes])
 		return false
@@ -119,6 +120,7 @@ func _is_scene_complete() -> bool:
 		and _celebration.is_scene_complete()
 		and _sound.is_scene_complete()
 		and _arena.is_scene_complete()
+		and _shop.is_scene_complete()
 		and BatterSwitch.has_animation(_pitcher_animation, FieldView.IDLE_ANIMATION)
 		and BatterSwitch.has_animation(_pitcher_animation, THROW_ANIMATION, PITCHER_RELEASE_SEC)
 		and BatterSwitch.has_animation(_batter_animation, READY_ANIMATION)
@@ -127,15 +129,16 @@ func _is_scene_complete() -> bool:
 	)
 
 
-func _start_round() -> void:
-	_game_flow = GameFlow.start_new_game()
+func _start_round(game_flow: GameFlow) -> void:
+	_game_flow = game_flow
 	_hud.hide_round_over()
 	_hud.show_game_status(_game_flow)
 	_celebration.start_round(_hud.get_best_score())
+	_celebration.show_status(_game_flow)
 	_clear_result()
 	_tap_area.mouse_filter = Control.MOUSE_FILTER_STOP
 	_sound.play_round_start()
-	_arena.introduce(_game_flow)
+	_shop.open(_game_flow)
 
 
 func _prepare_next_pitch() -> void:
@@ -143,7 +146,7 @@ func _prepare_next_pitch() -> void:
 	_target_cell = PitchPath.calc_target_cell(randi())
 	var pitcher_order := _game_flow.pitcher_order
 	var is_first := _game_flow.pitcher_pitch_count == 0
-	_pitch_type = PitchPath.calc_pitch_type(randi(), pitcher_order, is_first)
+	_pitch_type = BossRules.calc_pitch_type(_game_flow.get_rule(), randi(), pitcher_order, is_first)
 	_speed_scale = PitchPath.calc_speed_scale(_game_flow.pitch_count, randf(), pitcher_order)
 	_field_view.hide_ball()
 	_strike_zone.visible = true
@@ -192,32 +195,31 @@ func _on_swing_pressed() -> void:
 	_hit_effects.play_swing(_field_view.get_batter_position_m(), contact_position_m)
 	_swing_outcome = TimingJudge.judge_swing(_pitch_progress)
 	var is_special := PitchPath.is_special_pitch(_pitch_type)
-	var run_count := _game_flow.record_swing(_swing_outcome, is_special)
-	_sound.play_swing(_swing_outcome.result, run_count)
+	var gained_score := _game_flow.record_swing(_swing_outcome, is_special)
+	_sound.play_swing(_swing_outcome.result, gained_score)
 	if _swing_outcome.result in GameFlow.STRIKE_RESULTS:
 		_phase = BattingPhase.BALL_PASSING
 		return
-	_play_contact(run_count, contact_position_m)
+	_play_contact(gained_score, contact_position_m)
 
 
 # 打到球的定格。多米說過「被打即時沒敲出去」：按下這一格投來的球就換成打出去的球，大字、鏡頭一起到。
 # 只暫停打者的動畫，不動全域的時間：投手收勢、計時器、補間都照常走。
-func _play_contact(run_count: int, contact_position_m: Vector3) -> void:
+func _play_contact(gained_score: int, contact_position_m: Vector3) -> void:
 	_phase = BattingPhase.HIT_STOP
 	_field_view.hide_ball()
 	_target_marker.visible = false
 	_batter_animation.seek(0.0, true)
 	_batter_animation.pause()
 	_show_result()
-	_hud.pop_run_count(run_count)
 	if _swing_outcome.result == TimingJudge.SwingResult.FOUL:
 		_hit_flight.play_foul(contact_position_m, _swing_outcome.sweet_spot_offset_progress > 0.0)
 		_result_timer.start(HitFlight.FOUL_STOP_SEC)
 		return
 	var result := _swing_outcome.result
+	_hud.pop_score(_game_flow.last_points, _game_flow.last_multiplier, gained_score)
 	_camera.push_in(contact_position_m, result)
-	var pitcher_position_m := _field_view.get_pitcher_position_m()
-	_hit_effects.play_hit_stop(result, contact_position_m, pitcher_position_m)
+	_hit_effects.play_hit_stop(result, contact_position_m, _field_view.get_pitcher_position_m())
 	_result_timer.start(HitEffects.get_stop_sec(result))
 
 
@@ -225,7 +227,7 @@ func _play_contact(run_count: int, contact_position_m: Vector3) -> void:
 func _play_fly_out() -> void:
 	_batter_animation.play()
 	var is_home_run := _swing_outcome.result == TimingJudge.SwingResult.HOME_RUN
-	# 有「串連」時安打不斷連轟，但那一支安打自己不算連轟。
+	# 界外球不斷連轟，但那一球自己不算連轟。
 	_celebration.play(_swing_outcome.result, _game_flow.get_combo_count() if is_home_run else 0)
 	if _swing_outcome.result != TimingJudge.SwingResult.FOUL:
 		_hit_effects.play_follow_through(_field_view.get_batter_position_m())
@@ -249,11 +251,11 @@ func _on_result_timer_timeout() -> void:
 		_play_fly_out()
 		return
 	_clear_result()
-	if _game_flow.round_step == GameFlow.RoundStep.ROUND_OVER:
+	if _game_flow.is_finished():
 		_finish_round()
 	elif _game_flow.round_step == GameFlow.RoundStep.PITCHER_BEATEN:
 		_camera.return_to_rest()
-		_arena.open_cards(_game_flow)
+		_shop.open(_game_flow)
 	elif _phase == BattingPhase.SHOWING_RESULT:
 		_prepare_next_pitch()
 
@@ -268,7 +270,7 @@ func _clear_result() -> void:
 func _finish_round() -> void:
 	_phase = BattingPhase.HALTED
 	_target_marker.visible = false
-	# 點擊區讓開，手指才點得到底下的「再來一次」。
+	# 讓開，手指才點得到底下的「再來一次」。
 	_tap_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hud.show_round_over(_game_flow)
 
@@ -284,17 +286,15 @@ func _show_ball_at(elapsed_sec: float) -> void:
 
 
 func _show_result() -> void:
-	_hud.show_result(_swing_outcome, _game_flow.is_struck_out())
+	_hud.show_result(_swing_outcome)
 	_hud.show_pitch_speed(_pitch_type, _speed_scale)
 	_hud.show_game_status(_game_flow)
 	_arena.show_progress(_game_flow)
 	_celebration.show_status(_game_flow)
 
 
-# 全壘打的球打中天上飛過的東西。看板要先換成新的分數才閃大字，閃完換回來的才是對的。
-func _on_sky_targets_target_hit(bonus_score: int, target_name: String) -> void:
-	_game_flow.record_sky_hit(bonus_score)
-	_arena.show_progress(_game_flow)
+# 全壘打的球打中天上飛過的東西。撿到的是錢，分數不動。
+func _on_sky_targets_target_hit(bonus_money: int, target_name: String) -> void:
+	_game_flow.record_sky_hit(bonus_money)
 	_hud.show_game_status(_game_flow)
-	_celebration.show_status(_game_flow)
 	_celebration.announce(SKY_HIT_FORMAT % target_name)

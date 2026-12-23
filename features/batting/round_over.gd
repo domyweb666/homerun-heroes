@@ -1,27 +1,25 @@
 class_name RoundOver
 extends CanvasLayer
-## 結算頁：三振之後蓋住整個畫面。分數從 0 跳上來，接著說有沒有破紀錄、拿到哪些新成就，按「再來一次」回去打。
+## 結算頁：沒過關或通關之後蓋住整個畫面。分數從 0 跳上來，通關就慶祝，按「再來一次」回去打。
 ## 廣告只在這一頁出現：分數跳上來之前偶爾一次全螢幕，按鈕開放時最上面放橫幅。什麼時候輪到由 AdsPlayer 決定。
-## 這一輪的帳由 GameFlow 給，最高分和拿過的成就問 SaveStore，成就要做到什麼程度問 RoundGoals。
+## 這一輪的帳由 GameFlow 給，最高分、最遠第幾位、拿過的成就問 SaveStore，成就要做到什麼程度問 RoundGoals。
 
 signal retry_pressed
+# 通關之後想繼續打。
+signal endless_pressed
 
-const NEW_BEST_TITLE_TEXT: String = "新紀錄！"
-const NO_BEST_TEXT: String = "還沒有最高分"
-const FIRST_BEST_TEXT: String = "第一次留下最高分"
-const BEAT_BEST_FORMAT: String = "比原本的 %d 分多 %d 分"
-const TIE_BEST_FORMAT: String = "追平最高分 %d 分"
-const BELOW_BEST_FORMAT: String = "最高分 %d 分，還差 %d 分"
 const MEDAL_COUNT_FORMAT: String = "成就 %d / %d"
 const NEW_MEDAL_FORMAT: String = "拿到 %d 個新成就！"
-const GOLD_COLOR: Color = Color(1.0, 0.92, 0.3)
+const GOLD_COLOR: Color = Color("ffd91a")
 const DIM_TEXT_COLOR: Color = Color(0.8, 0.82, 0.88)
 const MEDAL_TEXT_COLOR: Color = Color(0.24, 0.12, 0.02)
-# 平常是夜空的深藍，破紀錄整頁換成橘金色。
-const BACKGROUND_COLOR: Color = Color(0.05, 0.07, 0.17)
-const RAYS_COLOR: Color = Color(0.09, 0.12, 0.26)
-const NEW_BEST_BACKGROUND_COLOR: Color = Color(0.7, 0.27, 0.06)
-const NEW_BEST_RAYS_COLOR: Color = Color(0.87, 0.45, 0.08)
+# 平常是夜空的深藍，通關整頁換成橘金色。
+const BACKGROUND_COLOR: Color = Color("15104a")
+const RAYS_COLOR: Color = Color("251a6e")
+const CLEARED_BACKGROUND_COLOR: Color = Color("e0560f")
+const CLEARED_RAYS_COLOR: Color = Color("ff9412")
+# 分數位數多就整排縮小，六位數也放得下。
+const SCORE_SIZE_PX: int = 150
 const RAYS_TURN_SEC: float = 40.0
 const FADE_IN_SEC: float = 0.2
 const COUNT_UP_SEC: float = 0.7
@@ -31,9 +29,9 @@ const MEDAL_SCROLL_SEC: float = 0.3
 const BATTER_HOP_PX: float = 60.0
 const BATTER_HOP_SEC: float = 1.0
 const BATTER_HOP_COUNT: int = 3
-# 「再來一次」晚一點才按得動：三振時手指常常還在連點，不會一出來就被按掉。
+# 「再來一次」晚一點才按得動：剛打完時手指常常還在連點，不會一出來就被按掉。
 const RETRY_GUARD_SEC: float = 0.5
-# 「三振！」停完再等這麼久才放全螢幕廣告，手指還在連點時不會點到廣告。
+# 最後一球的字停完再等這麼久才放全螢幕廣告，手指還在連點時不會點到廣告。
 const FULL_SCREEN_AD_DELAY_SEC: float = 0.5
 # 場景裡的內容照 1080x1920 擺，標題的上緣和最底下那行存檔提示的下緣在這裡。
 const CONTENT_HEIGHT_PX: float = 1920.0
@@ -65,6 +63,7 @@ var _has_banner_room: bool = false
 @onready var _medal_scroll: ScrollContainer = %MedalScroll
 @onready var _medals: Control = %Medals
 @onready var _retry_button: Button = %RetryButton
+@onready var _endless_button: Button = %EndlessButton
 @onready var _save_notice: Label = %SaveNotice
 @onready var _confetti: CPUParticles2D = %Confetti
 @onready var _sound: BattingSound = %Sound
@@ -75,8 +74,10 @@ func _ready() -> void:
 		return
 	_store = SaveStore.new()
 	_batter_rest_y_px = _batter.position.y
-	_retry_button.pressed.connect(_sound.play.bind(BattingSound.Cue.UI_TAP))
+	for button: Button in [_retry_button, _endless_button]:
+		button.pressed.connect(_sound.play.bind(BattingSound.Cue.UI_TAP))
 	_retry_button.pressed.connect(retry_pressed.emit)
+	_endless_button.pressed.connect(endless_pressed.emit)
 	AdsPlayer.start()
 
 
@@ -85,7 +86,7 @@ func is_scene_complete() -> bool:
 	required_nodes.append_array([_final_score_label, _score_title, _best_label, _hit_value])
 	required_nodes.append_array([_home_run_value, _pitch_value, _medal_count_label, _medals])
 	required_nodes.append_array([_new_medal_label, _medal_scroll, _retry_button, _save_notice])
-	required_nodes.append_array([_confetti, _sound])
+	required_nodes.append_array([_confetti, _sound, _endless_button])
 	if required_nodes.any(func(node: Node) -> bool: return node == null):
 		push_error("結算頁：場景裡少了節點（null 的那個）：%s" % [required_nodes])
 		return false
@@ -95,11 +96,6 @@ func is_scene_complete() -> bool:
 		)
 		return false
 	return true
-
-
-# 大看板要顯示最高分。存檔只有這一頁在讀寫，別處都來這裡問。
-func get_best_score() -> int:
-	return _store.get_best_score()
 
 
 # 標題要往下讓多少，橫幅才不會壓到。短螢幕往下讓會把最底下擠出畫面，就回 NO_ROOM_FOR_BANNER。
@@ -120,21 +116,25 @@ func _make_room_for_banner() -> void:
 	_content.offset_bottom = push_px + CONTENT_HEIGHT_PX / 2.0
 
 
-# 一輪只准呼叫一次，這裡就是存檔的時機。存完才放廣告，玩家在廣告中關掉遊戲，成就也不會不見。
+# 一輪呼叫一次，通關後又打無盡的會有第二次。
 func open(game_flow: GameFlow) -> void:
-	var report := _store.submit_round(game_flow.score, RoundGoals.find_reached_goals(game_flow))
+	var reached_goals := RoundGoals.find_reached_goals(game_flow)
+	var report := _store.submit_round(game_flow.score, game_flow.pitcher_order + 1, reached_goals)
 	_hit_value.text = str(game_flow.hit_count)
 	_home_run_value.text = str(game_flow.home_run_count)
 	_pitch_value.text = str(game_flow.pitch_count)
 	_save_notice.text = report.problem
-	_best_label.text = _get_best_text(game_flow.score, report)
+	_best_label.text = RoundGoals.get_best_text(report)
+	_best_label.modulate = GOLD_COLOR if report.is_new_best else Color.WHITE
+	BattingHud.fit_text(_final_score_label, str(game_flow.score), SCORE_SIZE_PX)
 	_show_medals(game_flow, report)
 	_make_room_for_banner()
 	_reset_stage(game_flow)
 	visible = true
-	AdsPlayer.count_round()
-	# 破紀錄是最開心的一刻，不拿廣告打斷，順延到下一輪。
-	if report.is_new_best or not AdsPlayer.is_full_screen_due():
+	if not PitcherTargets.is_endless(game_flow.pitcher_order):
+		AdsPlayer.count_round()  # 無盡是同一輪接著打，通關那次算過了。
+	# 通關和破紀錄是最開心的一刻，不拿廣告打斷，順延到下一輪。
+	if _is_cleared(game_flow) or report.is_new_best or not AdsPlayer.is_full_screen_due():
 		_play(game_flow, report)
 		return
 	_tween = _create_physics_tween()
@@ -142,6 +142,10 @@ func open(game_flow: GameFlow) -> void:
 	_tween.tween_callback(AdsPlayer.show_full_screen.bind(play_result)).set_delay(
 		FULL_SCREEN_AD_DELAY_SEC
 	)
+
+
+func get_best_score() -> int:
+	return _store.get_best_score()
 
 
 func close() -> void:
@@ -154,16 +158,8 @@ func close() -> void:
 	visible = false
 
 
-func _get_best_text(score: int, report: SaveStore.RoundReport) -> String:
-	if report.best_score == 0:
-		return NO_BEST_TEXT
-	if report.is_new_best and report.previous_best == 0:
-		return FIRST_BEST_TEXT
-	if report.is_new_best:
-		return BEAT_BEST_FORMAT % [report.previous_best, score - report.previous_best]
-	if score == report.best_score:
-		return TIE_BEST_FORMAT % score
-	return BELOW_BEST_FORMAT % [report.best_score, report.best_score - score]
+func _is_cleared(game_flow: GameFlow) -> bool:
+	return game_flow.round_step == GameFlow.RoundStep.CLEARED
 
 
 # 場景裡的獎牌照 Achievement 的順序排。還沒拿到的是灰的，寫這一輪做到多少。
@@ -196,7 +192,7 @@ func _set_medal_lit(
 		(medal.get_node(label_name) as Label).modulate = MEDAL_TEXT_COLOR if is_lit else Color.WHITE
 
 
-# 破沒破紀錄等分數跳完才揭曉，所以一開始都長一樣。
+# 通關的慶祝等分數跳完才開始，所以一開始都長一樣。
 func _reset_stage(game_flow: GameFlow) -> void:
 	_title_label.text = Arena.get_ending_text(game_flow)
 	_score_title.text = Arena.get_reached_text(game_flow)
@@ -212,6 +208,8 @@ func _reset_stage(game_flow: GameFlow) -> void:
 	_content.modulate.a = 0.0
 	_show_counted_score(0)
 	_retry_button.disabled = true
+	_endless_button.disabled = true
+	_endless_button.visible = _is_cleared(game_flow)
 
 
 func _play(game_flow: GameFlow, report: SaveStore.RoundReport) -> void:
@@ -222,9 +220,11 @@ func _play(game_flow: GameFlow, report: SaveStore.RoundReport) -> void:
 	_tween.tween_callback(_unlock_retry).set_delay(RETRY_GUARD_SEC)
 	_tween.tween_method(_show_counted_score, 0, game_flow.score, COUNT_UP_SEC)
 	_tween.tween_callback(_best_label.show).set_delay(COUNT_UP_SEC)
-	_tween.tween_callback(_sound.play_round_result.bind(report.is_new_best)).set_delay(COUNT_UP_SEC)
-	if report.is_new_best:
-		_tween.tween_callback(_show_new_best).set_delay(COUNT_UP_SEC)
+	_tween.tween_callback(_sound.play_round_result.bind(_is_cleared(game_flow))).set_delay(
+		COUNT_UP_SEC
+	)
+	if _is_cleared(game_flow):
+		_tween.tween_callback(_show_cleared).set_delay(COUNT_UP_SEC)
 		_pop(_title_label, COUNT_UP_SEC)
 		_pop(_final_score_label, COUNT_UP_SEC)
 		_tween.tween_method(_hop_batter, 0.0, 1.0, BATTER_HOP_SEC).set_delay(COUNT_UP_SEC)
@@ -266,6 +266,7 @@ func _scroll_medals(scroll_px: float, arrive_sec: float) -> void:
 
 func _unlock_retry() -> void:
 	_retry_button.disabled = false
+	_endless_button.disabled = false
 	if _has_banner_room:
 		AdsPlayer.show_banner()
 
@@ -274,11 +275,10 @@ func _show_counted_score(counted_score: int) -> void:
 	_final_score_label.text = str(counted_score)
 
 
-func _show_new_best() -> void:
-	_title_label.text = NEW_BEST_TITLE_TEXT
+func _show_cleared() -> void:
 	_title_label.modulate = GOLD_COLOR
-	_background.color = NEW_BEST_BACKGROUND_COLOR
-	_rays.color = NEW_BEST_RAYS_COLOR
+	_background.color = CLEARED_BACKGROUND_COLOR
+	_rays.color = CLEARED_RAYS_COLOR
 	_confetti.restart()
 
 

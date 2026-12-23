@@ -1,10 +1,10 @@
 class_name SkyTargets
 extends Node3D
 ## 夜空裡一閃而過的彩蛋：小鳥、熱氣球、飛機、UFO、流星。全壘打的球剛好碰到才打得下來，安打和界外球不算。
-## 這裡只管飛、看有沒有碰到、演被打中的樣子。加分由打擊畫面接 target_hit 去記帳。
+## 這裡只管飛、看有沒有碰到、演被打中的樣子。打下來撿到的錢由打擊畫面接 target_hit 去記帳。
 ## 全部飛在看台後面的一片直立平面上，被打中掉下去就會被看台擋住。
 
-signal target_hit(bonus_score: int, target_name: String)
+signal target_hit(bonus_money: int, target_name: String)
 
 # 圖集 sky_targets.png 一列一種，照這個順序往下排，最後一列是爆炸。
 enum TargetKind { BIRD, BALLOON, PLANE, UFO, METEOR }
@@ -13,7 +13,9 @@ enum FlightState { RESTING, FLYING, STOPPED, FALLING }
 
 # 要調就調這一塊。每一行五格，照順序是：小鳥、熱氣球、飛機、UFO、流星。公尺都是在那片平面上量的。
 const TARGET_NAMES: Array[String] = ["小鳥", "熱氣球", "飛機", "UFO", "流星"]
-const BONUS_SCORES: Array[int] = [2, 3, 5, 10, 15]
+# 打下來撿到幾元。一張卡 4 到 8 元，給太多就不用想怎麼花了。
+const BONUS_MONEY: Array[int] = [1, 2, 2, 4, 5]
+const MONEY_POP_FORMAT: String = "+%d 元"
 # 下一個抽到誰，數字越大越常出現。
 const APPEAR_WEIGHTS: Array[float] = [10.0, 4.0, 4.0, 1.5, 1.0]
 # 從畫面一邊飛到另一邊幾秒。打得到的機率低，靠的就是快。
@@ -56,9 +58,6 @@ const CROSS_SEC_SPREAD: float = 0.1
 const CENTER_HEIGHT_M: Vector2 = Vector2(36.0, 43.0)
 # 一個離場之後隔多久換下一個（最短、最長）。打中機率主要靠這個調，量法見 .vibe/計畫覆誦-手感第二輪.md。
 const GAP_SEC: Vector2 = Vector2(3.0, 6.0)
-# 拿到「獵人」卡之後，隔的時間剩這麼多、打下來的分數乘這麼多。
-const HUNTER_GAP_SHARE: float = 0.33
-const HUNTER_BONUS_FACTOR: int = 2
 # 打中先定住這麼久，再炸開往下掉。
 const HIT_STOP_SEC: float = 0.1
 const KNOCK_VELOCITY_M_PER_SEC: Vector2 = Vector2(7.0, 14.0)
@@ -89,7 +88,6 @@ var _fall_velocity_m_per_sec: Vector2 = Vector2.ZERO
 # 起飛或被打中之後過了幾秒。
 var _state_sec: float = 0.0
 var _gap_sec: float = 0.0
-var _is_hunting: bool = false
 var _score_tween: Tween = null
 
 @onready var _target: Sprite3D = %Target
@@ -145,16 +143,11 @@ func watch_ball(ball: Node3D) -> void:
 	_ball = ball
 
 
-func start_hunting() -> void:
-	_is_hunting = true
-
-
 # 新的一輪開始時收乾淨，重新等下一個。
 func clear_targets() -> void:
 	if not is_physics_processing():
 		return
 	_ball = null
-	_is_hunting = false
 	if _score_tween != null:
 		_score_tween.kill()
 	for hit_node: Node3D in [_burst, _score_pop]:
@@ -244,7 +237,7 @@ func _knock() -> void:
 	_debris.position = _burst.position
 	_debris.color_initial_ramp.colors = DEBRIS_COLORS[_kind]
 	_pop_score()
-	target_hit.emit(_get_bonus_score(), TARGET_NAMES[_kind])
+	target_hit.emit(BONUS_MONEY[_kind], TARGET_NAMES[_kind])
 
 
 func _fall(delta: float) -> void:
@@ -259,12 +252,6 @@ func _rest() -> void:
 	_state = FlightState.RESTING
 	_target.visible = false
 	_gap_sec = _random.randf_range(GAP_SEC.x, GAP_SEC.y)
-	if _is_hunting:
-		_gap_sec *= HUNTER_GAP_SHARE
-
-
-func _get_bonus_score() -> int:
-	return BONUS_SCORES[_kind] * (HUNTER_BONUS_FACTOR if _is_hunting else 1)
 
 
 # 爆炸一格一格照被打中之後的秒數換。
@@ -279,7 +266,7 @@ func _show_burst() -> void:
 func _pop_score() -> void:
 	if _score_tween != null:
 		_score_tween.kill()
-	_score_pop.text = "+%d" % _get_bonus_score()
+	_score_pop.text = MONEY_POP_FORMAT % BONUS_MONEY[_kind]
 	_score_pop.position = _target.position + SCORE_OFFSET_M
 	_score_pop.scale = Vector3.ONE * SCORE_POP_START_SCALE
 	_score_pop.visible = true

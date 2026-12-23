@@ -1,67 +1,28 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://features/batting/arena.gd" id="1_arena"]
-
-[sub_resource type="StyleBoxFlat" id="Panel"]
-bg_color = Color(0.11, 0.12, 0.17, 0.85)
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_right = 28
-corner_radius_bottom_left = 28
-
-[sub_resource type="StyleBoxFlat" id="BarBack"]
-bg_color = Color(0.05, 0.06, 0.1, 1)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
-
-[sub_resource type="StyleBoxFlat" id="BarFill"]
-bg_color = Color(1, 0.62, 0.1, 1)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
-
-[sub_resource type="StyleBoxFlat" id="Card"]
-bg_color = Color(0.09, 0.1, 0.24, 1)
-corner_radius_top_left = 36
-corner_radius_top_right = 36
-corner_radius_bottom_right = 36
-corner_radius_bottom_left = 36
-border_width_left = 8
-border_width_top = 8
-border_width_right = 8
-border_width_bottom = 8
-border_color = Color(1, 0.85, 0.1, 1)
-
-[sub_resource type="StyleBoxFlat" id="CardDown"]
-bg_color = Color(0.3, 0.22, 0.05, 1)
-corner_radius_top_left = 36
-corner_radius_top_right = 36
-corner_radius_bottom_right = 36
-corner_radius_bottom_left = 36
-border_width_left = 8
-border_width_top = 8
-border_width_right = 8
-border_width_bottom = 8
-border_color = Color(1, 1, 1, 1)
+[ext_resource type="Script" path="res://features/batting/arena.gd" id="script"]
+[ext_resource type="Theme" path="res://features/batting/arcade_theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://features/batting/ui_skin.svg" id="skin"]
+[ext_resource type="Texture2D" path="res://features/batting/pitcher_faces.png" id="faces"]
+[ext_resource type="Script" path="res://features/batting/card_face.gd" id="face"]
+[ext_resource type="PackedScene" path="res://features/batting/big_word.tscn" id="word"]
 
 [sub_resource type="StyleBoxEmpty" id="Empty"]
 
-[sub_resource type="StyleBoxFlat" id="Dim"]
-bg_color = Color(0.02, 0.02, 0.08, 0.72)
-corner_radius_top_left = 0
-corner_radius_top_right = 0
-corner_radius_bottom_right = 0
-corner_radius_bottom_left = 0
-
 [sub_resource type="StyleBoxFlat" id="DimLight"]
-bg_color = Color(0.02, 0.02, 0.08, 0.35)
-corner_radius_top_left = 0
-corner_radius_top_right = 0
-corner_radius_bottom_right = 0
-corner_radius_bottom_left = 0
+bg_color = Color(0.02, 0.016, 0.06, 0.5)
+
+[sub_resource type="AtlasTexture" id="PitcherFace"]
+atlas = ExtResource("faces")
+region = Rect2(0, 0, 520, 520)
+
+[sub_resource type="AtlasTexture" id="BossFace"]
+atlas = ExtResource("faces")
+region = Rect2(520, 0, 520, 520)
+
+[sub_resource type="AtlasTexture" id="Burst"]
+atlas = ExtResource("skin")
+region = Rect2(512, 256, 128, 128)
 
 [node name="Arena" type="Control"]
 layout_mode = 3
@@ -71,353 +32,340 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("1_arena")
+theme = ExtResource("theme")
+script = ExtResource("script")
 
 [node name="ProgressBoard" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
 anchor_left = 0.5
-anchor_top = 0.0
+anchor_top = 0
 anchor_right = 0.5
-anchor_bottom = 0.0
+anchor_bottom = 0
 offset_left = -540.0
-offset_top = 282.0
+offset_top = 190.0
 offset_right = 540.0
-offset_bottom = 412.0
-grow_horizontal = 2
+offset_bottom = 490.0
 mouse_filter = 2
 
-[node name="Back" type="Panel" parent="ProgressBoard"]
+[node name="BoardBack" type="Panel" parent="ProgressBoard"]
+unique_name_in_owner = true
 layout_mode = 0
-offset_left = 380.0
+offset_left = 372.0
 offset_top = 0.0
 offset_right = 1040.0
 offset_bottom = 130.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Panel")
+theme_type_variation = &"NavyPanel"
 
 [node name="PitcherLabel" type="Label" parent="ProgressBoard"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 404.0
-offset_top = 4.0
-offset_right = 820.0
-offset_bottom = 64.0
+offset_left = 396.0
+offset_top = 8.0
+offset_right = 816.0
+offset_bottom = 62.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 40
+theme_type_variation = &"SmallPosterLabel"
+theme_override_font_sizes/font_size = 42
+theme_override_constants/outline_size = 0
 vertical_alignment = 1
 
 [node name="LeftLabel" type="Label" parent="ProgressBoard"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 820.0
-offset_top = 4.0
+offset_left = 800.0
+offset_top = 8.0
 offset_right = 1016.0
-offset_bottom = 64.0
+offset_bottom = 62.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 40
+theme_type_variation = &"SmallPosterLabel"
+theme_override_font_sizes/font_size = 42
+theme_override_constants/outline_size = 0
+theme_override_colors/font_color = Color(1, 0.851, 0.102, 1)
 horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="GoalBar" type="ProgressBar" parent="ProgressBoard"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 404.0
-offset_top = 70.0
-offset_right = 1016.0
-offset_bottom = 118.0
+offset_left = 392.0
+offset_top = 64.0
+offset_right = 1020.0
+offset_bottom = 114.0
 mouse_filter = 2
-theme_override_styles/background = SubResource("BarBack")
-theme_override_styles/fill = SubResource("BarFill")
 step = 1.0
 show_percentage = false
 
 [node name="GoalLabel" type="Label" parent="ProgressBoard"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 404.0
-offset_top = 66.0
-offset_right = 1016.0
-offset_bottom = 120.0
+offset_left = 392.0
+offset_top = 58.0
+offset_right = 1020.0
+offset_bottom = 112.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.15, 1)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 36
+theme_type_variation = &"SmallPosterLabel"
+theme_override_font_sizes/font_size = 40
+theme_override_constants/outline_size = 14
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="HeldLabel" type="Label" parent="ProgressBoard"]
+[node name="RuleLabel" type="Label" parent="ProgressBoard"]
 unique_name_in_owner = true
+visible = false
 layout_mode = 0
-offset_left = 380.0
-offset_top = 134.0
-offset_right = 1040.0
+offset_left = 372.0
+offset_top = 132.0
+offset_right = 1034.0
 offset_bottom = 186.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.1, 1)
-theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.15, 1)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 36
+theme_type_variation = &"SmallPosterLabel"
+theme_override_font_sizes/font_size = 42
+theme_override_constants/outline_size = 12
+theme_override_colors/font_color = Color(1, 0.6039, 0.549, 1)
 horizontal_alignment = 2
 vertical_alignment = 1
 
+[node name="CardRow" type="Control" parent="ProgressBoard"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 194.0
+offset_right = 1080.0
+offset_bottom = 290.0
+mouse_filter = 2
+
+[node name="Card1" type="Control" parent="ProgressBoard/CardRow"]
+visible = false
+layout_mode = 0
+offset_left = 40.0
+offset_top = 0.0
+offset_right = 234.0
+offset_bottom = 96.0
+mouse_filter = 2
+script = ExtResource("face")
+layout = 2
+
+[node name="Card2" type="Control" parent="ProgressBoard/CardRow"]
+visible = false
+layout_mode = 0
+offset_left = 242.0
+offset_top = 0.0
+offset_right = 436.0
+offset_bottom = 96.0
+mouse_filter = 2
+script = ExtResource("face")
+layout = 2
+
+[node name="Card3" type="Control" parent="ProgressBoard/CardRow"]
+visible = false
+layout_mode = 0
+offset_left = 444.0
+offset_top = 0.0
+offset_right = 638.0
+offset_bottom = 96.0
+mouse_filter = 2
+script = ExtResource("face")
+layout = 2
+
+[node name="Card4" type="Control" parent="ProgressBoard/CardRow"]
+visible = false
+layout_mode = 0
+offset_left = 646.0
+offset_top = 0.0
+offset_right = 840.0
+offset_bottom = 96.0
+mouse_filter = 2
+script = ExtResource("face")
+layout = 2
+
+[node name="Card5" type="Control" parent="ProgressBoard/CardRow"]
+visible = false
+layout_mode = 0
+offset_left = 848.0
+offset_top = 0.0
+offset_right = 1042.0
+offset_bottom = 96.0
+mouse_filter = 2
+script = ExtResource("face")
+layout = 2
+
 [node name="Intro" type="Button" parent="."]
 unique_name_in_owner = true
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-visible = false
+focus_mode = 0
 theme_override_styles/normal = SubResource("DimLight")
 theme_override_styles/hover = SubResource("DimLight")
 theme_override_styles/pressed = SubResource("DimLight")
 theme_override_styles/focus = SubResource("Empty")
-focus_mode = 0
+
+[node name="BossShade" type="ColorRect" parent="Intro"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.3, 0, 0.05, 0.5)
 
 [node name="IntroCard" type="Control" parent="Intro"]
 unique_name_in_owner = true
 layout_mode = 1
 anchor_left = 0.5
+anchor_top = 0
 anchor_right = 0.5
+anchor_bottom = 0
 offset_left = -540.0
-offset_top = 540.0
+offset_top = 480.0
 offset_right = 540.0
-offset_bottom = 1020.0
-grow_horizontal = 2
+offset_bottom = 1120.0
 mouse_filter = 2
-pivot_offset = Vector2(540, 240)
+pivot_offset = Vector2(540, 300)
 
-[node name="Back" type="Panel" parent="Intro/IntroCard"]
+[node name="BandEdge" type="Polygon2D" parent="Intro/IntroCard"]
+color = Color(0.01961, 0.01569, 0.05882, 1)
+polygon = PackedVector2Array(-40, 136, 1120, 84, 1120, 530, -40, 582)
+
+[node name="BandRim" type="Polygon2D" parent="Intro/IntroCard"]
+unique_name_in_owner = true
+color = Color(1, 0.851, 0.102, 1)
+polygon = PackedVector2Array(-40, 148, 1120, 96, 1120, 518, -40, 570)
+
+[node name="BandFace" type="Polygon2D" parent="Intro/IntroCard"]
+unique_name_in_owner = true
+color = Color(0.1216, 0.3608, 0.902, 1)
+polygon = PackedVector2Array(-40, 162, 1120, 110, 1120, 504, -40, 556)
+
+[node name="BandStripes" type="Polygon2D" parent="Intro/IntroCard"]
+color = Color(1, 1, 1, 0.1)
+polygon = PackedVector2Array(30, 158.9, 130, 154.4, 40, 552.4, -60, 556.9, 260, 148.6, 360, 144.1, 270, 542.1, 170, 546.6, 490, 138.2, 590, 133.8, 500, 531.8, 400, 536.3, 720, 127.9, 820, 123.4, 730, 521.5, 630, 526.0, 950, 117.6, 1050, 113.1, 960, 511.2, 860, 515.7)
+polygons = [PackedInt32Array(0, 1, 2, 3), PackedInt32Array(4, 5, 6, 7), PackedInt32Array(8, 9, 10, 11), PackedInt32Array(12, 13, 14, 15), PackedInt32Array(16, 17, 18, 19)]
+
+[node name="PitcherFace" type="TextureRect" parent="Intro/IntroCard"]
+unique_name_in_owner = true
 layout_mode = 0
-offset_left = 140.0
-offset_top = 0.0
-offset_right = 940.0
-offset_bottom = 480.0
+offset_left = -4.0
+offset_top = 14.0
+offset_right = 530.0
+offset_bottom = 548.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Card")
+texture = SubResource("PitcherFace")
+expand_mode = 1
+
+[node name="BossFace" type="TextureRect" parent="Intro/IntroCard"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = -4.0
+offset_top = 8.0
+offset_right = 536.0
+offset_bottom = 548.0
+mouse_filter = 2
+texture = SubResource("BossFace")
+expand_mode = 1
+
+[node name="BandFloor" type="Polygon2D" parent="Intro/IntroCard"]
+color = Color(0.01961, 0.01569, 0.05882, 1)
+polygon = PackedVector2Array(-40, 544, 1120, 492, 1120, 530, -40, 582)
+
+[node name="BandFloorRim" type="Polygon2D" parent="Intro/IntroCard"]
+unique_name_in_owner = true
+color = Color(1, 0.851, 0.102, 1)
+polygon = PackedVector2Array(-40, 556, 1120, 504, 1120, 518, -40, 570)
 
 [node name="OrderLabel" type="Label" parent="Intro/IntroCard"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 140.0
-offset_top = 20.0
-offset_right = 940.0
-offset_bottom = 90.0
+offset_left = 480.0
+offset_top = 124.0
+offset_right = 1070.0
+offset_bottom = 184.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 56
+theme_type_variation = &"SmallPosterLabel"
+theme_override_font_sizes/font_size = 48
+theme_override_constants/outline_size = 14
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="NameLabel" type="Label" parent="Intro/IntroCard"]
+[node name="NameWord" parent="Intro/IntroCard" instance=ExtResource("word")]
 unique_name_in_owner = true
-layout_mode = 0
-offset_left = 140.0
-offset_top = 90.0
-offset_right = 940.0
-offset_bottom = 256.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.1, 1)
-theme_override_font_sizes/font_size = 140
-horizontal_alignment = 1
-vertical_alignment = 1
+offset_left = 776.0
+offset_top = 304.0
+offset_right = 776.0
+offset_bottom = 304.0
+rotation = -0.05
 
 [node name="SignatureLabel" type="Label" parent="Intro/IntroCard"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 140.0
-offset_top = 262.0
-offset_right = 940.0
-offset_bottom = 342.0
+offset_left = 480.0
+offset_top = 424.0
+offset_right = 1070.0
+offset_bottom = 488.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 60
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="TargetLabel" type="Label" parent="Intro/IntroCard"]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 140.0
-offset_top = 350.0
-offset_right = 940.0
-offset_bottom = 450.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 72
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Picker" type="Panel" parent="."]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-visible = false
-theme_override_styles/panel = SubResource("Dim")
-
-[node name="Title" type="Label" parent="Picker"]
-layout_mode = 1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -540.0
-offset_top = -560.0
-offset_right = 540.0
-offset_bottom = -440.0
-grow_horizontal = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.1, 1)
-theme_override_font_sizes/font_size = 100
-text = "過關！"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Hint" type="Label" parent="Picker"]
-layout_mode = 1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -540.0
-offset_top = -430.0
-offset_right = 540.0
-offset_bottom = -360.0
-grow_horizontal = 2
-mouse_filter = 2
+theme_type_variation = &"SmallPosterLabel"
 theme_override_font_sizes/font_size = 52
-text = "選一張卡，這一輪都有效"
+theme_override_constants/outline_size = 14
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Cards" type="Control" parent="Picker"]
+[node name="TargetPlate" type="Panel" parent="Intro/IntroCard"]
+layout_mode = 0
+offset_left = 420.0
+offset_top = 512.0
+offset_right = 1060.0
+offset_bottom = 636.0
+mouse_filter = 2
+theme_type_variation = &"GoldPanel"
+
+[node name="TargetLabel" type="Label" parent="Intro/IntroCard/TargetPlate"]
 unique_name_in_owner = true
-layout_mode = 1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -540.0
-offset_top = -320.0
-offset_right = 540.0
-offset_bottom = 240.0
-grow_horizontal = 2
-mouse_filter = 2
-pivot_offset = Vector2(540, 280)
-
-[node name="Card1" type="Button" parent="Picker/Cards"]
+custom_minimum_size = Vector2(608, 0)
 layout_mode = 0
-offset_left = 30.0
-offset_top = 0.0
-offset_right = 360.0
-offset_bottom = 560.0
-focus_mode = 0
-theme_override_styles/normal = SubResource("Card")
-theme_override_styles/hover = SubResource("Card")
-theme_override_styles/pressed = SubResource("CardDown")
-theme_override_styles/focus = SubResource("Empty")
-
-[node name="Name" type="Label" parent="Picker/Cards/Card1"]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 50.0
-offset_right = 330.0
-offset_bottom = 190.0
+offset_left = 16.0
+offset_top = 6.0
+offset_right = 624.0
+offset_bottom = 102.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.1, 1)
-theme_override_font_sizes/font_size = 104
+theme_type_variation = &"PosterLabel"
+theme_override_font_sizes/font_size = 62
+theme_override_colors/font_color = Color(1, 0.851, 0.102, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Effect" type="Label" parent="Picker/Cards/Card1"]
+[node name="BossStamp" type="TextureRect" parent="Intro/IntroCard"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 20.0
+offset_top = -20.0
+offset_right = 250.0
+offset_bottom = 210.0
+mouse_filter = 2
+texture = SubResource("Burst")
+expand_mode = 1
+rotation = -0.2
+pivot_offset = Vector2(115, 115)
+
+[node name="BossText" type="Label" parent="Intro/IntroCard/BossStamp"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 220.0
-offset_right = 330.0
-offset_bottom = 520.0
+offset_top = 60.0
+offset_right = 230.0
+offset_bottom = 170.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 50
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Card2" type="Button" parent="Picker/Cards"]
-layout_mode = 0
-offset_left = 375.0
-offset_top = 0.0
-offset_right = 705.0
-offset_bottom = 560.0
-focus_mode = 0
-theme_override_styles/normal = SubResource("Card")
-theme_override_styles/hover = SubResource("Card")
-theme_override_styles/pressed = SubResource("CardDown")
-theme_override_styles/focus = SubResource("Empty")
-
-[node name="Name" type="Label" parent="Picker/Cards/Card2"]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 50.0
-offset_right = 330.0
-offset_bottom = 190.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.1, 1)
-theme_override_font_sizes/font_size = 104
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Effect" type="Label" parent="Picker/Cards/Card2"]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 220.0
-offset_right = 330.0
-offset_bottom = 520.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 50
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Card3" type="Button" parent="Picker/Cards"]
-layout_mode = 0
-offset_left = 720.0
-offset_top = 0.0
-offset_right = 1050.0
-offset_bottom = 560.0
-focus_mode = 0
-theme_override_styles/normal = SubResource("Card")
-theme_override_styles/hover = SubResource("Card")
-theme_override_styles/pressed = SubResource("CardDown")
-theme_override_styles/focus = SubResource("Empty")
-
-[node name="Name" type="Label" parent="Picker/Cards/Card3"]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 50.0
-offset_right = 330.0
-offset_bottom = 190.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.1, 1)
-theme_override_font_sizes/font_size = 104
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Effect" type="Label" parent="Picker/Cards/Card3"]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 220.0
-offset_right = 330.0
-offset_bottom = 520.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 50
+theme_type_variation = &"PosterLabel"
+theme_override_font_sizes/font_size = 70
+text = "王牌"
 horizontal_alignment = 1
 vertical_alignment = 1

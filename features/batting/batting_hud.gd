@@ -1,12 +1,13 @@
 class_name BattingHud
 extends Control
-## 打擊畫面上的字和提示：左上角的好球燈、分數、壘包小圖、結果大字、距離、球種球速。這一輪結束時打開結算頁。
-## 只管顯示。亮幾個圓點、出哪一種結果、幾分都由打擊畫面傳進來，這裡不記帳、不判定。
+## 打擊畫面上的字和提示：左上角的獎金、分數、壘包小圖、結果大字、距離、球種球速。這一輪結束時打開結算頁。
+## 只管顯示。幾元、出哪一種結果、幾分都由打擊畫面傳進來，這裡不記帳、不判定。
+## 跳分擺在好球帶底下的紅土上：全壘打定格、連轟大字、看板都不會跑到那裡，也不擋球路。
 ## 牌子貼齊螢幕上緣；結果字、距離、球速跟 3D 球場一樣以畫面正中間為準，長螢幕上才不會跟球場錯開。
 
 signal retry_pressed
+signal endless_pressed
 
-const STRIKEOUT_TEXT: String = "三振！"
 const NO_SWING_TEXT: String = "好球"
 const RESULT_TEXTS: Dictionary[TimingJudge.SwingResult, String] = {
 	TimingJudge.SwingResult.HOME_RUN: "全壘打！",
@@ -31,8 +32,6 @@ const RESULT_FONT_SIZES_PX: Dictionary[TimingJudge.SwingResult, int] = {
 }
 const MISS_COLOR: Color = Color("a0a2c0")
 const MISS_FONT_SIZE_PX: int = 118
-const STRIKEOUT_COLOR: Color = Color("ff5c4d")
-const STRIKEOUT_FONT_SIZE_PX: int = 160
 const HOME_RUN_LEVEL: int = 1
 const CHANGEUP_TEXT: String = "變速球"
 const PITCH_TYPE_TEXTS: Dictionary[PitchPath.PitchType, String] = {
@@ -48,24 +47,35 @@ const PITCH_TYPE_TEXTS: Dictionary[PitchPath.PitchType, String] = {
 }
 const DISTANCE_FORMAT: String = "飛 %d 公尺"
 const PITCH_INFO_FORMAT: String = "%d km/h\n%s"
-const RUN_POP_FORMAT: String = "+%d 分"
+const MONEY_FORMAT: String = "%d 元"
+# 先秀「分數 × 倍率」，停一下再換成乘出來的結果。
+const SCORE_POP_FORMAT: String = "+%d 分"
+# 錢牌、分數牌、算式的字最大多大。放不下就由 fit_text 縮小。
+const MONEY_SIZE_PX: int = 54
+const SCORE_SIZE_PX: int = 74
+const FORMULA_SIZE_PX: int = 84
+const SCORE_POP_SIZE_PX: int = 116
+const FORMULA_HOLD_SEC: float = 0.35
 # 結果大字是砸進來的：從這麼大摔回原本的大小，落地時彈一下。斜幾度寫在場景的 ResultWord 上。
 const RESULT_SLAM_START_SCALE: float = 2.6
 const RESULT_SLAM_SEC: float = 0.14
-const RUN_POP_START_SCALE: float = 0.3
-const RUN_POP_SEC: float = 0.2
-const RUN_POP_HOLD_SEC: float = 0.9
-# 牌子上緣離畫面頂多遠，跟場景裡 StrikePanel、ScorePanel、BasePanel 的 offset_top 一樣。
+const SCORE_POP_START_SCALE: float = 0.3
+const SCORE_POP_SEC: float = 0.2
+const SCORE_POP_HOLD_SEC: float = 0.9
+# 牌子上緣離畫面頂多遠，跟場景裡 MoneyPanel、ScorePanel、BasePanel 的 offset_top 一樣。
 const TOP_BOARD_MARGIN_PX: float = 60.0
 
-var _run_pop_tween: Tween = null
+var _score_pop_tween: Tween = null
 
 @onready var _result_word: BigWord = %ResultWord
 @onready var _word_warm_up: BigWord = %WordWarmUp
 @onready var _distance_label: Label = %DistanceLabel
-@onready var _strike_dots: Node2D = %StrikeDots
+@onready var _money_label: Label = %MoneyLabel
 @onready var _score_label: Label = %ScoreLabel
-@onready var _run_pop_label: Label = %RunPopLabel
+@onready var _score_pop_label: Label = %ScorePopLabel
+@onready var _formula: Control = %Formula
+@onready var _points_label: Label = %PointsLabel
+@onready var _times_label: Label = %TimesLabel
 @onready var _base_lights: Node2D = %BaseLights
 @onready var _pitch_type_label: Label = %PitchTypeLabel
 @onready var _pitch_info_label: Label = %PitchInfoLabel
@@ -78,6 +88,7 @@ func _ready() -> void:
 	if not is_scene_complete():
 		return
 	_round_over.retry_pressed.connect(retry_pressed.emit)
+	_round_over.endless_pressed.connect(endless_pressed.emit)
 	# 場景裡擺的是 9:16 的位置。長螢幕的球場在畫面上比較低，結果字、距離、球速跟著往下，才不會壓到好球帶框和看板。
 	var text_drop_px := BattingCamera.calc_extra_drop_px(get_viewport_rect().size)
 	_center_board.offset_top += text_drop_px
@@ -95,14 +106,29 @@ static func calc_top_board_drop_px(safe_top_px: float) -> float:
 	return maxf(safe_top_px - TOP_BOARD_MARGIN_PX, 0.0)
 
 
+# 把字寫進框裡，太寬就縮小字級，邊框也算在寬度裡。位數會一直長的數字都用這個。
+static func fit_text(label: Label, label_text: String, max_size_px: int) -> void:
+	var font := label.get_theme_font("font")
+	var outline_px := label.get_theme_constant("outline_size")
+	var align := HORIZONTAL_ALIGNMENT_LEFT
+	var width_px := font.get_string_size(label_text, align, -1.0, max_size_px).x
+	var room_px := label.custom_minimum_size.x - outline_px
+	var size_px := floori(max_size_px * minf(1.0, room_px / maxf(width_px, 1.0)))
+	label.add_theme_font_size_override("font_size", size_px)
+	label.text = label_text
+
+
 func is_scene_complete() -> bool:
 	var required_nodes: Array[Node] = [
 		_result_word,
 		_word_warm_up,
 		_distance_label,
-		_strike_dots,
+		_money_label,
 		_score_label,
-		_run_pop_label,
+		_score_pop_label,
+		_formula,
+		_points_label,
+		_times_label,
 		_base_lights,
 		_pitch_type_label,
 		_pitch_info_label,
@@ -116,37 +142,39 @@ func is_scene_complete() -> bool:
 	return _round_over.is_scene_complete()
 
 
-# 好球數、壘包、分數都是這一輪的帳的答案，這裡只拿去顯示。
+# 錢、壘包、分數都是這一輪的帳的答案，這裡只拿去顯示。
 func show_game_status(game_flow: GameFlow) -> void:
-	_show_strike_count(game_flow.strike_count)
+	fit_text(_money_label, MONEY_FORMAT % game_flow.money, MONEY_SIZE_PX)
 	_show_bases(game_flow.is_base_occupied)
-	_score_label.text = str(game_flow.score)
+	fit_text(_score_label, str(game_flow.score), SCORE_SIZE_PX)
 
 
-func _show_strike_count(strike_count: int) -> void:
-	for dot_index in range(_strike_dots.get_child_count()):
-		var dot := _strike_dots.get_child(dot_index) as CanvasItem
-		dot.visible = dot_index < strike_count
+# 王牌擋掉的安打也跳「+0 分」，玩家才知道這一支沒算。
+func pop_score(points: int, multiplier: float, gained_score: int) -> void:
+	if _score_pop_tween != null:
+		_score_pop_tween.kill()
+	_score_pop_tween = _create_physics_tween()
+	if gained_score > 0:
+		fit_text(_points_label, str(points), FORMULA_SIZE_PX)
+		var times_text := String.num(multiplier, 2).trim_suffix(".0")
+		fit_text(_times_label, times_text, FORMULA_SIZE_PX)
+		_add_score_pop("")
+		_score_pop_tween.tween_interval(FORMULA_HOLD_SEC)
+	_add_score_pop(SCORE_POP_FORMAT % gained_score)
+	_score_pop_tween.tween_interval(SCORE_POP_HOLD_SEC)
+	_score_pop_tween.tween_callback(_score_pop_label.hide)
 
 
-# 沒得分不跳。
-func pop_run_count(run_count: int) -> void:
-	if run_count <= 0:
-		return
-	if _run_pop_tween != null:
-		_run_pop_tween.kill()
-	_run_pop_label.text = RUN_POP_FORMAT % run_count
-	_run_pop_label.scale = Vector2.ONE * RUN_POP_START_SCALE
-	_run_pop_label.visible = true
-	_run_pop_tween = _create_physics_tween()
-	(
-		_run_pop_tween
-		. tween_property(_run_pop_label, "scale", Vector2.ONE, RUN_POP_SEC)
-		. set_trans(Tween.TRANS_BACK)
-		. set_ease(Tween.EASE_OUT)
+# 沒有字就是還在秀算式：藍底的分數乘上紅底的倍率。
+func _add_score_pop(pop_text: String) -> void:
+	_score_pop_tween.tween_callback(_formula.set_visible.bind(pop_text.is_empty()))
+	_score_pop_tween.tween_callback(fit_text.bind(_score_pop_label, pop_text, SCORE_POP_SIZE_PX))
+	_score_pop_tween.tween_callback(_score_pop_label.show)
+	var pop_tween := _score_pop_tween.tween_property(
+		_score_pop_label, "scale", Vector2.ONE, SCORE_POP_SEC
 	)
-	_run_pop_tween.tween_interval(RUN_POP_HOLD_SEC)
-	_run_pop_tween.tween_callback(_run_pop_label.hide)
+	pop_tween.from(Vector2.ONE * SCORE_POP_START_SCALE)
+	pop_tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 # 壘上有沒有人是比賽流程的答案，這裡只把有人的壘點亮。對不上壘數寧可不畫，免得亮錯壘。
@@ -177,15 +205,12 @@ func show_pitch_speed(pitch_type: PitchPath.PitchType, speed_scale: float) -> vo
 	_pitch_info_label.visible = true
 
 
-# 距離是判定模組的答案、有沒有三振是這一輪的帳的答案，這裡只排成字。
-func show_result(outcome: TimingJudge.SwingOutcome, is_struck_out: bool) -> void:
+# 距離是判定模組的答案，這裡只排成字。
+func show_result(outcome: TimingJudge.SwingOutcome) -> void:
 	_pitch_type_label.visible = false
 	_distance_label.visible = outcome.distance_m > 0
 	_distance_label.text = DISTANCE_FORMAT % outcome.distance_m
-	if is_struck_out:
-		_dress_strikeout(_result_word)
-	else:
-		_dress_result(_result_word, outcome.result)
+	_dress_result(_result_word, outcome.result)
 	_slam_result_word()
 
 
@@ -201,7 +226,7 @@ func hide_result_text() -> void:
 	_distance_label.visible = false
 
 
-# 存檔只有結算頁手上那一份，看板要顯示最高分就往下問。
+# 看板要寫離最高分還差多少。
 func get_best_score() -> int:
 	return _round_over.get_best_score()
 
@@ -222,16 +247,10 @@ func _warm_up_words() -> void:
 	for result: TimingJudge.SwingResult in RESULT_TEXTS:
 		_dress_result(_word_warm_up, result)
 		await get_tree().physics_frame
-	_dress_strikeout(_word_warm_up)
-	await get_tree().physics_frame
 	for level: int in ComboShow.MESSAGES:
 		ComboShow.dress_word(_word_warm_up, level)
 		await get_tree().physics_frame
 	_word_warm_up.visible = false
-
-
-func _dress_strikeout(word: BigWord) -> void:
-	word.show_word(STRIKEOUT_TEXT, STRIKEOUT_FONT_SIZE_PX, STRIKEOUT_COLOR, 0)
 
 
 func _dress_result(word: BigWord, result: TimingJudge.SwingResult) -> void:

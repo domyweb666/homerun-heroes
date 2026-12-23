@@ -3,78 +3,49 @@
 [ext_resource type="Script" path="res://features/batting/round_over.gd" id="1_round_over"]
 [ext_resource type="Texture2D" path="res://features/batting/batter_sprite_atlas.png" id="2_batter"]
 [ext_resource type="PackedScene" path="res://features/batting/batting_sound.tscn" id="3_sound"]
-
-[sub_resource type="StyleBoxFlat" id="Box_tile"]
-bg_color = Color(0.11, 0.12, 0.17, 0.85)
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_right = 28
-corner_radius_bottom_left = 28
-corner_detail = 16
+[ext_resource type="Theme" path="res://features/batting/arcade_theme.tres" id="4_theme"]
 
 [sub_resource type="StyleBoxFlat" id="Box_disc"]
-bg_color = Color(0.2, 0.22, 0.31, 1)
+bg_color = Color(0.18, 0.173, 0.29, 1)
 border_width_left = 8
 border_width_top = 8
 border_width_right = 8
 border_width_bottom = 8
-border_color = Color(0.32, 0.34, 0.42, 1)
+border_color = Color(0.333, 0.337, 0.541, 1)
 corner_radius_top_left = 70
 corner_radius_top_right = 70
 corner_radius_bottom_right = 70
 corner_radius_bottom_left = 70
 corner_detail = 16
+shadow_color = Color(0.0196, 0.0157, 0.0588, 1)
+shadow_size = 8
 
 [sub_resource type="StyleBoxFlat" id="Box_gold"]
-bg_color = Color(0.93, 0.66, 0.1, 1)
+bg_color = Color(1, 0.58, 0.07, 1)
 border_width_left = 8
 border_width_top = 8
 border_width_right = 8
 border_width_bottom = 8
-border_color = Color(1, 0.92, 0.3, 1)
+border_color = Color(1, 0.85, 0.1, 1)
 corner_radius_top_left = 70
 corner_radius_top_right = 70
 corner_radius_bottom_right = 70
 corner_radius_bottom_left = 70
 corner_detail = 16
+shadow_color = Color(0.0196, 0.0157, 0.0588, 1)
+shadow_size = 8
 
 [sub_resource type="StyleBoxFlat" id="Box_new"]
-bg_color = Color(0.86, 0.27, 0.2, 1)
+bg_color = Color(0.89, 0.106, 0.2, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(1, 1, 1, 1)
+border_color = Color(0.0196, 0.0157, 0.0588, 1)
 corner_radius_top_left = 24
 corner_radius_top_right = 24
 corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
-corner_detail = 16
-
-[sub_resource type="StyleBoxFlat" id="Box_retry"]
-bg_color = Color(0.86, 0.27, 0.2, 1)
-border_width_left = 8
-border_width_top = 8
-border_width_right = 8
-border_width_bottom = 8
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 80
-corner_radius_top_right = 80
-corner_radius_bottom_right = 80
-corner_radius_bottom_left = 80
-corner_detail = 16
-
-[sub_resource type="StyleBoxFlat" id="Box_retry_pressed"]
-bg_color = Color(0.6, 0.16, 0.12, 1)
-border_width_left = 8
-border_width_top = 8
-border_width_right = 8
-border_width_bottom = 8
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 80
-corner_radius_top_right = 80
-corner_radius_bottom_right = 80
-corner_radius_bottom_left = 80
 corner_detail = 16
 
 [sub_resource type="StyleBoxFlat" id="Box_bar_track"]
@@ -82,7 +53,7 @@ content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(1, 1, 1, 0.08)
+bg_color = Color(0.0196, 0.0157, 0.0588, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
@@ -93,7 +64,7 @@ content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(1, 1, 1, 0.45)
+bg_color = Color(1, 0.85, 0.1, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
@@ -124,9 +95,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.05, 0.07, 0.17, 1)
+color = Color(0.0824, 0.0627, 0.29, 1)
 
 [node name="Content" type="Control" parent="."]
+theme = ExtResource("4_theme")
 unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 8
@@ -145,7 +117,7 @@ mouse_filter = 2
 [node name="Rays" type="Polygon2D" parent="Content"]
 unique_name_in_owner = true
 position = Vector2(540, 560)
-color = Color(0.09, 0.12, 0.26, 1)
+color = Color(0.145, 0.102, 0.431, 1)
 polygon = PackedVector2Array(0, 0, 2181.2, -287.2, 2181.2, 287.2, 2032.5, 841.9, 1745.4, 1339.3, 1339.3, 1745.4, 841.9, 2032.5, 287.2, 2181.2, -287.2, 2181.2, -841.9, 2032.5, -1339.3, 1745.4, -1745.4, 1339.3, -2032.5, 841.9, -2181.2, 287.2, -2181.2, -287.2, -2032.5, -841.9, -1745.4, -1339.3, -1339.3, -1745.4, -841.9, -2032.5, -287.2, -2181.2, 287.2, -2181.2, 841.9, -2032.5, 1339.3, -1745.4, 1745.4, -1339.3, 2032.5, -841.9)
 polygons = [PackedInt32Array(0, 1, 2), PackedInt32Array(0, 3, 4), PackedInt32Array(0, 5, 6), PackedInt32Array(0, 7, 8), PackedInt32Array(0, 9, 10), PackedInt32Array(0, 11, 12), PackedInt32Array(0, 13, 14), PackedInt32Array(0, 15, 16), PackedInt32Array(0, 17, 18), PackedInt32Array(0, 19, 20), PackedInt32Array(0, 21, 22), PackedInt32Array(0, 23, 24)]
 
@@ -175,17 +147,23 @@ color_initial_ramp = SubResource("Gradient_confetti")
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 0.0
-offset_top = 90.0
+offset_top = 70.0
 offset_right = 1080.0
-offset_bottom = 280.0
+offset_bottom = 300.0
 rotation = -0.06
-pivot_offset = Vector2(540, 95)
+pivot_offset = Vector2(540, 115)
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.15, 1)
-theme_override_constants/outline_size = 40
-theme_override_font_sizes/font_size = 140
+theme_override_constants/outline_size = 56
+theme_override_font_sizes/font_size = 190
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/shadow_outline_size = 56
+
+[node name="BatterShadow" type="Polygon2D" parent="Content"]
+position = Vector2(230, 838)
+color = Color(0.0196, 0.0157, 0.0588, 1)
+polygon = PackedVector2Array(190.0, 0.0, 183.5, 8.8, 164.5, 17.0, 134.4, 24.0, 95.0, 29.4, 49.2, 32.8, 0.0, 34.0, -49.2, 32.8, -95.0, 29.4, -134.4, 24.0, -164.5, 17.0, -183.5, 8.8, -190.0, 0.0, -183.5, -8.8, -164.5, -17.0, -134.4, -24.0, -95.0, -29.4, -49.2, -32.8, -0.0, -34.0, 49.2, -32.8, 95.0, -29.4, 134.4, -24.0, 164.5, -17.0, 183.5, -8.8)
 
 [node name="Batter" type="Sprite2D" parent="Content"]
 unique_name_in_owner = true
@@ -198,185 +176,205 @@ region_rect = Rect2(632, 538, 282, 518)
 [node name="ScoreTitle" type="Label" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 400.0
-offset_top = 320.0
-offset_right = 1040.0
-offset_bottom = 390.0
+offset_left = 410.0
+offset_top = 318.0
+offset_right = 1050.0
+offset_bottom = 388.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.15, 1)
-theme_override_constants/outline_size = 12
+theme_override_constants/outline_size = 16
 theme_override_font_sizes/font_size = 52
 text = "這一輪得分"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"SmallPosterLabel"
 
 [node name="FinalScoreLabel" type="Label" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 400.0
-offset_top = 380.0
-offset_right = 1040.0
-offset_bottom = 700.0
-pivot_offset = Vector2(320, 160)
-theme_override_colors/font_color = Color(1, 0.92, 0.3, 1)
-theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.15, 1)
-theme_override_constants/outline_size = 40
-theme_override_font_sizes/font_size = 280
+offset_left = 420.0
+offset_top = 400.0
+offset_right = 1030.0
+offset_bottom = 670.0
+pivot_offset = Vector2(305, 135)
+theme_override_colors/font_color = Color(1, 0.85, 0.1, 1)
+theme_override_constants/outline_size = 46
+theme_override_font_sizes/font_size = 170
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/shadow_outline_size = 46
+custom_minimum_size = Vector2(610, 0)
 
 [node name="BestLabel" type="Label" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 400.0
-offset_top = 710.0
-offset_right = 1040.0
-offset_bottom = 790.0
+offset_top = 690.0
+offset_right = 1060.0
+offset_bottom = 770.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.15, 1)
 theme_override_constants/outline_size = 16
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 46
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="HitTile" type="Panel" parent="Content"]
 layout_mode = 0
 offset_left = 40.0
-offset_top = 880.0
+offset_top = 870.0
 offset_right = 360.0
-offset_bottom = 1030.0
+offset_bottom = 1038.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Box_tile")
+theme_type_variation = &"NavyPanel"
 
 [node name="HitTitle" type="Label" parent="Content"]
 layout_mode = 0
 offset_left = 40.0
-offset_top = 888.0
+offset_top = 878.0
 offset_right = 360.0
-offset_bottom = 938.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 38
+offset_bottom = 928.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 42
 text = "安打"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"SmallPosterLabel"
+theme_override_constants/outline_size = 8
 
 [node name="HitValue" type="Label" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 40.0
-offset_top = 932.0
+offset_top = 920.0
 offset_right = 360.0
-offset_bottom = 1026.0
+offset_bottom = 1012.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 76
+theme_override_font_sizes/font_size = 80
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 20
+theme_override_constants/shadow_outline_size = 20
 
 [node name="HomeRunTile" type="Panel" parent="Content"]
 layout_mode = 0
 offset_left = 380.0
-offset_top = 880.0
+offset_top = 870.0
 offset_right = 700.0
-offset_bottom = 1030.0
+offset_bottom = 1038.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Box_tile")
+theme_type_variation = &"NavyPanel"
 
 [node name="HomeRunTitle" type="Label" parent="Content"]
 layout_mode = 0
 offset_left = 380.0
-offset_top = 888.0
+offset_top = 878.0
 offset_right = 700.0
-offset_bottom = 938.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 38
+offset_bottom = 928.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 42
 text = "全壘打"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"SmallPosterLabel"
+theme_override_constants/outline_size = 8
 
 [node name="HomeRunValue" type="Label" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 380.0
-offset_top = 932.0
+offset_top = 920.0
 offset_right = 700.0
-offset_bottom = 1026.0
+offset_bottom = 1012.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 76
+theme_override_font_sizes/font_size = 80
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 20
+theme_override_constants/shadow_outline_size = 20
 
 [node name="PitchTile" type="Panel" parent="Content"]
 layout_mode = 0
 offset_left = 720.0
-offset_top = 880.0
+offset_top = 870.0
 offset_right = 1040.0
-offset_bottom = 1030.0
+offset_bottom = 1038.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Box_tile")
+theme_type_variation = &"NavyPanel"
 
 [node name="PitchTitle" type="Label" parent="Content"]
 layout_mode = 0
 offset_left = 720.0
-offset_top = 888.0
+offset_top = 878.0
 offset_right = 1040.0
-offset_bottom = 938.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 38
+offset_bottom = 928.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 42
 text = "球數"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"SmallPosterLabel"
+theme_override_constants/outline_size = 8
 
 [node name="PitchValue" type="Label" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 720.0
-offset_top = 932.0
+offset_top = 920.0
 offset_right = 1040.0
-offset_bottom = 1026.0
+offset_bottom = 1012.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 76
+theme_override_font_sizes/font_size = 80
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 20
+theme_override_constants/shadow_outline_size = 20
 
 [node name="MedalPanel" type="Panel" parent="Content"]
 layout_mode = 0
 offset_left = 40.0
-offset_top = 1050.0
+offset_top = 1052.0
 offset_right = 1040.0
-offset_bottom = 1640.0
+offset_bottom = 1656.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Box_tile")
+theme_type_variation = &"GoldPanel"
 
 [node name="MedalCountLabel" type="Label" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 80.0
-offset_top = 1062.0
-offset_right = 480.0
-offset_bottom = 1132.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+offset_top = 1074.0
+offset_right = 520.0
+offset_bottom = 1138.0
+theme_override_colors/font_color = Color(1, 0.85, 0.1, 1)
 theme_override_font_sizes/font_size = 46
 vertical_alignment = 1
+theme_type_variation = &"SmallPosterLabel"
+theme_override_constants/outline_size = 8
 
 [node name="NewMedalLabel" type="Label" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 480.0
-offset_top = 1062.0
+offset_top = 1074.0
 offset_right = 1000.0
-offset_bottom = 1132.0
-theme_override_colors/font_color = Color(1, 0.92, 0.3, 1)
+offset_bottom = 1138.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 46
 horizontal_alignment = 2
 vertical_alignment = 1
+theme_type_variation = &"SmallPosterLabel"
+theme_override_constants/outline_size = 8
 
 [node name="MedalScroll" type="ScrollContainer" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 40.0
-offset_top = 1136.0
-offset_right = 1034.0
-offset_bottom = 1630.0
+offset_left = 58.0
+offset_top = 1146.0
+offset_right = 1020.0
+offset_bottom = 1636.0
 theme = SubResource("Theme_scroll")
 horizontal_scroll_mode = 0
 vertical_scroll_mode = 2
@@ -384,7 +382,7 @@ scroll_deadzone = 12
 
 [node name="Medals" type="Control" parent="Content/MedalScroll"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(980, 1236)
+custom_minimum_size = Vector2(940, 1840)
 layout_mode = 2
 mouse_filter = 2
 
@@ -393,7 +391,7 @@ layout_mode = 0
 offset_left = 20.0
 offset_top = 0.0
 offset_right = 260.0
-offset_bottom = 206.0
+offset_bottom = 230.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -422,42 +420,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/FirstHit"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/FirstHit"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/FirstHit"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/FirstHit"]
 layout_mode = 0
@@ -475,17 +479,20 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="FirstHomeRun" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
 offset_left = 260.0
 offset_top = 0.0
 offset_right = 500.0
-offset_bottom = 206.0
+offset_bottom = 230.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -514,42 +521,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/FirstHomeRun"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/FirstHomeRun"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/FirstHomeRun"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/FirstHomeRun"]
 layout_mode = 0
@@ -567,17 +580,20 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="ThreeHomeRuns" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
 offset_left = 500.0
 offset_top = 0.0
 offset_right = 740.0
-offset_bottom = 206.0
+offset_bottom = 230.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -606,42 +622,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/ThreeHomeRuns"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/ThreeHomeRuns"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/ThreeHomeRuns"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/ThreeHomeRuns"]
 layout_mode = 0
@@ -659,17 +681,20 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="EightHomeRuns" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
 offset_left = 740.0
 offset_top = 0.0
 offset_right = 980.0
-offset_bottom = 206.0
+offset_bottom = 230.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -698,42 +723,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/EightHomeRuns"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/EightHomeRuns"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/EightHomeRuns"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/EightHomeRuns"]
 layout_mode = 0
@@ -751,17 +782,20 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="TenHits" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
 offset_left = 20.0
-offset_top = 206.0
+offset_top = 230.0
 offset_right = 260.0
-offset_bottom = 412.0
+offset_bottom = 460.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -790,42 +824,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/TenHits"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/TenHits"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/TenHits"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/TenHits"]
 layout_mode = 0
@@ -843,17 +883,20 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="TwentyRuns" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
 offset_left = 260.0
-offset_top = 206.0
+offset_top = 230.0
 offset_right = 500.0
-offset_bottom = 412.0
+offset_bottom = 460.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -882,42 +925,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/TwentyRuns"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/TwentyRuns"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/TwentyRuns"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/TwentyRuns"]
 layout_mode = 0
@@ -935,17 +984,20 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="ThirtyRuns" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
 offset_left = 500.0
-offset_top = 206.0
+offset_top = 230.0
 offset_right = 740.0
-offset_bottom = 412.0
+offset_bottom = 460.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -974,42 +1026,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/ThirtyRuns"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/ThirtyRuns"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/ThirtyRuns"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/ThirtyRuns"]
 layout_mode = 0
@@ -1027,17 +1085,20 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="ThirtyPitches" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
 offset_left = 740.0
-offset_top = 206.0
+offset_top = 230.0
 offset_right = 980.0
-offset_bottom = 412.0
+offset_bottom = 460.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -1066,42 +1127,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/ThirtyPitches"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/ThirtyPitches"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/ThirtyPitches"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/ThirtyPitches"]
 layout_mode = 0
@@ -1119,17 +1186,20 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="TwoHomeRunStreak" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
 offset_left = 20.0
-offset_top = 412.0
+offset_top = 460.0
 offset_right = 260.0
-offset_bottom = 618.0
+offset_bottom = 690.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -1158,42 +1228,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/TwoHomeRunStreak"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/TwoHomeRunStreak"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/TwoHomeRunStreak"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/TwoHomeRunStreak"]
 layout_mode = 0
@@ -1211,17 +1287,20 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="ThreeHomeRunStreak" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
 offset_left = 260.0
-offset_top = 412.0
+offset_top = 460.0
 offset_right = 500.0
-offset_bottom = 618.0
+offset_bottom = 690.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -1250,42 +1329,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/ThreeHomeRunStreak"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/ThreeHomeRunStreak"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/ThreeHomeRunStreak"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/ThreeHomeRunStreak"]
 layout_mode = 0
@@ -1303,17 +1388,20 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="FourHomeRunStreak" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
 offset_left = 500.0
-offset_top = 412.0
+offset_top = 460.0
 offset_right = 740.0
-offset_bottom = 618.0
+offset_bottom = 690.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -1342,42 +1430,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/FourHomeRunStreak"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/FourHomeRunStreak"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/FourHomeRunStreak"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/FourHomeRunStreak"]
 layout_mode = 0
@@ -1395,17 +1489,20 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="FiveHomeRunStreak" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
 offset_left = 740.0
-offset_top = 412.0
+offset_top = 460.0
 offset_right = 980.0
-offset_bottom = 618.0
+offset_bottom = 690.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -1434,42 +1531,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/FiveHomeRunStreak"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/FiveHomeRunStreak"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/FiveHomeRunStreak"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/FiveHomeRunStreak"]
 layout_mode = 0
@@ -1487,17 +1590,20 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="GrandSlam" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
 offset_left = 20.0
-offset_top = 618.0
+offset_top = 690.0
 offset_right = 260.0
-offset_bottom = 824.0
+offset_bottom = 920.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -1526,42 +1632,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/GrandSlam"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/GrandSlam"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/GrandSlam"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/GrandSlam"]
 layout_mode = 0
@@ -1579,17 +1691,20 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="FifteenHomeRuns" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
 offset_left = 260.0
-offset_top = 618.0
+offset_top = 690.0
 offset_right = 500.0
-offset_bottom = 824.0
+offset_bottom = 920.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -1618,42 +1733,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/FifteenHomeRuns"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/FifteenHomeRuns"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/FifteenHomeRuns"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/FifteenHomeRuns"]
 layout_mode = 0
@@ -1671,17 +1792,20 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="TwentyFiveHits" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
 offset_left = 500.0
-offset_top = 618.0
+offset_top = 690.0
 offset_right = 740.0
-offset_bottom = 824.0
+offset_bottom = 920.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -1710,42 +1834,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/TwentyFiveHits"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/TwentyFiveHits"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/TwentyFiveHits"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/TwentyFiveHits"]
 layout_mode = 0
@@ -1763,17 +1893,20 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="FiftyHits" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
 offset_left = 740.0
-offset_top = 618.0
+offset_top = 690.0
 offset_right = 980.0
-offset_bottom = 824.0
+offset_bottom = 920.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -1802,42 +1935,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/FiftyHits"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/FiftyHits"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/FiftyHits"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/FiftyHits"]
 layout_mode = 0
@@ -1855,17 +1994,20 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="SixtyRuns" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
 offset_left = 20.0
-offset_top = 824.0
+offset_top = 920.0
 offset_right = 260.0
-offset_bottom = 1030.0
+offset_bottom = 1150.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -1894,42 +2036,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/SixtyRuns"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/SixtyRuns"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/SixtyRuns"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/SixtyRuns"]
 layout_mode = 0
@@ -1947,17 +2095,20 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="HundredRuns" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
 offset_left = 260.0
-offset_top = 824.0
+offset_top = 920.0
 offset_right = 500.0
-offset_bottom = 1030.0
+offset_bottom = 1150.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -1986,42 +2137,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/HundredRuns"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/HundredRuns"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/HundredRuns"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/HundredRuns"]
 layout_mode = 0
@@ -2039,17 +2196,20 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="TwoHundredRuns" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
 offset_left = 500.0
-offset_top = 824.0
+offset_top = 920.0
 offset_right = 740.0
-offset_bottom = 1030.0
+offset_bottom = 1150.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -2078,42 +2238,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/TwoHundredRuns"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/TwoHundredRuns"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/TwoHundredRuns"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/TwoHundredRuns"]
 layout_mode = 0
@@ -2131,17 +2297,20 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="SixtyPitches" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
 offset_left = 740.0
-offset_top = 824.0
+offset_top = 920.0
 offset_right = 980.0
-offset_bottom = 1030.0
+offset_bottom = 1150.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -2170,42 +2339,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/SixtyPitches"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/SixtyPitches"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/SixtyPitches"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/SixtyPitches"]
 layout_mode = 0
@@ -2223,17 +2398,20 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="HundredPitches" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
 offset_left = 20.0
-offset_top = 1030.0
+offset_top = 1150.0
 offset_right = 260.0
-offset_bottom = 1236.0
+offset_bottom = 1380.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -2262,42 +2440,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/HundredPitches"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/HundredPitches"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/HundredPitches"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/HundredPitches"]
 layout_mode = 0
@@ -2315,17 +2499,20 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="FiveSpecialHits" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
 offset_left = 260.0
-offset_top = 1030.0
+offset_top = 1150.0
 offset_right = 500.0
-offset_bottom = 1236.0
+offset_bottom = 1380.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -2354,42 +2541,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/FiveSpecialHits"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/FiveSpecialHits"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/FiveSpecialHits"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/FiveSpecialHits"]
 layout_mode = 0
@@ -2407,17 +2600,20 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="TenHitStreak" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
 offset_left = 500.0
-offset_top = 1030.0
+offset_top = 1150.0
 offset_right = 740.0
-offset_bottom = 1236.0
+offset_bottom = 1380.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -2446,42 +2642,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/TenHitStreak"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/TenHitStreak"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/TenHitStreak"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/TenHitStreak"]
 layout_mode = 0
@@ -2499,17 +2701,20 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="FirstSkyHit" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
 offset_left = 740.0
-offset_top = 1030.0
+offset_top = 1150.0
 offset_right = 980.0
-offset_bottom = 1236.0
+offset_bottom = 1380.0
 pivot_offset = Vector2(120, 68)
 mouse_filter = 2
 
@@ -2538,42 +2743,48 @@ offset_top = 12.0
 offset_right = 182.0
 offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
 [node name="Unit" type="Label" parent="Content/MedalScroll/Medals/FirstSkyHit"]
 layout_mode = 0
 offset_left = 58.0
-offset_top = 74.0
+offset_top = 72.0
 offset_right = 182.0
 offset_bottom = 114.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Name" type="Label" parent="Content/MedalScroll/Medals/FirstSkyHit"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 128.0
+offset_top = 134.0
 offset_right = 240.0
-offset_bottom = 170.0
+offset_bottom = 184.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="Progress" type="Label" parent="Content/MedalScroll/Medals/FirstSkyHit"]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 166.0
+offset_top = 180.0
 offset_right = 240.0
-offset_bottom = 202.0
-theme_override_colors/font_color = Color(0.8, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 30
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_constants/outline_size = 0
 
 [node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/FirstSkyHit"]
 layout_mode = 0
@@ -2591,29 +2802,848 @@ offset_top = 0.0
 offset_right = 70.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 text = "新"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
 
-[node name="RetryButton" type="Button" parent="Content"]
-unique_name_in_owner = true
+[node name="BeatBoss" type="Control" parent="Content/MedalScroll/Medals"]
 layout_mode = 0
-offset_left = 220.0
-offset_top = 1670.0
-offset_right = 860.0
-offset_bottom = 1830.0
-focus_mode = 0
+offset_left = 20.0
+offset_top = 1380.0
+offset_right = 260.0
+offset_bottom = 1610.0
+pivot_offset = Vector2(120, 68)
+mouse_filter = 2
+
+[node name="Disc" type="Panel" parent="Content/MedalScroll/Medals/BeatBoss"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 6.0
+offset_right = 182.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_disc")
+
+[node name="GoldDisc" type="Panel" parent="Content/MedalScroll/Medals/BeatBoss"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 6.0
+offset_right = 182.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_gold")
+
+[node name="Number" type="Label" parent="Content/MedalScroll/Medals/BeatBoss"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 12.0
+offset_right = 182.0
+offset_bottom = 82.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_disabled_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 76
-theme_override_styles/normal = SubResource("Box_retry")
-theme_override_styles/hover = SubResource("Box_retry")
-theme_override_styles/disabled = SubResource("Box_retry")
-theme_override_styles/pressed = SubResource("Box_retry_pressed")
+theme_override_font_sizes/font_size = 54
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
+
+[node name="Unit" type="Label" parent="Content/MedalScroll/Medals/BeatBoss"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 72.0
+offset_right = 182.0
+offset_bottom = 114.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="Name" type="Label" parent="Content/MedalScroll/Medals/BeatBoss"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 134.0
+offset_right = 240.0
+offset_bottom = 184.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 42
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="Progress" type="Label" parent="Content/MedalScroll/Medals/BeatBoss"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 180.0
+offset_right = 240.0
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/BeatBoss"]
+layout_mode = 0
+offset_left = 158.0
+offset_top = 0.0
+offset_right = 228.0
+offset_bottom = 48.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_new")
+
+[node name="NewText" type="Label" parent="Content/MedalScroll/Medals/BeatBoss/NewTag"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 70.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 36
+text = "新"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
+
+[node name="BeatThreeBosses" type="Control" parent="Content/MedalScroll/Medals"]
+layout_mode = 0
+offset_left = 260.0
+offset_top = 1380.0
+offset_right = 500.0
+offset_bottom = 1610.0
+pivot_offset = Vector2(120, 68)
+mouse_filter = 2
+
+[node name="Disc" type="Panel" parent="Content/MedalScroll/Medals/BeatThreeBosses"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 6.0
+offset_right = 182.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_disc")
+
+[node name="GoldDisc" type="Panel" parent="Content/MedalScroll/Medals/BeatThreeBosses"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 6.0
+offset_right = 182.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_gold")
+
+[node name="Number" type="Label" parent="Content/MedalScroll/Medals/BeatThreeBosses"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 12.0
+offset_right = 182.0
+offset_bottom = 82.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 54
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
+
+[node name="Unit" type="Label" parent="Content/MedalScroll/Medals/BeatThreeBosses"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 72.0
+offset_right = 182.0
+offset_bottom = 114.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="Name" type="Label" parent="Content/MedalScroll/Medals/BeatThreeBosses"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 134.0
+offset_right = 240.0
+offset_bottom = 184.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 42
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="Progress" type="Label" parent="Content/MedalScroll/Medals/BeatThreeBosses"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 180.0
+offset_right = 240.0
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/BeatThreeBosses"]
+layout_mode = 0
+offset_left = 158.0
+offset_top = 0.0
+offset_right = 228.0
+offset_bottom = 48.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_new")
+
+[node name="NewText" type="Label" parent="Content/MedalScroll/Medals/BeatThreeBosses/NewTag"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 70.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 36
+text = "新"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
+
+[node name="ClearArena" type="Control" parent="Content/MedalScroll/Medals"]
+layout_mode = 0
+offset_left = 500.0
+offset_top = 1380.0
+offset_right = 740.0
+offset_bottom = 1610.0
+pivot_offset = Vector2(120, 68)
+mouse_filter = 2
+
+[node name="Disc" type="Panel" parent="Content/MedalScroll/Medals/ClearArena"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 6.0
+offset_right = 182.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_disc")
+
+[node name="GoldDisc" type="Panel" parent="Content/MedalScroll/Medals/ClearArena"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 6.0
+offset_right = 182.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_gold")
+
+[node name="Number" type="Label" parent="Content/MedalScroll/Medals/ClearArena"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 12.0
+offset_right = 182.0
+offset_bottom = 82.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 54
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
+
+[node name="Unit" type="Label" parent="Content/MedalScroll/Medals/ClearArena"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 72.0
+offset_right = 182.0
+offset_bottom = 114.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="Name" type="Label" parent="Content/MedalScroll/Medals/ClearArena"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 134.0
+offset_right = 240.0
+offset_bottom = 184.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 42
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="Progress" type="Label" parent="Content/MedalScroll/Medals/ClearArena"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 180.0
+offset_right = 240.0
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/ClearArena"]
+layout_mode = 0
+offset_left = 158.0
+offset_top = 0.0
+offset_right = 228.0
+offset_bottom = 48.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_new")
+
+[node name="NewText" type="Label" parent="Content/MedalScroll/Medals/ClearArena/NewTag"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 70.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 36
+text = "新"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
+
+[node name="ReachFifteen" type="Control" parent="Content/MedalScroll/Medals"]
+layout_mode = 0
+offset_left = 740.0
+offset_top = 1380.0
+offset_right = 980.0
+offset_bottom = 1610.0
+pivot_offset = Vector2(120, 68)
+mouse_filter = 2
+
+[node name="Disc" type="Panel" parent="Content/MedalScroll/Medals/ReachFifteen"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 6.0
+offset_right = 182.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_disc")
+
+[node name="GoldDisc" type="Panel" parent="Content/MedalScroll/Medals/ReachFifteen"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 6.0
+offset_right = 182.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_gold")
+
+[node name="Number" type="Label" parent="Content/MedalScroll/Medals/ReachFifteen"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 12.0
+offset_right = 182.0
+offset_bottom = 82.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 54
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
+
+[node name="Unit" type="Label" parent="Content/MedalScroll/Medals/ReachFifteen"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 72.0
+offset_right = 182.0
+offset_bottom = 114.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="Name" type="Label" parent="Content/MedalScroll/Medals/ReachFifteen"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 134.0
+offset_right = 240.0
+offset_bottom = 184.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 42
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="Progress" type="Label" parent="Content/MedalScroll/Medals/ReachFifteen"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 180.0
+offset_right = 240.0
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/ReachFifteen"]
+layout_mode = 0
+offset_left = 158.0
+offset_top = 0.0
+offset_right = 228.0
+offset_bottom = 48.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_new")
+
+[node name="NewText" type="Label" parent="Content/MedalScroll/Medals/ReachFifteen/NewTag"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 70.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 36
+text = "新"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
+
+[node name="ReachTwenty" type="Control" parent="Content/MedalScroll/Medals"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 1610.0
+offset_right = 260.0
+offset_bottom = 1840.0
+pivot_offset = Vector2(120, 68)
+mouse_filter = 2
+
+[node name="Disc" type="Panel" parent="Content/MedalScroll/Medals/ReachTwenty"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 6.0
+offset_right = 182.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_disc")
+
+[node name="GoldDisc" type="Panel" parent="Content/MedalScroll/Medals/ReachTwenty"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 6.0
+offset_right = 182.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_gold")
+
+[node name="Number" type="Label" parent="Content/MedalScroll/Medals/ReachTwenty"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 12.0
+offset_right = 182.0
+offset_bottom = 82.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 54
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
+
+[node name="Unit" type="Label" parent="Content/MedalScroll/Medals/ReachTwenty"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 72.0
+offset_right = 182.0
+offset_bottom = 114.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="Name" type="Label" parent="Content/MedalScroll/Medals/ReachTwenty"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 134.0
+offset_right = 240.0
+offset_bottom = 184.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 42
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="Progress" type="Label" parent="Content/MedalScroll/Medals/ReachTwenty"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 180.0
+offset_right = 240.0
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/ReachTwenty"]
+layout_mode = 0
+offset_left = 158.0
+offset_top = 0.0
+offset_right = 228.0
+offset_bottom = 48.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_new")
+
+[node name="NewText" type="Label" parent="Content/MedalScroll/Medals/ReachTwenty/NewTag"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 70.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 36
+text = "新"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
+
+[node name="ThousandHit" type="Control" parent="Content/MedalScroll/Medals"]
+layout_mode = 0
+offset_left = 260.0
+offset_top = 1610.0
+offset_right = 500.0
+offset_bottom = 1840.0
+pivot_offset = Vector2(120, 68)
+mouse_filter = 2
+
+[node name="Disc" type="Panel" parent="Content/MedalScroll/Medals/ThousandHit"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 6.0
+offset_right = 182.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_disc")
+
+[node name="GoldDisc" type="Panel" parent="Content/MedalScroll/Medals/ThousandHit"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 6.0
+offset_right = 182.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_gold")
+
+[node name="Number" type="Label" parent="Content/MedalScroll/Medals/ThousandHit"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 12.0
+offset_right = 182.0
+offset_bottom = 82.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
+
+[node name="Unit" type="Label" parent="Content/MedalScroll/Medals/ThousandHit"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 72.0
+offset_right = 182.0
+offset_bottom = 114.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="Name" type="Label" parent="Content/MedalScroll/Medals/ThousandHit"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 134.0
+offset_right = 240.0
+offset_bottom = 184.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 42
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="Progress" type="Label" parent="Content/MedalScroll/Medals/ThousandHit"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 180.0
+offset_right = 240.0
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/ThousandHit"]
+layout_mode = 0
+offset_left = 158.0
+offset_top = 0.0
+offset_right = 228.0
+offset_bottom = 48.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_new")
+
+[node name="NewText" type="Label" parent="Content/MedalScroll/Medals/ThousandHit/NewTag"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 70.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 36
+text = "新"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
+
+[node name="FiveThousandHit" type="Control" parent="Content/MedalScroll/Medals"]
+layout_mode = 0
+offset_left = 500.0
+offset_top = 1610.0
+offset_right = 740.0
+offset_bottom = 1840.0
+pivot_offset = Vector2(120, 68)
+mouse_filter = 2
+
+[node name="Disc" type="Panel" parent="Content/MedalScroll/Medals/FiveThousandHit"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 6.0
+offset_right = 182.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_disc")
+
+[node name="GoldDisc" type="Panel" parent="Content/MedalScroll/Medals/FiveThousandHit"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 6.0
+offset_right = 182.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_gold")
+
+[node name="Number" type="Label" parent="Content/MedalScroll/Medals/FiveThousandHit"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 12.0
+offset_right = 182.0
+offset_bottom = 82.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
+
+[node name="Unit" type="Label" parent="Content/MedalScroll/Medals/FiveThousandHit"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 72.0
+offset_right = 182.0
+offset_bottom = 114.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="Name" type="Label" parent="Content/MedalScroll/Medals/FiveThousandHit"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 134.0
+offset_right = 240.0
+offset_bottom = 184.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 42
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="Progress" type="Label" parent="Content/MedalScroll/Medals/FiveThousandHit"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 180.0
+offset_right = 240.0
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/FiveThousandHit"]
+layout_mode = 0
+offset_left = 158.0
+offset_top = 0.0
+offset_right = 228.0
+offset_bottom = 48.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_new")
+
+[node name="NewText" type="Label" parent="Content/MedalScroll/Medals/FiveThousandHit/NewTag"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 70.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 36
+text = "新"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
+
+[node name="Saver" type="Control" parent="Content/MedalScroll/Medals"]
+layout_mode = 0
+offset_left = 740.0
+offset_top = 1610.0
+offset_right = 980.0
+offset_bottom = 1840.0
+pivot_offset = Vector2(120, 68)
+mouse_filter = 2
+
+[node name="Disc" type="Panel" parent="Content/MedalScroll/Medals/Saver"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 6.0
+offset_right = 182.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_disc")
+
+[node name="GoldDisc" type="Panel" parent="Content/MedalScroll/Medals/Saver"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 6.0
+offset_right = 182.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_gold")
+
+[node name="Number" type="Label" parent="Content/MedalScroll/Medals/Saver"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 12.0
+offset_right = 182.0
+offset_bottom = 82.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 54
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
+
+[node name="Unit" type="Label" parent="Content/MedalScroll/Medals/Saver"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 72.0
+offset_right = 182.0
+offset_bottom = 114.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="Name" type="Label" parent="Content/MedalScroll/Medals/Saver"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 134.0
+offset_right = 240.0
+offset_bottom = 184.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 42
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="Progress" type="Label" parent="Content/MedalScroll/Medals/Saver"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 180.0
+offset_right = 240.0
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 0
+
+[node name="NewTag" type="Panel" parent="Content/MedalScroll/Medals/Saver"]
+layout_mode = 0
+offset_left = 158.0
+offset_top = 0.0
+offset_right = 228.0
+offset_bottom = 48.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Box_new")
+
+[node name="NewText" type="Label" parent="Content/MedalScroll/Medals/Saver/NewTag"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 70.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 36
+text = "新"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_type_variation = &"PosterLabel"
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
+
+[node name="Buttons" type="HBoxContainer" parent="Content"]
+layout_mode = 0
+offset_left = 90.0
+offset_top = 1676.0
+offset_right = 990.0
+offset_bottom = 1842.0
+theme_override_constants/separation = 24
+
+[node name="RetryButton" type="Button" parent="Content/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 88
 text = "再來一次"
+theme_type_variation = &"RedButton"
+
+[node name="EndlessButton" type="Button" parent="Content/Buttons"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 88
+text = "繼續打"
+theme_type_variation = &"GoldButton"
 
 [node name="SaveNotice" type="Label" parent="Content"]
 unique_name_in_owner = true
