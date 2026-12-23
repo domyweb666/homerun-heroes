@@ -9,7 +9,7 @@ signal retry_pressed
 signal endless_pressed
 
 const MEDAL_COUNT_FORMAT: String = "成就 %d / %d"
-const NEW_MEDAL_FORMAT: String = "拿到 %d 個新成就！"
+const NEW_MEDAL_SIZE_PX: int = 46
 const GOLD_COLOR: Color = Color("ffd91a")
 const DIM_TEXT_COLOR: Color = Color(0.8, 0.82, 0.88)
 const MEDAL_TEXT_COLOR: Color = Color(0.24, 0.12, 0.02)
@@ -144,8 +144,8 @@ func open(game_flow: GameFlow) -> void:
 	)
 
 
-func get_best_score() -> int:
-	return _store.get_best_score()
+func get_store() -> SaveStore:
+	return _store
 
 
 func close() -> void:
@@ -165,7 +165,7 @@ func _is_cleared(game_flow: GameFlow) -> bool:
 # 場景裡的獎牌照 Achievement 的順序排。還沒拿到的是灰的，寫這一輪做到多少。
 func _show_medals(game_flow: GameFlow, report: SaveStore.RoundReport) -> void:
 	_show_medal_count(_store.get_achievement_count() - report.new_achievements.size())
-	_new_medal_label.text = NEW_MEDAL_FORMAT % report.new_achievements.size()
+	BattingHud.fit_text(_new_medal_label, RoundGoals.get_new_medal_text(report), NEW_MEDAL_SIZE_PX)
 	for achievement: SaveStore.Achievement in RoundGoals.GOAL_TARGETS:
 		var is_new := report.new_achievements.has(achievement)
 		var is_lit := _store.has_achievement(achievement) and not is_new

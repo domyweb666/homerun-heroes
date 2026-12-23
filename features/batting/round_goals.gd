@@ -26,6 +26,12 @@ const SECRET_TEXT: String = "？？？"
 const SECRET_NUMBER_TEXT: String = "？"
 const PROGRESS_FORMAT: String = "%d / %d"
 const EARNED_TEXT: String = "達成"
+const CARD_EARNED_FORMAT: String = "得到%s"
+# 「送拆招 900 / 5000」會疊到隔壁的獎牌，目標數字圓盤上已經有了，所以寫百分比。
+const CARD_PROGRESS_FORMAT: String = "送%s %d%%"
+const FULL_PERCENT: int = 100
+const NEW_MEDAL_FORMAT: String = "拿到 %d 個新成就！"
+const NEW_CARD_FORMAT: String = "新成就 %d 個，新卡 %d 張！"
 const BEST_FORMAT: String = "最高 %d 分，最遠第 %d 位"
 const NEW_BEST_FORMAT: String = "新紀錄！最遠第 %d 位"
 # 新獎牌一個接一個亮，隔這麼久。一次拿很多個時亮快一點，從第一個到最後一個不超過 LIGHT_ALL_MAX_SEC。
@@ -156,6 +162,41 @@ const GOAL_UNITS: Dictionary[GoalStat, String] = {
 	GoalStat.MONEY: "元",
 }
 
+# 這幾張卡要拿到成就，商店才會擺，打完一輪才有東西帶到下一輪（多米 2026-12-23：「直接往下做」）。
+# 從好拿的排到難拿的：前三張新手一兩輪就有，最後一張要通關。
+# 沒列在這裡的卡一開始就有。解鎖沒有另外存，看拿過的成就就知道，所以存檔格式不用改。
+const CARD_GOALS: Dictionary[CardDeck.Card, SaveStore.Achievement] = {
+	CardDeck.Card.COLLECTOR: SaveStore.Achievement.FIVE_SPECIAL_HITS,
+	CardDeck.Card.VETERAN: SaveStore.Achievement.BEAT_BOSS,
+	CardDeck.Card.COUNTER: SaveStore.Achievement.THOUSAND_HIT,
+	CardDeck.Card.BATTERY: SaveStore.Achievement.EIGHT_HOME_RUNS,
+	CardDeck.Card.STREAK: SaveStore.Achievement.THREE_HOME_RUN_STREAK,
+	CardDeck.Card.SOLO: SaveStore.Achievement.GRAND_SLAM,
+	CardDeck.Card.DOUBLE_KING: SaveStore.Achievement.THIRTY_RUNS,
+	CardDeck.Card.TEAM: SaveStore.Achievement.BEAT_THREE_BOSSES,
+	CardDeck.Card.ON_FIRE: SaveStore.Achievement.TEN_HIT_STREAK,
+	CardDeck.Card.LONER: SaveStore.Achievement.SAVER,
+	CardDeck.Card.DECODER: SaveStore.Achievement.FIVE_THOUSAND_HIT,
+	CardDeck.Card.FINALE: SaveStore.Achievement.CLEAR_ARENA,
+}
+
+
+# has_earned 給一個成就、回答拿過沒有。
+static func find_locked_cards(has_earned: Callable) -> Array[CardDeck.Card]:
+	var locked_cards: Array[CardDeck.Card] = []
+	for card: CardDeck.Card in CARD_GOALS:
+		if not has_earned.call(CARD_GOALS[card]):
+			locked_cards.append(card)
+	return locked_cards
+
+
+static func get_new_medal_text(report: SaveStore.RoundReport) -> String:
+	var new_goals := report.new_achievements
+	var card_count := new_goals.filter(CARD_GOALS.values().has).size()
+	if card_count == 0:
+		return NEW_MEDAL_FORMAT % new_goals.size()
+	return NEW_CARD_FORMAT % [new_goals.size(), card_count]
+
 
 static func calc_goal_value(achievement: SaveStore.Achievement, game_flow: GameFlow) -> int:
 	var is_cleared := game_flow.round_step == GameFlow.RoundStep.CLEARED
@@ -212,12 +253,24 @@ static func get_medal_texts(
 			"Number": SECRET_NUMBER_TEXT, "Unit": "", "Name": SECRET_TEXT, "Progress": SECRET_TEXT
 		}
 	var target := GOAL_TARGETS[achievement]
-	var progress_text := PROGRESS_FORMAT % [calc_goal_value(achievement, game_flow), target]
+	var goal_value := calc_goal_value(achievement, game_flow)
+	var progress_text := PROGRESS_FORMAT % [goal_value, target]
+	if is_lit:
+		progress_text = EARNED_TEXT
+	if CARD_GOALS.values().has(achievement):
+		var card_name := CardText.NAMES[CARD_GOALS.find_key(achievement)]
+		progress_text = (
+			CARD_EARNED_FORMAT % card_name
+			if is_lit
+			else (
+				CARD_PROGRESS_FORMAT % [card_name, mini(goal_value, target) * FULL_PERCENT / target]
+			)
+		)
 	return {
 		"Number": str(target),
 		"Unit": GOAL_UNITS[GOAL_STATS[achievement]],
 		"Name": GOAL_NAMES[achievement],
-		"Progress": EARNED_TEXT if is_lit else progress_text,
+		"Progress": progress_text,
 	}
 
 

@@ -138,7 +138,7 @@ func _start_round(game_flow: GameFlow) -> void:
 	_clear_result()
 	_tap_area.mouse_filter = Control.MOUSE_FILTER_STOP
 	_sound.play_round_start()
-	_shop.open(_game_flow)
+	_shop.open(_game_flow, _hud.get_locked_cards())
 
 
 func _prepare_next_pitch() -> void:
@@ -255,7 +255,7 @@ func _on_result_timer_timeout() -> void:
 		_finish_round()
 	elif _game_flow.round_step == GameFlow.RoundStep.PITCHER_BEATEN:
 		_camera.return_to_rest()
-		_shop.open(_game_flow)
+		_shop.open(_game_flow, _hud.get_locked_cards())
 	elif _phase == BattingPhase.SHOWING_RESULT:
 		_prepare_next_pitch()
 

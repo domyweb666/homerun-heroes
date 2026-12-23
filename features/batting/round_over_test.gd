@@ -107,6 +107,7 @@ func _initialize() -> void:
 	_test_best_text()
 	_test_tables()
 	_test_secret()
+	_test_card_goals()
 	_test_nearest()
 	for scenario: Array in INTERVAL_SCENARIOS:
 		var interval_sec := RoundGoals.calc_light_interval_sec(scenario[0])
@@ -168,6 +169,36 @@ func _test_secret() -> void:
 	_check(hidden_texts["Unit"].is_empty(), "彩蛋沒拿到之前單位也會劇透")
 	var lit_texts := RoundGoals.get_medal_texts(sky_hit, game_flow, true)
 	_check(lit_texts["Name"] == "高射砲" and lit_texts["Progress"] == "達成", "彩蛋拿到就揭曉")
+
+
+# 每拿到一個有送卡的成就，就剛好少鎖一張；別的成就不送。
+func _test_card_goals() -> void:
+	var goals := RoundGoals.CARD_GOALS.values()
+	for goal: SaveStore.Achievement in goals:
+		_check(goals.count(goal) == 1, "%s 只送一張卡" % RoundGoals.GOAL_NAMES[goal])
+	_check(not goals.has(RoundGoals.SECRET_GOAL), "彩蛋不送卡，不然會劇透")
+	var earned: Array[SaveStore.Achievement] = []
+	_check(RoundGoals.find_locked_cards(earned.has).size() == 12, "全新的玩家鎖 12 張")
+	var start_count := CardDeck.Card.size() - goals.size()
+	_check(start_count >= CardDeck.SLOT_COUNT + CardDeck.OFFER_COUNT, "開局的卡夠擺滿商店")
+	for card: CardDeck.Card in RoundGoals.CARD_GOALS:
+		var old_count := RoundGoals.find_locked_cards(earned.has).size()
+		earned.append(RoundGoals.CARD_GOALS[card])
+		var locked_cards := RoundGoals.find_locked_cards(earned.has)
+		var is_unlocked := locked_cards.size() == old_count - 1 and not locked_cards.has(card)
+		_check(is_unlocked, "%s 解鎖了" % CardText.NAMES[card])
+	var game_flow := GameFlow.new()
+	game_flow.home_run_count = 3
+	var goal := SaveStore.Achievement.EIGHT_HOME_RUNS
+	var texts := RoundGoals.get_medal_texts(goal, game_flow, false)
+	_check(texts["Progress"] == "送砲台 37%", "還沒拿到，寫送哪張")
+	texts = RoundGoals.get_medal_texts(goal, game_flow, true)
+	_check(texts["Progress"] == "得到砲台", "拿到了，寫得到哪張")
+	var report := SaveStore.RoundReport.new()
+	report.new_achievements = [SaveStore.Achievement.FIRST_HIT]
+	_check(RoundGoals.get_new_medal_text(report) == "拿到 1 個新成就！", "沒有新卡就不提")
+	report.new_achievements.append(goal)
+	_check(RoundGoals.get_new_medal_text(report) == "新成就 2 個，新卡 1 張！", "有新卡就說幾張")
 
 
 func _test_nearest() -> void:

@@ -12,7 +12,7 @@ extends SceneTree
 ## 「得分」是劇本裡每一球的回傳值，用空白隔開。
 
 # 下面是多米定的規則，測試自己寫一份，不借用被測模組的常數來對答案。
-const TARGETS: Array[int] = [60, 120, 250, 400, 650, 1100, 1700, 2500, 3800, 5200, 7500, 12500]
+const TARGETS: Array[int] = [60, 160, 320, 650, 1050, 1700, 2400, 3200, 3800, 5200, 7500, 12500]
 const START_MONEY: int = 6
 const STEP_NAMES: Array[String] = ["打擊", "結束", "過關", "通關"]
 const BOSS_NAMES: Array[String] = ["無", "鐵壁", "快手", "魔術師", "封印師", "冠軍"]
@@ -117,12 +117,13 @@ func _check_scenario(play_text: String, state: String, scores: String, descripti
 
 func _check_step_case(row: Array) -> void:
 	var flow := _make_flow(row[0], row[1])
+	flow.money = 0
 	flow.pitcher_score = TARGETS[row[0]] - row[2]
 	flow.pitcher_pitch_count = row[3]
 	_run(flow, row[4])
 	var step_name := STEP_NAMES[flow.round_step]
 	_check(step_name == row[5], "%s：應該是%s，實際%s" % [row[7], row[5], step_name])
-	var money_pair := [flow.money - START_MONEY, flow.last_earned_money]
+	var money_pair := [flow.money, flow.last_earned_money]
 	_check(money_pair == [row[6], row[6]], "%s：應該領 %d 元" % [row[7], row[6]])
 	_check(flow.is_finished() == (row[5] in ["結束", "通關"]), "%s：is_finished" % row[7])
 	var next_order: int = row[0] + 1 if row[5] == "過關" else row[0]
@@ -210,7 +211,7 @@ func _test_shop_trades() -> void:
 	_check_trade(flow, "買", CardDeck.Card.COACH, 46, 1, "開打之後不能買")
 	_check_trade(flow, "賣", CardDeck.Card.LEADOFF, 46, 1, "開打之後不能賣")
 	_run(flow, "全")
-	_check_trade(flow, "買", CardDeck.Card.COACH, 45, 2, "過關領 4 元，花 5 元")
+	_check_trade(flow, "買", CardDeck.Card.COACH, 47, 2, "過關領 4 元加利息 2 元，花 5 元")
 	flow.start_next_pitcher()
 	_check(not flow.is_shop_open(), "下一位上場商店就關門")
 	_run(flow, TEN_MISSES)

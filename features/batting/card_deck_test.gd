@@ -80,7 +80,7 @@ const SCORE_CASES: Array[Array] = [
 	["拆招", "特一", 15, "拆招：特殊球 ×1.5"],
 	["拆招", "一", 10, "拆招：普通球沒有乘"],
 ]
-const TARGETS: Array[int] = [60, 120, 250, 400, 650, 1100, 1700, 2500, 3800, 5200, 7500, 12500]
+const TARGETS: Array[int] = [60, 160, 320, 650, 1050, 1700, 2400, 3200, 3800, 5200, 7500, 12500]
 # 目標最高的投手，測計分時不會中途過關。第 11 位不是王牌。
 const FAR_PITCHER_ORDER: int = 10
 
@@ -103,6 +103,7 @@ func _initialize() -> void:
 	_test_champion()
 	_test_endless()
 	_test_shop()
+	_test_interest()
 	_test_steps()
 	print("小丑牌式規則測試：通過 %d 條，沒過 %d 條" % [_pass_count, _failure_count])
 	quit(1 if _failure_count > 0 else 0)
@@ -206,7 +207,7 @@ func _test_endless() -> void:
 	flow.pitcher_score = 12499
 	_play(flow, "二")
 	_check(flow.start_endless() == flow and flow.is_shop_open(), "通關後選繼續打，先進商店")
-	_check(flow.last_earned_money == 6 and flow.money == 12, "這時才領第 12 位的錢")
+	_check(flow.last_earned_money == 7 and flow.money == 13, "這時才領第 12 位的錢，6 元有 1 元利息")
 	var old_target := 12500
 	for pitcher_order in range(12, 40):
 		flow.start_next_pitcher()
@@ -227,6 +228,17 @@ func _make_boss_flow(boss: BossRules.Boss, card_names: String) -> GameFlow:
 	while flow.get_boss() != boss:
 		flow.boss_roll += 1
 	return flow
+
+
+# [過關前手上幾元, 利息幾元]
+func _test_interest() -> void:
+	for row: Array in [[0, 0], [4, 0], [5, 1], [9, 1], [10, 2], [14, 2], [15, 2], [99, 2]]:
+		var flow := GameFlow.new()
+		flow.money = row[0]
+		_play(flow, "全 全")
+		var label := "手上 %d 元過關，利息 %d 元" % row
+		_check(flow.last_earned_money == 4 + row[1], label)
+		_check(flow.money == row[0] + 4 + row[1], label + "，錢有進來")
 
 
 func _test_shop() -> void:
@@ -268,16 +280,16 @@ func _test_steps() -> void:
 	flow = GameFlow.new()
 	_play(flow, "全 全")
 	_check(flow.round_step == GameFlow.RoundStep.PITCHER_BEATEN, "拿滿目標分就過關")
-	_check(flow.last_earned_money == 4 and flow.money == 10, "剩 8 球過關，領 2 + 2 元")
+	_check(flow.last_earned_money == 5 and flow.money == 11, "剩 8 球過關，領 2 + 2 元，利息 1 元")
 	_check(flow.get_next_pitcher_order() == 1, "商店招呼的是下一位")
 	flow.start_next_pitcher()
 	_check(flow.pitcher_order == 1 and flow.get_pitches_left() == 10, "下一位從頭投 10 球")
 	flow.pitcher_order = 2
 	flow.pitcher_pitch_count = 6
-	flow.pitcher_score = 249
+	flow.pitcher_score = TARGETS[2] - 1
 	flow.boss_roll = 0
 	_play(flow, "全")
-	_check(flow.last_earned_money == 6, "打贏王牌多 2 元")
+	_check(flow.last_earned_money == 8, "打贏王牌多 2 元，11 元有 2 元利息")
 	flow = GameFlow.new()
 	flow.pitcher_order = 11
 	flow.pitcher_score = 12499

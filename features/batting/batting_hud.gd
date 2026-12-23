@@ -228,7 +228,12 @@ func hide_result_text() -> void:
 
 # 看板要寫離最高分還差多少。
 func get_best_score() -> int:
-	return _round_over.get_best_score()
+	return _round_over.get_store().get_best_score()
+
+
+# 還沒解鎖的卡，商店不擺。
+func get_locked_cards() -> Array[CardDeck.Card]:
+	return RoundGoals.find_locked_cards(_round_over.get_store().has_achievement)
 
 
 func show_round_over(game_flow: GameFlow) -> void:

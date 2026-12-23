@@ -356,8 +356,9 @@ theme_override_constants/outline_size = 8
 
 [node name="NewMedalLabel" type="Label" parent="Content"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(600, 0)
 layout_mode = 0
-offset_left = 480.0
+offset_left = 400.0
 offset_top = 1074.0
 offset_right = 1000.0
 offset_bottom = 1138.0

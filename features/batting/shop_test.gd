@@ -24,7 +24,9 @@ func _initialize() -> void:
 	await _test_guard()
 	await _test_buying_and_selling()
 	await _test_no_money()
+	await _test_interest_hint()
 	await _test_next_pitcher_text()
+	await _test_locked_cards()
 	print("商店測試：通過 %d 條，沒過 %d 條" % [_pass_count, _failure_count])
 	quit(1 if _failure_count > 0 else 0)
 
@@ -38,7 +40,7 @@ func _check(is_passed: bool, description: String) -> void:
 
 
 func _open(flow: GameFlow) -> void:
-	_shop.open(flow)
+	_shop.open(flow, [])
 	await create_timer(GUARD_WAIT_SEC, true, true).timeout
 
 
@@ -53,7 +55,7 @@ func _get_text(label_name: String) -> String:
 func _test_guard() -> void:
 	var flow := GameFlow.new()
 	flow.money = RICH_MONEY
-	_shop.open(flow)
+	_shop.open(flow, [])
 	_press_child("%Offers", 0)
 	(_shop.get_node("%GoButton") as Button).pressed.emit()
 	_check(flow.card_deck.held_cards.is_empty() and _shop.visible, "剛打開就點，不會買到也不會上場")
@@ -100,6 +102,52 @@ func _test_no_money() -> void:
 	await _open(flow)
 	for offer in _shop.get_node("%Offers").get_children():
 		_check((offer as Button).visible and (offer as Button).disabled, "沒錢時看得到卡、按不動")
+
+
+func _test_interest_hint() -> void:
+	var flow := GameFlow.new()
+	await _open(flow)
+	_check(_get_text("%HintLabel").begins_with("點卡片就買"), "還沒有卡，先教怎麼買")
+	flow.card_deck.held_cards = [CardDeck.Card.LEADOFF]
+	for row: Array in [[4, "存到 5 元，過關多領 1 元"], [5, "留 5 元，過關多領 1 元"], [23, "留 23 元，過關多領 2 元"]]:
+		flow.money = row[0]
+		await _open(flow)
+		_check(_get_text("%HintLabel") == row[1], "手上 %d 元的提示" % row[0])
+	flow.card_deck.held_cards = [
+		CardDeck.Card.LEADOFF,
+		CardDeck.Card.CONTACT,
+		CardDeck.Card.SLUGGER,
+		CardDeck.Card.RALLY,
+		CardDeck.Card.NEMESIS
+	]
+	await _open(flow)
+	_check(_get_text("%HintLabel") == "卡滿了要先賣，留 23 元多領 2 元", "滿了也看得到利息")
+	var hint_label := _shop.get_node("%HintLabel") as Label
+	var size_px := hint_label.get_theme_font_size("font_size")
+	_check(size_px >= READABLE_SIZE_PX, "最長的提示放得下（%d）" % size_px)
+	flow.money = 0
+	await _open(flow)
+	_check(_get_text("%HintLabel").begins_with("卡滿了，先賣"), "滿了又沒錢，只說要先賣")
+
+
+# 只留三張沒鎖，開很多次都只買得到這三張。
+func _test_locked_cards() -> void:
+	var open_cards: Array[CardDeck.Card] = [
+		CardDeck.Card.LEADOFF, CardDeck.Card.COACH, CardDeck.Card.TEAM
+	]
+	var locked_cards: Array[CardDeck.Card] = []
+	for card: CardDeck.Card in CardDeck.Card.values():
+		if not open_cards.has(card):
+			locked_cards.append(card)
+	for open_index in 5:
+		var flow := GameFlow.new()
+		flow.money = RICH_MONEY
+		_shop.open(flow, locked_cards)
+		await create_timer(GUARD_WAIT_SEC, true, true).timeout
+		for offer_index in 3:
+			_press_child("%Offers", offer_index)
+		var held_cards := flow.card_deck.held_cards
+		_check(held_cards.size() == 3 and held_cards.all(open_cards.has), "沒解鎖的卡不會擺出來")
 
 
 func _test_next_pitcher_text() -> void:

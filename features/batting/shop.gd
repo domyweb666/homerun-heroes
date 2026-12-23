@@ -27,6 +27,11 @@ const TARGET_SIZE_PX: int = 50
 const SELL_FORMAT: String = "賣 %d 元"
 const BUY_HINT: String = "點卡片就買，錢可以留到下一次"
 const FULL_HINT: String = "卡滿了，先賣一張才能買"
+# 買之前就看得到花掉會少領多少利息。
+const NO_INTEREST_FORMAT: String = "存到 %d 元，過關多領 1 元"
+const INTEREST_FORMAT: String = "留 %d 元，過關多領 %d 元"
+const FULL_INTEREST_FORMAT: String = "卡滿了要先賣，留 %d 元多領 %d 元"
+const HINT_SIZE_PX: int = 40
 const DETAIL_HINT: String = "點手上的卡看效果"
 const NO_CARD_HINT: String = "買到的卡放在這裡"
 const HELD_FORMAT: String = "手上 %d / %d"
@@ -105,10 +110,13 @@ func is_scene_complete() -> bool:
 	return true
 
 
-func open(game_flow: GameFlow) -> void:
+# locked_cards 是還沒解鎖的卡，不會抽到。
+func open(game_flow: GameFlow, locked_cards: Array[CardDeck.Card]) -> void:
 	_game_flow = game_flow
 	_picked_slot = NO_SLOT
-	_offered_cards = game_flow.card_deck.get_unheld_cards()
+	_offered_cards = game_flow.card_deck.get_unheld_cards().filter(
+		func(card: CardDeck.Card) -> bool: return not locked_cards.has(card)
+	)
 	_offered_cards.shuffle()
 	_offered_cards.resize(CardDeck.OFFER_COUNT)
 	_show_next_pitcher()
@@ -138,7 +146,7 @@ func _show_stock() -> void:
 	var is_full := held_cards.size() >= CardDeck.SLOT_COUNT
 	BattingHud.fit_text(_money_label, MONEY_FORMAT % _game_flow.money, MONEY_SIZE_PX)
 	_held_label.text = HELD_FORMAT % [held_cards.size(), CardDeck.SLOT_COUNT]
-	_hint_label.text = FULL_HINT if is_full else BUY_HINT
+	BattingHud.fit_text(_hint_label, _get_hint_text(is_full), HINT_SIZE_PX)
 	_hint_label.modulate = WARNING_COLOR if is_full else HINT_COLOR
 	for offer_index in _offers.get_child_count():
 		var offer := _offers.get_child(offer_index) as Button
@@ -147,6 +155,17 @@ func _show_stock() -> void:
 	for slot_index in _slots.get_child_count():
 		_dress_slot(_slots.get_child(slot_index) as Button, slot_index)
 	_show_detail()
+
+
+# 手上一張卡都沒有的人先教他怎麼買，之後才講利息。
+func _get_hint_text(is_full: bool) -> String:
+	var money := _game_flow.money
+	var interest := PitcherTargets.calc_interest(money)
+	if _game_flow.card_deck.held_cards.is_empty():
+		return BUY_HINT
+	if interest > 0:
+		return (FULL_INTEREST_FORMAT if is_full else INTEREST_FORMAT) % [money, interest]
+	return FULL_HINT if is_full else NO_INTEREST_FORMAT % PitcherTargets.INTEREST_STEP_MONEY
 
 
 # 買走的位置空著，買不起或放不下的變暗。
