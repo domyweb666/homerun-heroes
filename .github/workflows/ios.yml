@@ -59,8 +59,9 @@ jobs:
     needs: check-secrets
     if: ${{ always() && (needs.check-secrets.result == 'success' || inputs.compile_only) }}
     # Apple 只收 iOS 26 SDK（Xcode 26）編的 app
-    runs-on: macos-26
-    timeout-minutes: 60
+    # 用 Intel 的機器：Apple 晶片的 2026-12-23 排了四十分鐘以上還分不到。Xcode 版本一樣，只是編得慢一點
+    runs-on: macos-26-intel
+    timeout-minutes: 90
     env:
       BUILD_NUMBER: ${{ github.run_number }}
     steps:
