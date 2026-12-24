@@ -11,10 +11,10 @@ signal closed
 signal tapped
 
 const KIND_NAMES: Dictionary[CardDeck.Kind, String] = {
-	CardDeck.Kind.POINTS: "加分數",
-	CardDeck.Kind.ADD: "加倍率",
-	CardDeck.Kind.GROW: "會長大",
-	CardDeck.Kind.TIMES: "乘倍率",
+	CardDeck.Kind.SCORE: "得分",
+	CardDeck.Kind.RUNNER: "跑壘",
+	CardDeck.Kind.PITCH: "球數",
+	CardDeck.Kind.MONEY: "錢",
 }
 const OPENING_TITLE: String = "先買張卡"
 const BEATEN_FORMAT: String = "過關！領 %d 元"
@@ -25,6 +25,7 @@ const MONEY_FORMAT: String = "%d 元"
 const MONEY_SIZE_PX: int = 58
 const TARGET_SIZE_PX: int = 50
 const SELL_FORMAT: String = "賣 %d 元"
+const REFRESH_FORMAT: String = "換一批 %d 元"
 const BUY_HINT: String = "點卡片就買，錢可以留到下一次"
 const FULL_HINT: String = "卡滿了，先賣一張才能買"
 # 買之前就看得到花掉會少領多少利息。
@@ -52,6 +53,7 @@ const POP_START_SCALE: float = 0.9
 const POP_SEC: float = 0.2
 
 var _game_flow: GameFlow = null
+var _locked_cards: Array[CardDeck.Card] = []
 var _offered_cards: Array[CardDeck.Card] = []
 var _picked_slot: int = NO_SLOT
 var _is_guarding: bool = false
@@ -66,6 +68,7 @@ var _new_card_tween: Tween = null
 @onready var _money_label: Label = %MoneyLabel
 @onready var _offers: Control = %Offers
 @onready var _sold_marks: Control = %SoldMarks
+@onready var _refresh_button: Button = %RefreshButton
 @onready var _hint_label: Label = %HintLabel
 @onready var _held_label: Label = %HeldLabel
 @onready var _slots: Control = %Slots
@@ -88,6 +91,7 @@ func _ready() -> void:
 	for card_button: Button in _offers.get_children() + _slots.get_children():
 		card_button.button_down.connect(card_button.set_scale.bind(Vector2.ONE * PRESSED_SCALE))
 		card_button.button_up.connect(card_button.set_scale.bind(Vector2.ONE))
+	_refresh_button.pressed.connect(_on_refresh_pressed)
 	_sell_button.pressed.connect(_on_sell_pressed)
 	_go_button.pressed.connect(_on_go_pressed)
 
@@ -95,7 +99,7 @@ func _ready() -> void:
 func is_scene_complete() -> bool:
 	var required_nodes: Array[Node] = [_content, _title_label, _boss_label, _boss_rule_label]
 	required_nodes.append_array([_target_label, _money_label, _offers, _hint_label, _slots])
-	required_nodes.append_array([_detail_label, _sell_button, _go_button])
+	required_nodes.append_array([_detail_label, _sell_button, _go_button, _refresh_button])
 	required_nodes.append_array([_sold_marks, _held_label, _detail_name, _detail_hint])
 	if required_nodes.any(func(node: Node) -> bool: return node == null):
 		push_error("商店：場景裡少了節點（null 的那個）：%s" % [required_nodes])
@@ -114,15 +118,24 @@ func is_scene_complete() -> bool:
 func open(game_flow: GameFlow, locked_cards: Array[CardDeck.Card]) -> void:
 	_game_flow = game_flow
 	_picked_slot = NO_SLOT
-	_offered_cards = game_flow.card_deck.get_unheld_cards().filter(
-		func(card: CardDeck.Card) -> bool: return not locked_cards.has(card)
-	)
-	_offered_cards.shuffle()
-	_offered_cards.resize(CardDeck.OFFER_COUNT)
+	_locked_cards = locked_cards
+	_draw_offers([])
 	_show_next_pitcher()
 	_show_stock()
 	visible = true
 	_pop_in()
+
+
+func _find_drawable_cards() -> Array[CardDeck.Card]:
+	return _game_flow.card_deck.get_unheld_cards().filter(
+		func(card: CardDeck.Card) -> bool: return not _locked_cards.has(card)
+	)
+
+
+func _draw_offers(old_offers: Array[CardDeck.Card]) -> void:
+	var shuffled_cards := _find_drawable_cards()
+	shuffled_cards.shuffle()
+	_offered_cards = CardDeck.pick_offers(shuffled_cards, old_offers)
 
 
 # 標題、這一局的王牌、下一位要幾分，開著的時候不會變。
@@ -150,8 +163,14 @@ func _show_stock() -> void:
 	_hint_label.modulate = WARNING_COLOR if is_full else HINT_COLOR
 	for offer_index in _offers.get_child_count():
 		var offer := _offers.get_child(offer_index) as Button
-		_dress_offer(offer, _offered_cards[offer_index])
-		(_sold_marks.get_child(offer_index) as CanvasItem).visible = not offer.visible
+		var sold_mark := _sold_marks.get_child(offer_index) as CanvasItem
+		offer.visible = offer_index < _offered_cards.size()
+		if offer.visible:
+			_dress_offer(offer, _offered_cards[offer_index])
+		sold_mark.visible = not offer.visible and offer_index < _offered_cards.size()
+	var has_other_card := not _find_drawable_cards().all(_offered_cards.has)
+	_refresh_button.text = REFRESH_FORMAT % PitcherTargets.REFRESH_MONEY
+	_refresh_button.disabled = not (has_other_card and _game_flow.can_refresh_shop())
 	for slot_index in _slots.get_child_count():
 		_dress_slot(_slots.get_child(slot_index) as Button, slot_index)
 	_show_detail()
@@ -208,7 +227,7 @@ func _show_detail() -> void:
 		return
 	var card := held_cards[_picked_slot]
 	_detail_name.text = CardText.NAMES[card]
-	_detail_name.modulate = Arena.KIND_COLORS[CardDeck.CARD_KINDS[card]]
+	_detail_name.modulate = CardFace.KIND_COLORS[CardDeck.CARD_KINDS[card]]
 	_detail_label.text = CardText.EFFECTS[card]
 	_sell_button.text = SELL_FORMAT % CardDeck.get_sell_price(card)
 
@@ -220,6 +239,15 @@ func _on_offer_pressed(offer_index: int) -> void:
 	tapped.emit()
 	_show_stock()
 	_pop_new_card()
+
+
+func _on_refresh_pressed() -> void:
+	if _is_guarding or _refresh_button.disabled:
+		return
+	_game_flow.refresh_shop()
+	_draw_offers(_offered_cards)
+	tapped.emit()
+	_show_stock()
 
 
 # 再點一次同一張就取消。

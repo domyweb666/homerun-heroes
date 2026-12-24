@@ -14,8 +14,18 @@ const FIRST_VERSION_TEXT: String = (
 )
 const FIRST_VERSION_COUNT: int = 8
 const GOOD_TEXT: String = (
-	'{"format":1,"best_score":57,"arena_best_score":12,"farthest_pitcher":4,'
+	'{"format":1,"best_score":57,"arena_best_score":47384,"runs_best_score":12,"farthest_pitcher":4,'
 	+ '"achievements":["first_hit","ten_hits"]}'
+)
+# 分數乘倍率那版存的樣子：有擂台最高分，沒有比分制的。
+const MULTIPLIER_VERSION_TEXT: String = (
+	'{"format":1,"best_score":57,"arena_best_score":47384,"farthest_pitcher":14,'
+	+ '"achievements":["first_hit","thousand_hit"]}'
+)
+# 以前打下過天上的東西的人存的樣子。
+const RETIRED_TEXT: String = (
+	'{"format":1,"best_score":0,"arena_best_score":0,"runs_best_score":12,"farthest_pitcher":4,'
+	+ '"achievements":["first_hit","first_sky_hit","beat_boss"]}'
 )
 # 接在一份正確的存檔後面，把新欄位換成壞的。
 const BAD_FIELD_FORMAT: String = '{"format":1,"best_score":12,"achievements":[],%s}'
@@ -26,6 +36,14 @@ const BAD_FIELDS: Array[String] = [
 	'"arena_best_score":1.5',
 	'"arena_best_score":1000000001',
 	'"arena_best_score":1e999',
+	'"runs_best_score":"12"',
+	'"runs_best_score":null',
+	'"runs_best_score":[12]',
+	'"runs_best_score":true',
+	'"runs_best_score":-1',
+	'"runs_best_score":1.5',
+	'"runs_best_score":100001',
+	'"runs_best_score":1e999',
 	'"farthest_pitcher":"4"',
 	'"farthest_pitcher":[4]',
 	'"farthest_pitcher":-1',
@@ -57,6 +75,8 @@ func _initialize() -> void:
 	_test_first_play()
 	_test_reload()
 	_test_first_version_save()
+	_test_multiplier_version_save()
+	_test_retired_achievement()
 	_test_unknown_achievement()
 	for broken_case: Array in BROKEN_TEXTS:
 		_test_broken(broken_case[0], broken_case[1])
@@ -140,6 +160,46 @@ func _test_first_version_save() -> void:
 	_check(saved["format"] == 1.0, "格式版本沒變，舊版 App 也讀得到")
 
 
+func _test_multiplier_version_save() -> void:
+	_write_test_file(MULTIPLIER_VERSION_TEXT)
+	var store := SaveStore.new(TEST_PATH)
+	_check(store.get_best_score() == 0, "乘倍率時代的最高分不拿來比")
+	_check(store.has_achievement(SaveStore.Achievement.THOUSAND_HIT), "以前的一棒千分照樣算拿過")
+	var report := store.submit_round(21, 5, [])
+	_check(report.is_new_best and report.previous_best == 0, "比分制第一次得分是新紀錄")
+	_check(report.problem.is_empty(), "沒有新欄位不算壞掉")
+	_check(report.farthest_pitcher == 14, "最遠第幾位沿用")
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_PATH))
+	_check(saved["arena_best_score"] == 47384.0, "乘倍率時代的最高分原封不動留在檔案裡")
+	_check(saved["best_score"] == 57.0, "無限模式的最高分也還在")
+	_check(saved["runs_best_score"] == 21.0, "比分制的最高分寫進新欄位")
+	report = SaveStore.new(TEST_PATH).submit_round(22, 5, [])
+	_check(report.previous_best == 21 and report.farthest_pitcher == 14, "寫完再讀回來一樣")
+	saved = JSON.parse_string(FileAccess.get_file_as_string(TEST_PATH))
+	_check(saved["arena_best_score"] == 47384.0, "讀寫第二次，舊的最高分還是沒動")
+
+
+# 打下天上的東西（first_sky_hit）2026-12-24 起拿不到了，以前拿過的人存檔裡還有。
+func _test_retired_achievement() -> void:
+	_write_test_file(RETIRED_TEXT)
+	var store := SaveStore.new(TEST_PATH)
+	var report := store.submit_round(12, 4, [SaveStore.Achievement.SAVER])
+	_check(report.problem.is_empty(), "有退役的成就，不算壞檔")
+	_check(report.best_score == 12 and report.farthest_pitcher == 4, "有退役的成就，紀錄照樣讀回來")
+	_check(report.new_achievements == [SaveStore.Achievement.SAVER], "只有新拿到的算新的")
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_PATH))
+	var expected_keys := ["first_hit", "first_sky_hit", "beat_boss", "saver"]
+	_check(saved["achievements"] == expected_keys, "再存一次，退役的和別的都還在")
+	store = SaveStore.new(TEST_PATH)
+	for achievement: SaveStore.Achievement in [
+		SaveStore.Achievement.FIRST_HIT,
+		SaveStore.Achievement.FIRST_SKY_HIT,
+		SaveStore.Achievement.BEAT_BOSS,
+		SaveStore.Achievement.SAVER,
+	]:
+		_check(store.has_achievement(achievement), "再讀一次，第 %d 個成就還在" % achievement)
+
+
 func _test_unknown_achievement() -> void:
 	_write_test_file(
 		'{"format":1,"best_score":4,"achievements":["nope",7,"first_hit","first_hit"]}'
@@ -184,7 +244,7 @@ func _test_write_failure() -> void:
 func _test_bad_score() -> void:
 	_write_test_file(GOOD_TEXT)
 	var store := SaveStore.new(TEST_PATH)
-	for bad_score: int in [-1, SaveStore.ARENA_BEST_MAX + 1]:
+	for bad_score: int in [-1, SaveStore.RUNS_BEST_MAX + 1]:
 		var report := store.submit_round(bad_score, 0, [SaveStore.Achievement.THIRTY_PITCHES])
 		_check(not report.is_new_best and report.best_score == 12, "分數 %d 不存" % bad_score)
 		_check(report.new_achievements.is_empty(), "分數 %d 不給成就" % bad_score)

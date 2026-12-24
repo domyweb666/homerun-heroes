@@ -15,6 +15,29 @@ subdivide_width = 10
 transform_format = 1
 mesh = SubResource("QuadMesh_firework")
 
+[sub_resource type="Gradient" id="Gradient_tower_glow"]
+offsets = PackedFloat32Array(0, 0.1, 0.3, 0.6, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.8, 0.8, 0.8, 1, 0.36, 0.36, 0.36, 1, 0.1, 0.1, 0.1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_tower_glow"]
+gradient = SubResource("Gradient_tower_glow")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tower_glow"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(0, 0, 0, 1)
+albedo_texture = SubResource("GradientTexture2D_tower_glow")
+
+[sub_resource type="QuadMesh" id="QuadMesh_tower_glow"]
+material = SubResource("StandardMaterial3D_tower_glow")
+size = Vector2(60, 50)
+
 [node name="Fireworks" type="Node3D"]
 position = Vector3(0, 0, -175)
 script = ExtResource("1_fireworks")
@@ -102,6 +125,21 @@ cast_shadow = 0
 custom_aabb = AABB(-3, -5, -1, 6, 8, 2)
 instance_shader_parameters/style = 2
 multimesh = SubResource("MultiMesh_sparks")
+
+[node name="TowerGlows" type="Node3D" parent="."]
+unique_name_in_owner = true
+visible = false
+
+[node name="LeftGlow" type="MeshInstance3D" parent="TowerGlows"]
+unique_name_in_owner = true
+position = Vector3(-28.2, 30.5, 35)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_tower_glow")
+
+[node name="RightGlow" type="MeshInstance3D" parent="TowerGlows"]
+position = Vector3(28.2, 30.5, 35)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_tower_glow")
 
 [node name="ExtraShells" type="Node3D" parent="."]
 unique_name_in_owner = true

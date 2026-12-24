@@ -1,0 +1,885 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/batting/entrance_show.gd" id="script"]
+[ext_resource type="Texture2D" path="res://features/batting/entrance_fx.png" id="atlas"]
+[ext_resource type="Shader" path="res://features/batting/entrance_backdrop.gdshader" id="backdrop"]
+[ext_resource type="Shader" path="res://features/batting/entrance_crack.gdshader" id="crack"]
+[ext_resource type="Shader" path="res://features/batting/entrance_aura.gdshader" id="aura"]
+[ext_resource type="Shader" path="res://features/batting/entrance_tint.gdshader" id="tint"]
+[ext_resource type="Shader" path="res://features/batting/toon.gdshader" id="toon"]
+[ext_resource type="Shader" path="res://features/batting/outline.gdshader" id="outline"]
+[ext_resource type="PackedScene" path="res://features/batting/alien_rig.glb" id="alien"]
+[ext_resource type="Texture2D" path="res://features/batting/twin_body.png" id="twin_body"]
+[ext_resource type="Texture2D" path="res://features/batting/alien_rig_twin.png" id="twin_head"]
+[ext_resource type="AudioStream" path="res://features/batting/sfx_enter_fall.wav" id="fall"]
+[ext_resource type="AudioStream" path="res://features/batting/sfx_enter_slam.wav" id="slam"]
+[ext_resource type="AudioStream" path="res://features/batting/sfx_enter_quake.wav" id="quake"]
+[ext_resource type="AudioStream" path="res://features/batting/sfx_enter_thunder.wav" id="thunder"]
+[ext_resource type="AudioStream" path="res://features/batting/sfx_enter_stomp.wav" id="stomp"]
+[ext_resource type="AudioStream" path="res://features/batting/sfx_enter_skid.wav" id="skid"]
+[ext_resource type="AudioStream" path="res://features/batting/sfx_enter_spin.wav" id="spin"]
+[ext_resource type="AudioStream" path="res://features/batting/sfx_enter_poof.wav" id="poof"]
+[ext_resource type="AudioStream" path="res://features/batting/sfx_enter_seal.wav" id="seal"]
+[ext_resource type="AudioStream" path="res://features/batting/sfx_enter_shadow.wav" id="shadow"]
+[ext_resource type="AudioStream" path="res://features/batting/sfx_enter_float.wav" id="float"]
+[ext_resource type="AudioStream" path="res://features/batting/sfx_enter_yawn.wav" id="yawn"]
+[ext_resource type="AudioStream" path="res://features/batting/sfx_enter_pose.wav" id="pose"]
+
+[sub_resource type="ShaderMaterial" id="Mat_backdrop"]
+render_priority = -10
+shader = ExtResource("backdrop")
+
+[sub_resource type="ShaderMaterial" id="Mat_crack"]
+render_priority = -8
+shader = ExtResource("crack")
+shader_parameter/reveal = 0.0
+shader_parameter/atlas = ExtResource("atlas")
+
+[sub_resource type="ShaderMaterial" id="Mat_aura"]
+render_priority = -5
+shader = ExtResource("aura")
+
+[sub_resource type="ShaderMaterial" id="Mat_ring"]
+render_priority = -1
+shader = ExtResource("tint")
+shader_parameter/atlas = ExtResource("atlas")
+shader_parameter/atlas_rect = Vector4(0, 0.25, 1, 0.25)
+
+[sub_resource type="StandardMaterial3D" id="Mat_swirl"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_texture = ExtResource("atlas")
+uv1_scale = Vector3(1, 0.25, 1)
+uv1_offset = Vector3(0, 0.375, 0)
+render_priority = 0
+albedo_color = Color(0.88, 0.67, 0.47, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_star"]
+render_priority = -2
+shader = ExtResource("tint")
+shader_parameter/atlas = ExtResource("atlas")
+shader_parameter/atlas_rect = Vector4(0.5, 0, 0.25, 0.25)
+
+[sub_resource type="ShaderMaterial" id="Mat_bolt"]
+render_priority = -3
+shader = ExtResource("tint")
+shader_parameter/atlas = ExtResource("atlas")
+shader_parameter/atlas_rect = Vector4(0.5, 0.5, 0.25, 0.5)
+
+[sub_resource type="ShaderMaterial" id="Mat_trail"]
+render_priority = -4
+shader = ExtResource("tint")
+shader_parameter/atlas = ExtResource("atlas")
+shader_parameter/atlas_rect = Vector4(0.75, 0.5, 0.25, 0.5)
+
+[sub_resource type="ShaderMaterial" id="Mat_seal"]
+render_priority = 0
+shader = ExtResource("tint")
+shader_parameter/atlas = ExtResource("atlas")
+shader_parameter/atlas_rect = Vector4(0.25, 0, 0.25, 0.25)
+shader_parameter/hot_share = 0.0
+
+[sub_resource type="Shader" id="Shader_pit"]
+code = "shader_type spatial;
+// 地上的黑影漩渦：外圈是翻動的紫邊，裡面黑的一直往中間捲。照土丘的弧度往下彎，算法跟 entrance_crack.gdshader 一樣。
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+
+uniform vec4 flame_color : source_color = vec4(0.62, 0.24, 1.0, 1.0);
+uniform vec4 deep_color : source_color = vec4(0.03, 0.01, 0.07, 1.0);
+uniform float mound_top_m = 1.0;
+uniform float mound_slope_m = 1.7;
+uniform float mound_height_m = 0.25;
+
+void vertex() {
+	vec4 world = MODEL_MATRIX * vec4(VERTEX, 1.0);
+	float down = clamp((distance(world.xz, MODEL_MATRIX[3].xz) - mound_top_m) / mound_slope_m, 0.0, 1.0);
+	world.y -= mound_height_m * down * down;
+	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * world;
+}
+
+void fragment() {
+	vec2 place = UV * 2.0 - 1.0;
+	float radius = length(place);
+	float turn = atan(place.y, place.x);
+	float edge = 0.84 + 0.08 * sin(turn * 7.0 + TIME * 9.0) + 0.05 * sin(turn * 12.0 - TIME * 13.0);
+	float arm = sin(turn * 3.0 + log(radius + 0.04) * 7.0 + TIME * 16.0);
+	float share = max(step(edge - 0.08, radius), step(0.62, arm) * step(0.16, radius) * 0.62);
+	ALBEDO = mix(deep_color.rgb, flame_color.rgb, share);
+	ALPHA = step(radius, edge) * 0.96;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="Mat_pit"]
+render_priority = -9
+shader = SubResource("Shader_pit")
+
+[sub_resource type="StandardMaterial3D" id="Mat_puff"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_texture = ExtResource("atlas")
+uv1_scale = Vector3(0.25, 0.25, 1)
+uv1_offset = Vector3(0, 0, 0)
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="StandardMaterial3D" id="Mat_ember"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_texture = ExtResource("atlas")
+uv1_scale = Vector3(0.25, 0.25, 1)
+uv1_offset = Vector3(0.5, 0, 0)
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+render_priority = 1
+
+[sub_resource type="ShaderMaterial" id="Mat_outline"]
+render_priority = 0
+shader = ExtResource("outline")
+
+[sub_resource type="ShaderMaterial" id="Mat_rock"]
+render_priority = 0
+shader = ExtResource("toon")
+next_pass = SubResource("Mat_outline")
+shader_parameter/albedo_color = Color(0.62, 0.36, 0.22, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_dirt"]
+render_priority = 0
+shader = ExtResource("toon")
+next_pass = SubResource("Mat_outline")
+shader_parameter/albedo_color = Color(0.76, 0.45, 0.29, 1)
+
+[sub_resource type="QuadMesh" id="Quad_screen"]
+size = Vector2(1, 1)
+
+[sub_resource type="QuadMesh" id="Quad_star"]
+size = Vector2(4.6, 4.6)
+
+[sub_resource type="QuadMesh" id="Quad_bolt"]
+size = Vector2(3.6, 8)
+center_offset = Vector3(0, 3.9, 0)
+
+[sub_resource type="QuadMesh" id="Quad_trail"]
+size = Vector2(1.5, 1)
+center_offset = Vector3(0, 0.42, 0)
+
+[sub_resource type="QuadMesh" id="Quad_aura"]
+size = Vector2(3.6, 4.0)
+center_offset = Vector3(0, 1.75, 0)
+
+[sub_resource type="QuadMesh" id="Quad_puff"]
+material = SubResource("Mat_puff")
+size = Vector2(0.8, 0.8)
+
+[sub_resource type="QuadMesh" id="Quad_ember"]
+material = SubResource("Mat_ember")
+size = Vector2(0.3, 0.3)
+
+[sub_resource type="PlaneMesh" id="Plane_crack"]
+size = Vector2(3.8, 3.8)
+subdivide_width = 24
+subdivide_depth = 24
+
+[sub_resource type="PlaneMesh" id="Plane_seal"]
+size = Vector2(3, 3)
+
+[sub_resource type="QuadMesh" id="Quad_ray"]
+size = Vector2(1.1, 5)
+center_offset = Vector3(0, 2.5, 0)
+
+[sub_resource type="QuadMesh" id="Quad_ward"]
+size = Vector2(1.5, 1.5)
+
+[sub_resource type="CylinderMesh" id="Cylinder_ring"]
+top_radius = 0.6
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 40
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="SphereMesh" id="Sphere_rock"]
+material = SubResource("Mat_rock")
+radius = 0.13
+height = 0.24
+radial_segments = 5
+rings = 2
+
+[sub_resource type="SphereMesh" id="Sphere_mound"]
+material = SubResource("Mat_dirt")
+radius = 0.75
+height = 0.9
+radial_segments = 14
+rings = 6
+
+[sub_resource type="Curve" id="Curve_puff"]
+_data = [Vector2(0, 0.45), 0.0, 4.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(0.55, 0.85), -0.6, -0.6, 0, 0, Vector2(1, 0), -2.2, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Curve" id="Curve_rock"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.75, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -4.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="ShaderMaterial" id="Mat_twin_body"]
+render_priority = 0
+shader = ExtResource("toon")
+next_pass = SubResource("Mat_outline")
+shader_parameter/albedo_texture = ExtResource("twin_body")
+
+[sub_resource type="ShaderMaterial" id="Mat_twin_head"]
+render_priority = 0
+shader = ExtResource("toon")
+next_pass = SubResource("Mat_outline")
+shader_parameter/albedo_texture = ExtResource("twin_head")
+
+[sub_resource type="ShaderMaterial" id="Mat_twin_glove"]
+render_priority = 0
+shader = ExtResource("toon")
+next_pass = SubResource("Mat_outline")
+shader_parameter/albedo_color = Color(0.55, 0.33, 0.15, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_furrow"]
+render_priority = 0
+shader = ExtResource("toon")
+next_pass = SubResource("Mat_outline")
+shader_parameter/albedo_color = Color(0.72, 0.42, 0.27, 1)
+shader_parameter/rim_strength = 0.0
+
+[sub_resource type="ShaderMaterial" id="Mat_trench"]
+render_priority = 0
+shader = ExtResource("toon")
+next_pass = SubResource("Mat_outline")
+shader_parameter/albedo_color = Color(0.3, 0.15, 0.12, 1)
+shader_parameter/rim_strength = 0.0
+
+[sub_resource type="ShaderMaterial" id="Mat_glint"]
+render_priority = 3
+shader = ExtResource("tint")
+shader_parameter/atlas = ExtResource("atlas")
+shader_parameter/atlas_rect = Vector4(0.5, 0, 0.25, 0.25)
+shader_parameter/flame_color = Color(1, 0.1, 0.08, 1)
+
+[sub_resource type="QuadMesh" id="Quad_glint"]
+size = Vector2(0.62, 0.62)
+
+[sub_resource type="Animation" id="Anim_WAVE"]
+resource_name = "WAVE"
+length = 0.6
+step = 0.01
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("WaveNear:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0, 0.42),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [true, true, false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("WaveNear:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.42),
+"transitions": PackedFloat32Array(0.45, 1),
+"update": 0,
+"values": [Vector3(0.6, 1.7, 0.6), Vector3(6.2, 0.2, 6.2)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("WaveFar:visible")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.13, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("WaveFar:scale")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0.13, 0.6),
+"transitions": PackedFloat32Array(0.45, 1),
+"update": 0,
+"values": [Vector3(0.6, 1.7, 0.6), Vector3(6.2, 0.2, 6.2)]
+}
+
+[sub_resource type="Animation" id="Anim_TWIN"]
+resource_name = "TWIN"
+length = 1.9
+step = 0.01
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Twin:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.04),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/1/type = "animation"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Twin/Body/AnimationPlayer")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"clips": PackedStringArray("enter_double"),
+"times": PackedFloat32Array(0)
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Twin/Body/AnimationPlayer:speed_scale")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [1.6, 1.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("TwinTrail:visible")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.39),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("TwinTrail:position")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.39),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(4.35, 0.95, -0.4), Vector3(0.9, 0.95, -0.4)]
+}
+
+[sub_resource type="Animation" id="Anim_FURROW"]
+resource_name = "FURROW"
+length = 1.3
+step = 0.01
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Furrow:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.26),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Furrow:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.2, 1.12, 1.26),
+"transitions": PackedFloat32Array(0.5, 1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 0.05), Vector3(1, 1, 1), Vector3(1, 1, 1), Vector3(1, 0.02, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Glint:visible")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.44, 0.74),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Glint:scale")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0.44, 0.52, 0.6, 0.74),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.1, 0.1, 1), Vector3(0.75, 0.26, 1), Vector3(0.5, 0.18, 1), Vector3(0.05, 0.05, 1)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Glint:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0.44, 0.74),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -0.2), Vector3(0, 0, 0.1)]
+}
+
+[sub_resource type="AnimationLibrary" id="Library_scene"]
+_data = {
+&"WAVE": SubResource("Anim_WAVE"),
+&"TWIN": SubResource("Anim_TWIN"),
+&"FURROW": SubResource("Anim_FURROW")
+}
+
+[node name="EntranceShow" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Effects" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Backdrop" type="MeshInstance3D" parent="Effects"]
+unique_name_in_owner = true
+visible = false
+material_override = SubResource("Mat_backdrop")
+cast_shadow = 0
+mesh = SubResource("Quad_screen")
+extra_cull_margin = 16384.0
+
+[node name="Crack" type="MeshInstance3D" parent="Effects"]
+unique_name_in_owner = true
+visible = false
+material_override = SubResource("Mat_crack")
+cast_shadow = 0
+mesh = SubResource("Plane_crack")
+position = Vector3(0, 0.045, 0.1)
+extra_cull_margin = 1.0
+
+[node name="Aura" type="MeshInstance3D" parent="Effects"]
+unique_name_in_owner = true
+visible = false
+material_override = SubResource("Mat_aura")
+cast_shadow = 0
+mesh = SubResource("Quad_aura")
+position = Vector3(0, -0.2, -0.45)
+
+[node name="Ring" type="MeshInstance3D" parent="Effects"]
+unique_name_in_owner = true
+visible = false
+material_override = SubResource("Mat_ring")
+cast_shadow = 0
+mesh = SubResource("Cylinder_ring")
+position = Vector3(0, 0.25, 0.2)
+
+[node name="Star" type="MeshInstance3D" parent="Effects"]
+unique_name_in_owner = true
+visible = false
+material_override = SubResource("Mat_star")
+cast_shadow = 0
+mesh = SubResource("Quad_star")
+position = Vector3(0, 0.7, -0.7)
+
+[node name="Bolt" type="MeshInstance3D" parent="Effects"]
+unique_name_in_owner = true
+visible = false
+material_override = SubResource("Mat_bolt")
+cast_shadow = 0
+mesh = SubResource("Quad_bolt")
+position = Vector3(0, -0.1, -0.1)
+
+[node name="Trail" type="MeshInstance3D" parent="Effects"]
+unique_name_in_owner = true
+visible = false
+material_override = SubResource("Mat_trail")
+cast_shadow = 0
+mesh = SubResource("Quad_trail")
+
+[node name="Seal" type="MeshInstance3D" parent="Effects"]
+unique_name_in_owner = true
+visible = false
+material_override = SubResource("Mat_seal")
+cast_shadow = 0
+mesh = SubResource("Plane_seal")
+position = Vector3(0, 0.05, 0)
+
+[node name="Ward" type="MeshInstance3D" parent="Effects"]
+unique_name_in_owner = true
+visible = false
+material_override = SubResource("Mat_seal")
+cast_shadow = 0
+mesh = SubResource("Quad_ward")
+position = Vector3(0.25, 1.75, 1.75)
+
+[node name="Pit" type="MeshInstance3D" parent="Effects"]
+unique_name_in_owner = true
+visible = false
+material_override = SubResource("Mat_pit")
+cast_shadow = 0
+mesh = SubResource("Plane_crack")
+position = Vector3(0, 0.05, 0)
+
+[node name="Ray" type="MeshInstance3D" parent="Effects"]
+unique_name_in_owner = true
+visible = false
+material_override = SubResource("Mat_trail")
+cast_shadow = 0
+mesh = SubResource("Quad_ray")
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.1, 1.05, -0.15)
+
+[node name="Swirl" type="Node3D" parent="Effects"]
+unique_name_in_owner = true
+visible = false
+
+[node name="Mound" type="MeshInstance3D" parent="Effects/Swirl"]
+cast_shadow = 0
+mesh = SubResource("Sphere_mound")
+position = Vector3(0, -0.05, 0)
+
+[node name="Band1" type="MeshInstance3D" parent="Effects/Swirl"]
+material_override = SubResource("Mat_swirl")
+cast_shadow = 0
+mesh = SubResource("Cylinder_ring")
+transform = Transform3D(1.5, 0, 0, 0, 0.8, 0, 0, 0, 1.5, 0, 0.3, 0)
+
+[node name="Band2" type="MeshInstance3D" parent="Effects/Swirl"]
+material_override = SubResource("Mat_swirl")
+cast_shadow = 0
+mesh = SubResource("Cylinder_ring")
+transform = Transform3D(2.0, 0, 0, 0, 0.8, 0, 0, 0, 2.0, 0, 0.8, 0)
+
+[node name="Band3" type="MeshInstance3D" parent="Effects/Swirl"]
+material_override = SubResource("Mat_swirl")
+cast_shadow = 0
+mesh = SubResource("Cylinder_ring")
+transform = Transform3D(2.7, 0, 0, 0, 0.8, 0, 0, 0, 2.7, 0, 1.3, 0)
+
+[node name="Dust" type="CPUParticles3D" parent="Effects"]
+unique_name_in_owner = true
+visible = false
+cast_shadow = 0
+emitting = false
+mesh = SubResource("Quad_puff")
+position = Vector3(0, 0.1, 0)
+amount = 40
+lifetime = 0.52
+one_shot = true
+explosiveness = 1.0
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 0.9
+emission_ring_inner_radius = 0.6
+direction = Vector3(1, 0.14, 0)
+spread = 180.0
+flatness = 0.86
+gravity = Vector3(0, 0.8, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 6.0
+damping_min = 8.0
+damping_max = 12.0
+scale_amount_min = 0.5
+scale_amount_max = 1.05
+angle_min = -40.0
+angle_max = 40.0
+scale_amount_curve = SubResource("Curve_puff")
+
+[node name="Rocks" type="CPUParticles3D" parent="Effects"]
+unique_name_in_owner = true
+visible = false
+cast_shadow = 0
+emitting = false
+mesh = SubResource("Sphere_rock")
+amount = 22
+lifetime = 0.95
+one_shot = true
+explosiveness = 1.0
+emission_shape = 1
+emission_sphere_radius = 0.5
+direction = Vector3(0, 1, -0.35)
+spread = 38.0
+gravity = Vector3(0, -15, 0)
+initial_velocity_min = 4.0
+initial_velocity_max = 8.0
+angular_velocity_min = -400.0
+angular_velocity_max = 400.0
+scale_amount_min = 0.35
+scale_amount_max = 1.0
+scale_amount_curve = SubResource("Curve_rock")
+
+[node name="FloatingRocks" type="CPUParticles3D" parent="Effects"]
+unique_name_in_owner = true
+visible = false
+cast_shadow = 0
+emitting = false
+mesh = SubResource("Sphere_rock")
+amount = 20
+lifetime = 1.35
+one_shot = true
+explosiveness = 0.85
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 1.6
+emission_ring_inner_radius = 0.75
+direction = Vector3(0, 1, 0)
+spread = 8.0
+gravity = Vector3(0, 0.3, 0)
+initial_velocity_min = 1.6
+initial_velocity_max = 4.4
+damping_min = 1.8
+damping_max = 2.4
+angular_velocity_min = -400.0
+angular_velocity_max = 400.0
+scale_amount_min = 0.35
+scale_amount_max = 1.0
+scale_amount_curve = SubResource("Curve_rock")
+
+[node name="Smoke" type="CPUParticles3D" parent="Effects"]
+unique_name_in_owner = true
+visible = false
+cast_shadow = 0
+emitting = false
+mesh = SubResource("Quad_puff")
+amount = 30
+lifetime = 0.5
+emission_shape = 1
+emission_sphere_radius = 0.3
+direction = Vector3(0, 1, 0)
+spread = 70.0
+gravity = Vector3(0, 0.5, 0)
+initial_velocity_min = 0.5
+initial_velocity_max = 1.8
+scale_amount_min = 0.5
+scale_amount_max = 1.1
+angle_min = -40.0
+angle_max = 40.0
+scale_amount_curve = SubResource("Curve_puff")
+
+[node name="Embers" type="CPUParticles3D" parent="Effects"]
+unique_name_in_owner = true
+visible = false
+cast_shadow = 0
+emitting = false
+mesh = SubResource("Quad_ember")
+position = Vector3(0, 0.1, -0.1)
+amount = 18
+lifetime = 0.6
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.3
+emission_ring_radius = 1.3
+emission_ring_inner_radius = 0.85
+direction = Vector3(0, 1, 0)
+spread = 6.0
+gravity = Vector3(0, 5, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 3.5
+scale_amount_min = 0.4
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("Curve_puff")
+
+[node name="WaveNear" type="MeshInstance3D" parent="Effects"]
+visible = false
+material_override = SubResource("Mat_ring")
+cast_shadow = 0
+mesh = SubResource("Cylinder_ring")
+position = Vector3(0, 0.25, 0.2)
+extra_cull_margin = 4.0
+
+[node name="WaveFar" type="MeshInstance3D" parent="Effects"]
+visible = false
+material_override = SubResource("Mat_ring")
+cast_shadow = 0
+mesh = SubResource("Cylinder_ring")
+position = Vector3(0, 0.25, 0.2)
+extra_cull_margin = 4.0
+
+[node name="Twin" type="Node3D" parent="Effects"]
+visible = false
+transform = Transform3D(-1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
+
+[node name="Body" parent="Effects/Twin" instance=ExtResource("alien")]
+
+[node name="AnimationPlayer" parent="Effects/Twin/Body"]
+callback_mode_process = 0
+
+[node name="Body" parent="Effects/Twin/Body/Armature/Skeleton3D"]
+cast_shadow = 0
+material_override = SubResource("Mat_twin_body")
+
+[node name="HeadTwin" parent="Effects/Twin/Body/Armature/Skeleton3D"]
+cast_shadow = 0
+material_override = SubResource("Mat_twin_head")
+
+[node name="Glove" parent="Effects/Twin/Body/Armature/Skeleton3D"]
+cast_shadow = 0
+material_override = SubResource("Mat_twin_glove")
+
+[node name="GlovePocket" parent="Effects/Twin/Body/Armature/Skeleton3D"]
+cast_shadow = 0
+material_override = SubResource("Mat_twin_glove")
+
+[node name="GloveWeb" parent="Effects/Twin/Body/Armature/Skeleton3D"]
+cast_shadow = 0
+material_override = SubResource("Mat_twin_glove")
+
+[node name="Head" parent="Effects/Twin/Body/Armature/Skeleton3D"]
+visible = false
+
+[node name="HeadJelly" parent="Effects/Twin/Body/Armature/Skeleton3D"]
+visible = false
+
+[node name="HeadShell" parent="Effects/Twin/Body/Armature/Skeleton3D"]
+visible = false
+
+[node name="HeadBeetle" parent="Effects/Twin/Body/Armature/Skeleton3D"]
+visible = false
+
+[node name="HandBall" parent="Effects/Twin/Body/Armature/Skeleton3D"]
+visible = false
+
+[node name="TwinTrail" type="MeshInstance3D" parent="Effects"]
+visible = false
+material_override = SubResource("Mat_trail")
+cast_shadow = 0
+mesh = SubResource("Quad_trail")
+
+
+[node name="Furrow" type="Node3D" parent="Effects"]
+visible = false
+position = Vector3(0, 0, -1.25)
+
+[node name="Trench1" type="MeshInstance3D" parent="Effects/Furrow"]
+material_override = SubResource("Mat_trench")
+cast_shadow = 0
+mesh = SubResource("Sphere_mound")
+transform = Transform3D(0.2, 0, 0, 0, 0.055, 0, 0, 0, 1.75, -0.42, 0.01, 1.2)
+
+[node name="Left1" type="MeshInstance3D" parent="Effects/Furrow"]
+material_override = SubResource("Mat_furrow")
+cast_shadow = 0
+mesh = SubResource("Sphere_mound")
+transform = Transform3D(0.13, 0, 0, 0, 0.1, 0, 0, 0, 1.6, -0.57, 0.01, 1.2)
+
+[node name="Right1" type="MeshInstance3D" parent="Effects/Furrow"]
+material_override = SubResource("Mat_furrow")
+cast_shadow = 0
+mesh = SubResource("Sphere_mound")
+transform = Transform3D(0.13, 0, 0, 0, 0.09, 0, 0, 0, 1.7, -0.27, 0.01, 1.2)
+
+[node name="Trench2" type="MeshInstance3D" parent="Effects/Furrow"]
+material_override = SubResource("Mat_trench")
+cast_shadow = 0
+mesh = SubResource("Sphere_mound")
+transform = Transform3D(0.2, 0, 0, 0, 0.055, 0, 0, 0, 1.75, 0.40, 0.01, 1.2)
+
+[node name="Left2" type="MeshInstance3D" parent="Effects/Furrow"]
+material_override = SubResource("Mat_furrow")
+cast_shadow = 0
+mesh = SubResource("Sphere_mound")
+transform = Transform3D(0.13, 0, 0, 0, 0.1, 0, 0, 0, 1.6, 0.25, 0.01, 1.2)
+
+[node name="Right2" type="MeshInstance3D" parent="Effects/Furrow"]
+material_override = SubResource("Mat_furrow")
+cast_shadow = 0
+mesh = SubResource("Sphere_mound")
+transform = Transform3D(0.13, 0, 0, 0, 0.09, 0, 0, 0, 1.7, 0.55, 0.01, 1.2)
+
+[node name="Glint" type="MeshInstance3D" parent="Effects"]
+visible = false
+material_override = SubResource("Mat_glint")
+cast_shadow = 0
+mesh = SubResource("Quad_glint")
+position = Vector3(0.05, 1.11, 1.3)
+
+[node name="SceneAnimations" type="AnimationPlayer" parent="."]
+unique_name_in_owner = true
+root_node = NodePath("../Effects")
+callback_mode_process = 0
+libraries = {
+&"": SubResource("Library_scene")
+}
+
+[node name="Sounds" type="Node" parent="."]
+unique_name_in_owner = true
+
+[node name="FALL" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("fall")
+volume_db = -4.0
+
+[node name="SLAM" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("slam")
+volume_db = -1.5
+
+[node name="QUAKE" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("quake")
+volume_db = -2.0
+
+[node name="THUNDER" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("thunder")
+volume_db = -4.0
+
+[node name="STOMP" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("stomp")
+volume_db = -5.0
+
+[node name="SKID" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("skid")
+volume_db = -6.0
+
+[node name="SPIN" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("spin")
+volume_db = -6.0
+
+[node name="POOF" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("poof")
+volume_db = -5.0
+
+[node name="SEAL" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("seal")
+volume_db = -6.0
+
+[node name="SHADOW" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("shadow")
+volume_db = -5.0
+
+[node name="FLOAT" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("float")
+volume_db = -8.0
+
+[node name="YAWN" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("yawn")
+volume_db = -6.0
+
+[node name="POSE" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("pose")
+volume_db = -6.0

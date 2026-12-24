@@ -24,6 +24,7 @@ const RING_WIDTH_PARAM: StringName = &"width_uv"
 const TOON_SHADER: Shader = preload("res://features/batting/toon.gdshader")
 const OUTLINE_SHADER: Shader = preload("res://features/batting/outline.gdshader")
 const GRASS_SHADER: Shader = preload("res://features/batting/grass_stripes.gdshader")
+const GRASS_TUFTS: Texture2D = preload("res://features/batting/grass_tufts.png")
 const TOON_COLOR_PARAM: StringName = &"albedo_color"
 const TOON_TEXTURE_PARAM: StringName = &"albedo_texture"
 const GRASS_COLOR_PARAMS: Dictionary[String, StringName] = {
@@ -46,9 +47,9 @@ var _ring_material: ShaderMaterial = null
 
 @onready var _camera: Camera3D = %Camera
 @onready var _stadium: Node3D = %Stadium
-@onready var _pitcher: Node3D = BatterSwitch.pick_pitcher(%Pitcher)
-@onready var _batter: Node3D = BatterSwitch.pick_batter(%Batter as BatterSprite)
-@onready var _fielders: Node3D = BatterSwitch.pick_fielders(%Fielders)
+@onready var _pitcher: Node3D = BatterSwitch.set_up_pitcher(%Pitcher)
+@onready var _batter: Node3D = %Batter
+@onready var _fielders: Node3D = BatterSwitch.set_up_fielders(%Fielders)
 @onready var _strike_zone: Node3D = %StrikeZone
 @onready var _ball_frame: PitchedBall = %BallFrame
 @onready var _ball: MeshInstance3D = %Ball
@@ -107,8 +108,7 @@ func is_scene_complete() -> bool:
 
 
 # 打者站哪裡照擊球那一格球棒伸到哪決定：球棒上的擊球點標記要落在好球帶中心的正上下方。
-# 呼叫前打擊畫面要先把打者擺成擊球那一格。只挪前後左右，腳照樣踩在地上。
-# 對好之後再往本壘板那邊多站一點，見 BATTER_SHIFT_TOWARD_PLATE_M。
+# 呼叫前打擊畫面要先把打者擺成擊球那一格。只挪前後左右，腳照樣踩在地上。對好再往本壘板多站一點，見 BATTER_SHIFT_TOWARD_PLATE_M。
 func stand_batter_at_contact() -> void:
 	var contact_offset_m := (
 		_strike_zone.global_position
@@ -143,7 +143,7 @@ func show_ball_at(elapsed_sec: float, pitch_type: PitchPath.PitchType, target_ce
 	_ball.visible = _ball_shadow.visible and is_seen
 	_timing_ring.visible = is_seen
 	if is_seen:
-		_ball_tail.follow_ball(ball_position_m, _ball_frame.get_radius_m())
+		_ball_tail.follow_ball(ball_position_m, _ball_frame.get_radius_m(), pitch_type, progress)
 	else:
 		_ball_tail.clear()
 	_clone_balls.show_at(progress, pitch_type, _calc_ball_position_m.bind(target_cell))
@@ -201,8 +201,7 @@ func _has_scene_nodes() -> bool:
 	return true
 
 
-# 球從出手點飛向落點，比直線偏開幾格由 PitchPath 算。到最佳揮擊點那一刻球剛好在好球帶平面上、落在目標格，
-# 之後照同一條線穿過去。
+# 球從出手點飛向落點，比直線偏開幾格由 PitchPath 算。到最佳揮擊點那一刻剛好在好球帶平面上、落在目標格，之後照同一條線穿過去。
 func _calc_ball_position_m(
 	travel_fraction: float, offset_cells: Vector2, target_cell: int
 ) -> Vector3:
@@ -279,6 +278,7 @@ func _apply_toon_materials(model: Node3D, outline_material: ShaderMaterial) -> v
 func _apply_grass_material() -> void:
 	var grass_material := ShaderMaterial.new()
 	grass_material.shader = GRASS_SHADER
+	grass_material.set_shader_parameter(&"tuft_texture", GRASS_TUFTS)
 	var grass_surface_count := 0
 	for mesh_node in _stadium.find_children("*", "MeshInstance3D", true, false):
 		var mesh_instance := mesh_node as MeshInstance3D

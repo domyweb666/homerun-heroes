@@ -1,19 +1,18 @@
 class_name Celebration
 extends Node3D
-## 外野大看板和慶祝動畫：看板平常顯示這一輪的分數，上面一行小字輪流換；安打、全壘打時閃大字、
-## 噴彩帶、觀眾跳起來，全壘打再加煙火（Fireworks）。
+## 外野大看板和慶祝動畫：看板平常顯示這一輪的分數，上面一行小字輪流換；安打、全壘打時閃大字、噴彩帶、觀眾跳起來，全壘打再加煙火（Fireworks）。
 ## 只管演。打出什麼、幾分、最高分都由外面傳進來，這裡不判定、不記帳。
 
 # 全壘打連起來的那一刻發出去，大字、升級音效接這個。
 signal combo_hit(combo_count: int)
 
 # 從球飛出去那一刻算起的秒數。安打的慶祝要在投手動之前演完，所以要比 batting.gd 的 PREPARE_SEC 短。
+# 全壘打原本 2.1 秒，多米 2026-12-21：「節奏還是很拖」，縮到這麼短。
 const HIT_SEC: float = 0.4
-# 多米 2026-12-21：「節奏還是很拖」，全壘打從 2.1 秒縮到這麼短。
 const HOME_RUN_SEC: float = 1.25
 # 看板閃大字的時間佔整段慶祝的幾成，剩下的時間換回分數、跳一下。
 const MESSAGE_SHARE: float = 0.75
-# 打下天上的東西時大字停這麼久。球最晚飛 1.1 秒才碰到，再過約 0.7 秒投手就動了，字和分數跳一下要在那之前演完。
+# 牽制出局的大字停這麼久。
 const ANNOUNCE_SEC: float = 0.6
 # 沒列在這裡的結果（界外球、漏球）不慶祝。
 const BOARD_MESSAGES: Dictionary[TimingJudge.SwingResult, String] = {
@@ -23,14 +22,19 @@ const BOARD_MESSAGES: Dictionary[TimingJudge.SwingResult, String] = {
 }
 # 全壘打連發時看板改閃這一句，數字是連到第幾支。
 const COMBO_FORMAT: String = "%d 連轟！"
+# 牽制王抓到人時改閃這一句。往上抬幾個像素，才不會被畫面中間的「好球」「一壘安打」蓋住。
+const PICKOFF_TEXT: String = "牽制出局"
+const PICKOFF_RAISE_PX: float = 190.0
 # 分數上面那行小字，場景裡的 NoteTimer 每 2 秒換下一則。
 const NOTE_COMBO_FORMAT: String = "連轟 %d"
 const NOTE_BEST_FORMAT: String = "最高分 %d"
 const NOTE_BREAK_BEST_FORMAT: String = "還差 %d 分"
 const NOTE_PITCH_FORMAT: String = "第 %d 球"
-# 看板寬 24 公尺，大字最寬到這裡，字多的照比例縮小。
-const MESSAGE_MAX_WIDTH_M: float = 21.5
+# 看板寬 24 公尺，框再吃掉一點，看板上的字最寬到這裡，字多的照比例縮小。
+const BOARD_TEXT_MAX_WIDTH_M: float = 21.5
 const MESSAGE_MAX_PIXEL_SIZE: float = 0.021
+const SCORE_MAX_PIXEL_SIZE: float = 0.0275
+const NOTE_MAX_PIXEL_SIZE: float = 0.03
 # 一邊噴幾片彩帶。
 const CONFETTI_COUNTS: Dictionary[TimingJudge.SwingResult, int] = {
 	TimingJudge.SwingResult.SINGLE: 14,
@@ -64,15 +68,14 @@ const HOP_COUNT_PARAM: StringName = &"hop_count"
 const SHADER_PARAM_PATH: String = "shader_parameter/%s"
 
 var _tween: Tween = null
-# 大字和換回分數自己一條：打下天上的東西時要蓋過去，煙火和彩帶照演。
+# 大字和換回分數自己一條：牽制出局要蓋過去時，彩帶照演。
 var _board_tween: Tween = null
 var _blink_tween: Tween = null
 var _crowd_material: ShaderMaterial = null
-# 上一球有沒有讓分數變多，決定看板換回分數時要不要跳一下。
+# 上一球有沒有讓分數變多，決定看板換回分數時要不要跳一下。下面的第幾球是正要投的，0 是不顯示。
 var _is_score_raised: bool = false
 var _shown_score: int = 0
 var _best_score: int = 0
-# 正要投的是第幾球。0 是不顯示。
 var _pitch_number: int = 0
 var _combo_count: int = 0
 var _note_index: int = 0
@@ -114,6 +117,7 @@ func take_over_crowd(stadium: Node3D) -> void:
 			for hop_param: StringName in [HOP_ROWS_PARAM, HOP_COUNT_PARAM]:
 				_crowd_material.set_shader_parameter(hop_param, 0.0)
 			mesh_instance.set_surface_override_material(surface_index, _crowd_material)
+			_fireworks.take_over_lights(stadium, _crowd_material)
 			return
 	push_error("慶祝動畫：球場模型裡找不到觀眾席的材質，觀眾不會跳")
 
@@ -138,6 +142,7 @@ func start_round(best_score: int) -> void:
 	_pitch_number = 1
 	_combo_count = 0
 	show_score(0)
+	_fireworks.show_inning_sky(0)
 	stop()
 
 
@@ -147,22 +152,21 @@ func show_status(game_flow: GameFlow) -> void:
 	_pitch_number = 0 if is_round_over else game_flow.pitch_count + 1
 	_combo_count = game_flow.get_combo_count()
 	show_score(game_flow.score)
+	_fireworks.show_inning_sky(BossRules.calc_inning(game_flow.pitcher_order))
 
 
 func show_score(score: int) -> void:
 	_is_score_raised = score > _shown_score
 	_shown_score = score
 	_score_label.text = str(score)
+	_fit_to_board(_score_label, SCORE_MAX_PIXEL_SIZE)
 	_show_note()
 
 
-# 打下天上的東西：整塊看板閃這一句，正在閃的全壘打大字讓給它，閃完換回分數。
-func announce(message_text: String) -> void:
-	if message_text.is_empty():
-		push_error("慶祝動畫：看板要閃的字是空的，不閃")
-		return
-	_is_score_raised = true
-	_flash_board(message_text, ANNOUNCE_SEC, true)
+func show_pickoff(game_flow: GameFlow) -> void:
+	if game_flow.has_picked_off:
+		_flash_board(PICKOFF_TEXT, ANNOUNCE_SEC, true)
+		_message_label.offset.y = PICKOFF_RAISE_PX
 
 
 # combo_count 是全壘打連到第幾支（GameFlow.get_combo_count），沒連起來是 0。
@@ -213,6 +217,15 @@ func _show_next_note() -> void:
 func _show_note() -> void:
 	var notes := calc_notes(_shown_score, _best_score, _pitch_number, _combo_count)
 	_note_label.text = "" if notes.is_empty() else notes[_note_index % notes.size()]
+	_fit_to_board(_note_label, NOTE_MAX_PIXEL_SIZE)
+
+
+# 粗體字很寬，四位數的分數照原本的大小會壓到看板的框。
+func _fit_to_board(label: Label3D, max_pixel_size: float) -> void:
+	if label.text.is_empty():
+		return
+	var width_px := label.font.get_string_size(label.text, 0, -1, label.font_size).x
+	label.pixel_size = minf(max_pixel_size, BOARD_TEXT_MAX_WIDTH_M / width_px)
 
 
 # 大字閃完換回分數，有得分的話分數再跳一下。
@@ -221,9 +234,8 @@ func _flash_board(message_text: String, message_sec: float, is_board_flashing: b
 		_board_tween.kill()
 	_board_tween = _create_physics_tween().set_parallel()
 	_message_label.text = message_text
-	var font := _message_label.font
-	var width_px := font.get_string_size(message_text, 0, -1, _message_label.font_size).x
-	_message_label.pixel_size = minf(MESSAGE_MAX_PIXEL_SIZE, MESSAGE_MAX_WIDTH_M / width_px)
+	_message_label.offset.y = 0.0
+	_fit_to_board(_message_label, MESSAGE_MAX_PIXEL_SIZE)
 	_show_message(true)
 	_pop(_message_label, MESSAGE_POP_START_SCALE, 0.0)
 	_blink_tween = _create_physics_tween().set_loops()

@@ -18,6 +18,8 @@ var _walked_points_m: PackedVector3Array = PackedVector3Array()
 var _tail_points_m: PackedVector3Array = PackedVector3Array()
 var _tail_material: ShaderMaterial = null
 
+@onready var _rocket_flame: RocketFlame = $RocketFlame
+
 
 func _ready() -> void:
 	_tail_material = material_override as ShaderMaterial
@@ -29,7 +31,13 @@ func _ready() -> void:
 
 
 # 每一步呼叫一次，球多大尾巴靠球那頭就多寬。clear 之後的第一次只有一個點，尾巴長度是 0，不會拉到上一球的位置。
-func follow_ball(ball_position_m: Vector3, ball_radius_m: float) -> void:
+# 球種和時間的幾成只拿來決定要不要噴火；分身的假球不會是火箭球，不用傳。
+func follow_ball(
+	ball_position_m: Vector3,
+	ball_radius_m: float,
+	pitch_type: PitchPath.PitchType = PitchPath.PitchType.FASTBALL,
+	progress: float = 0.0
+) -> void:
 	if _tail_material == null:
 		return
 	if not ball_position_m.is_finite():
@@ -44,6 +52,7 @@ func follow_ball(ball_position_m: Vector3, ball_radius_m: float) -> void:
 	_fill_tail_points(tail_length_m)
 	_tail_material.set_shader_parameter(POINTS_PARAM, _tail_points_m)
 	_tail_material.set_shader_parameter(HEAD_WIDTH_PARAM, ball_radius_m)
+	_rocket_flame.burn(ball_position_m, _tail_points_m[-1], ball_radius_m, pitch_type, progress)
 
 
 func clear() -> void:

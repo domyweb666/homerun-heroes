@@ -8,10 +8,8 @@ MSG="${1:?要寫這版改了什麼}"
 TAG="${2:-}"
 KEY=.secrets/audio.key
 KEEP=(.github .gitattributes .gitignore addons features export_presets.cfg project.godot tools/ios)
-# 遊戲已經不用的舊圖和舊模型，加上寫著本機路徑的出處表，不放出去也就不會打包進去
-SKIP=(batter.glb pitcher.glb batter_barbarian_texture.png batter_swing_gpt.png pitcher_throw_gpt.png
-  batter_pitcher_basecolor.png batter_batter_a_rigged_basecolor.jpg pitcher_pitcher_basecolor.jpg
-  lpc_credits.txt sound_credits.txt)
+# 寫著本機路徑的出處表，不放出去也就不會打包進去
+SKIP=(lpc_credits.txt sound_credits.txt)
 AUDIO_RE='\.(ogg|wav|mp3|flac)$'
 
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "還有沒提交的修改，先提交再發布"; exit 1; }

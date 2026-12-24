@@ -263,7 +263,7 @@ func _calc_expected_result(offset_sec: float, duration_sec: float) -> TimingJudg
 # 用遊戲實際的節拍去掃一整球。測試自己用秒數算窗口，不借用被測的算式來對答案。
 func _test_tick_scan(pitch_type: PitchPath.PitchType) -> void:
 	var tick_sec := 1.0 / Engine.physics_ticks_per_second
-	var duration_sec := PitchPath.get_duration_sec(pitch_type)
+	var duration_sec := PitchSpeed.get_duration_sec(pitch_type)
 	var sweet_sec := TimingJudge.SWEET_SPOT_PROGRESS * duration_sec
 	var mismatch_count := 0
 	var ring_mismatch_count := 0

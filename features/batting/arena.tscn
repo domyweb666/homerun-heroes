@@ -10,7 +10,7 @@
 [sub_resource type="StyleBoxEmpty" id="Empty"]
 
 [sub_resource type="StyleBoxFlat" id="DimLight"]
-bg_color = Color(0.02, 0.016, 0.06, 0.5)
+bg_color = Color(0.02, 0.016, 0.06, 0.12)
 
 [sub_resource type="AtlasTexture" id="PitcherFace"]
 atlas = ExtResource("faces")
@@ -115,7 +115,7 @@ vertical_alignment = 1
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
-offset_left = 372.0
+offset_left = 280.0
 offset_top = 132.0
 offset_right = 1034.0
 offset_bottom = 186.0
@@ -216,19 +216,19 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.3, 0, 0.05, 0.5)
+color = Color(0.3, 0, 0.05, 0.12)
 
 [node name="IntroCard" type="Control" parent="Intro"]
 unique_name_in_owner = true
 layout_mode = 1
 anchor_left = 0.5
-anchor_top = 0
+anchor_top = 0.824
 anchor_right = 0.5
-anchor_bottom = 0
+anchor_bottom = 0.824
 offset_left = -540.0
-offset_top = 480.0
+offset_top = -328.0
 offset_right = 540.0
-offset_bottom = 1120.0
+offset_bottom = 312.0
 mouse_filter = 2
 pivot_offset = Vector2(540, 300)
 
@@ -308,6 +308,7 @@ rotation = -0.05
 [node name="SignatureLabel" type="Label" parent="Intro/IntroCard"]
 unique_name_in_owner = true
 layout_mode = 0
+custom_minimum_size = Vector2(590, 0)
 offset_left = 480.0
 offset_top = 424.0
 offset_right = 1070.0

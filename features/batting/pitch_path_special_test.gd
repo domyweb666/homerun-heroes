@@ -1,26 +1,37 @@
 extends SceneTree
-## PitchPath 五種特殊球的測試：第幾球出現、怎麼飛、什麼時候看不見、分身在哪。不開視窗就能跑。
+## PitchPath 五種特殊球的測試：哪一位投手會投（BossRules）、怎麼飛、什麼時候看不見、分身在哪。不開視窗就能跑。
 ##
 ## 執行：Godot --headless --path . --script res://features/batting/pitch_path_special_test.gd
 ## 有任何一條沒過，結束碼是 1。
 
-# 每位投手的招牌球，照上場順序，第七位起從第二位重新輪。測試自己寫一份，不借用被測模組的常數來對答案。
-const SIGNATURES: Array[PitchPath.PitchType] = [
+# 前 12 位加無盡前 6 位的招牌球，照上場順序。王牌沒有招牌球，寫 BOSS。
+# 測試自己寫一份，不借用被測模組的常數來對答案。
+const BOSS: int = -1
+const SIGNATURES: Array[int] = [
+	PitchPath.PitchType.FASTBALL,
 	PitchPath.PitchType.CHANGEUP,
+	BOSS,
 	PitchPath.PitchType.KNUCKLEBALL,
 	PitchPath.PitchType.SPIRAL_BALL,
+	BOSS,
 	PitchPath.PitchType.CLONE_BALL,
 	PitchPath.PitchType.STOP_BALL,
+	BOSS,
 	PitchPath.PitchType.HIDDEN_BALL,
 	PitchPath.PitchType.KNUCKLEBALL,
+	BOSS,
 	PitchPath.PitchType.SPIRAL_BALL,
+	PitchPath.PitchType.CLONE_BALL,
+	BOSS,
+	PitchPath.PitchType.STOP_BALL,
+	PitchPath.PitchType.HIDDEN_BALL,
+	BOSS,
 ]
-# 除了招牌球，每位投手另外會從前幾種球裡平均抽：四種普通球，加上前面的投手投過的特殊球。
-const MIXED_TYPE_COUNTS: Array[int] = [4, 4, 5, 6, 7, 8, 9, 9]
+# 每位投手會投前幾種球：四種普通球，加上前面的投手投過的特殊球。招牌球另外算。
+const MIXED_TYPE_COUNTS: Array[int] = [4, 4, 4, 4, 5, 6, 6, 7, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9]
+const TERMINATOR_ROLL_COUNT: int = 2000
 const NORMAL_TYPE_COUNT: int = 4
 const ALL_TYPE_COUNT: int = 9
-# 4 到 9 種球都整除得了，每種被抽到幾次才比得出機會一樣不一樣。
-const ROLL_COUNT: int = 5040
 const SWEET_SPOT: float = 0.8
 const STEP_COUNT: int = 1000
 const STEP: float = 1.0 / STEP_COUNT
@@ -39,6 +50,7 @@ var _failure_count: int = 0
 func _initialize() -> void:
 	_test_special_flags()
 	_test_signatures()
+	_test_terminator_rolls()
 	_test_smooth_path(PitchPath.PitchType.KNUCKLEBALL)
 	_test_smooth_path(PitchPath.PitchType.SPIRAL_BALL)
 	_test_knuckleball_and_spiral()
@@ -69,40 +81,38 @@ func _test_special_flags() -> void:
 		)
 
 
-# 每位投手第一球必投招牌球；之後一半是招牌球，另一半從會的球裡平均抽，還沒遇過的特殊球一次都抽不到。
+# 會投的是普通球、前面的人投過的特殊球，和自己的招牌球。還沒遇過的特殊球不在裡面。第一球必投招牌球。
 func _test_signatures() -> void:
 	for pitcher_order in SIGNATURES.size():
 		var signature_type := SIGNATURES[pitcher_order]
-		var first_counts := _count_types(pitcher_order, true)
-		_check(
-			first_counts[signature_type] == ROLL_COUNT,
-			"第 %d 位投手第一球一定投球種 %d" % [pitcher_order + 1, signature_type]
-		)
-		var type_counts := _count_types(pitcher_order, false)
-		var mixed_count := MIXED_TYPE_COUNTS[pitcher_order]
-		var is_fair := true
-		for pitch_type in ALL_TYPE_COUNT:
-			var expected := (
-				floori(ROLL_COUNT * 0.5 / mixed_count) if pitch_type < mixed_count else 0
-			)
-			if pitch_type == signature_type:
-				expected += floori(ROLL_COUNT * 0.5)
-			is_fair = is_fair and type_counts[pitch_type] == expected
-		_check(is_fair, "第 %d 位投手一半招牌球，其餘從前 %d 種平均抽" % [pitcher_order + 1, mixed_count])
-	_check(
-		PitchPath.is_valid_pitch_type(PitchPath.calc_pitch_type(randi(), 99, false)),
-		"Godot 亂數擲出來的大數字也換得到球種"
+		var title := "第 %d 位" % (pitcher_order + 1)
+		# 拿沒有招牌球的冠軍來看會的球有幾種，別的王牌在 boss_rules_test.gd。
+		var is_boss := signature_type == BOSS
+		var rule := BossRules.Boss.CHAMPION if is_boss else BossRules.Boss.NONE
+		var expected: Array = range(MIXED_TYPE_COUNTS[pitcher_order])
+		if not is_boss and not expected.has(signature_type):
+			expected.append(signature_type)
+		var known_types := Array(BossRules.find_known_types(rule, pitcher_order))
+		_check(known_types == expected, title + "會的球對")
+		var has_signature := BossRules.has_signature(rule, pitcher_order)
+		_check(has_signature == (not is_boss and pitcher_order > 0), title + "有沒有招牌球對")
+		if not is_boss:
+			var first_type := PitchBrain.new().pick_pitch_type(rule, pitcher_order, false, randi())
+			_check(first_type == signature_type, title + "第一球投球種 %d" % signature_type)
+
+
+func _test_terminator_rolls() -> void:
+	var seen_types: Dictionary[PitchPath.PitchType, bool] = {}
+	var brain := PitchBrain.new()
+	for _roll in TERMINATOR_ROLL_COUNT:
+		var pitch_type := brain.pick_pitch_type(BossRules.Boss.NONE, 0, false, randi())
+		brain.record_ball(0, pitch_type, TimingJudge.SwingResult.FOUL)
+		seen_types[pitch_type] = true
+	var has_only_normal := seen_types.keys().all(
+		func(pitch_type: PitchPath.PitchType) -> bool: return pitch_type < NORMAL_TYPE_COUNT
 	)
-
-
-func _count_types(pitcher_order: int, is_first: bool) -> Array[int]:
-	var type_counts: Array[int] = []
-	type_counts.resize(ALL_TYPE_COUNT)
-	type_counts.fill(0)
-	var half_count := floori(ROLL_COUNT * 0.5)
-	for pitch_roll in range(-half_count, half_count):
-		type_counts[PitchPath.calc_pitch_type(pitch_roll, pitcher_order, is_first)] += 1
-	return type_counts
+	_check(has_only_normal, "終結者 2000 個亂數沒有抽到特殊球")
+	_check(seen_types.size() == NORMAL_TYPE_COUNT, "終結者四種普通球都抽得到")
 
 
 func _calc_break(travel_fraction: float, pitch_type: PitchPath.PitchType) -> Vector2:

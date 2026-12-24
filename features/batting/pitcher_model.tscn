@@ -6,7 +6,7 @@
 
 [node name="AnimationPlayer" parent="."]
 next/throw = &"idle"
-blend_times = [&"idle", &"throw", 0.1, &"throw", &"idle", 0.3]
+blend_times = [&"throw", &"idle", 0.3]
 
 [node name="ReleaseAttachment" type="BoneAttachment3D" parent="Armature/Skeleton3D"]
 bone_name = "mixamorig_LeftHand"

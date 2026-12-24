@@ -7,9 +7,13 @@
 [ext_resource type="FontFile" path="res://features/batting/game_font.ttf" id="5_game_font"]
 [ext_resource type="FontFile" path="res://features/batting/word_font.ttf" id="6_word_font"]
 
-[sub_resource type="FontVariation" id="FontVariation_board"]
+[sub_resource type="FontVariation" id="FontVariation_bold"]
 base_font = ExtResource("5_game_font")
-variation_embolden = 0.35
+variation_embolden = 0.7
+
+[sub_resource type="FontVariation" id="FontVariation_board"]
+fallbacks = Array[Font]([SubResource("FontVariation_bold")])
+base_font = ExtResource("6_word_font")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_board_flash"]
 shading_mode = 0
@@ -51,23 +55,23 @@ mesh = SubResource("QuadMesh_board_flash")
 unique_name_in_owner = true
 position = Vector3(0, -1, 0.2)
 pixel_size = 0.0275
-modulate = Color(1, 0.92, 0.3, 1)
-outline_modulate = Color(0.05, 0.05, 0.08, 1)
+modulate = Color(1, 0.913725, 0.65098, 1)
+outline_modulate = Color(0.01961, 0.01569, 0.05882, 1)
 text = "0"
 font = SubResource("FontVariation_board")
 font_size = 256
-outline_size = 24
+outline_size = 41
 
 [node name="BoardNote" type="Label3D" parent="Board"]
 unique_name_in_owner = true
-position = Vector3(0, 3.6, 0.2)
-pixel_size = 0.0235
-modulate = Color(0.8, 0.95, 1, 1)
-outline_modulate = Color(0.05, 0.05, 0.08, 1)
+position = Vector3(0, 3.45, 0.2)
+pixel_size = 0.03
+modulate = Color(1, 0.913725, 0.65098, 1)
+outline_modulate = Color(0.01961, 0.01569, 0.05882, 1)
 text = "第 1 球"
 font = SubResource("FontVariation_board")
 font_size = 128
-outline_size = 12
+outline_size = 20
 
 [node name="BoardMessage" type="Label3D" parent="Board"]
 unique_name_in_owner = true

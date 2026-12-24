@@ -48,8 +48,11 @@ const KEY_FORMAT: String = "format"
 # 無限模式時代的最高分。那時一分是跑回來一人，跟現在的分數不能比，只原封不動留著。
 const KEY_OLD_BEST: String = "best_score"
 # 下面兩個是 2026-12-23 加的，更早的存檔沒有，當成 0。
+# 分數乘倍率時代的擂台最高分，跟比分制的不能比，一樣只原封不動留著。
 const KEY_ARENA_BEST: String = "arena_best_score"
 const KEY_FARTHEST: String = "farthest_pitcher"
+# 比分制的最高分，2026-12-24 加的，更早的存檔沒有，當成 0。
+const KEY_RUNS_BEST: String = "runs_best_score"
 const KEY_ACHIEVEMENTS: String = "achievements"
 # 存檔裡寫名字，不寫 enum 的號碼：以後調換順序，舊存檔才不會對到別的成就。這些名字定了就不能改。
 const ACHIEVEMENT_KEYS: Dictionary[Achievement, String] = {
@@ -86,15 +89,18 @@ const ACHIEVEMENT_KEYS: Dictionary[Achievement, String] = {
 	Achievement.FIVE_THOUSAND_HIT: "five_thousand_hit",
 	Achievement.SAVER: "saver",
 }
-# 超過這些數字只可能是檔案被改過。無限模式一球最多 4 分；擂台高手一輪大約五萬分、打到二十位上下。
+# 超過這些數字只可能是檔案被改過。無限模式一球最多 4 分；乘倍率的高手一輪大約五萬分；
+# 比分制一位投手幾十分，打到二十位上下，一輪幾百分。
 const OLD_BEST_MAX: int = 1000000
 const ARENA_BEST_MAX: int = 1000000000
+const RUNS_BEST_MAX: int = 100000
 const FARTHEST_MAX: int = 1000
 const PROBLEM_BROKEN: String = "存檔壞掉了，最高分和成就從頭算"
 const PROBLEM_WRITE: String = "存檔寫不進去，關掉遊戲後這次的紀錄會不見"
 
 var _save_path: String = SAVE_PATH
 var _old_best_score: int = 0
+var _old_arena_best_score: int = 0
 var _best_score: int = 0
 var _farthest_pitcher: int = 0
 var _achievements: Array[Achievement] = []
@@ -142,7 +148,7 @@ func submit_round(score: int, reached_pitcher: int, reached: Array[Achievement])
 	report.previous_best = _best_score
 	report.best_score = _best_score
 	report.farthest_pitcher = _farthest_pitcher
-	if not _is_count(float(score), ARENA_BEST_MAX):
+	if not _is_count(float(score), RUNS_BEST_MAX):
 		push_error("存檔：分數 %d 不合理，這一輪不存" % score)
 		return report
 	if not _is_count(float(reached_pitcher), FARTHEST_MAX):
@@ -188,7 +194,8 @@ func _load_progress() -> void:
 		_mark_broken("內容不對")
 		return
 	_old_best_score = int(saved[KEY_OLD_BEST])
-	_best_score = int(saved.get(KEY_ARENA_BEST, 0.0))
+	_old_arena_best_score = int(saved.get(KEY_ARENA_BEST, 0.0))
+	_best_score = int(saved.get(KEY_RUNS_BEST, 0.0))
 	_farthest_pitcher = int(saved.get(KEY_FARTHEST, 0.0))
 	for achievement: Achievement in ACHIEVEMENT_KEYS:
 		if saved[KEY_ACHIEVEMENTS].has(ACHIEVEMENT_KEYS[achievement]):
@@ -203,15 +210,19 @@ func _is_valid_progress(saved: Dictionary) -> bool:
 	return (
 		saved.get(KEY_ACHIEVEMENTS) is Array
 		and _is_saved_count(saved, KEY_OLD_BEST, OLD_BEST_MAX)
-		and (
-			not saved.has(KEY_ARENA_BEST) or _is_saved_count(saved, KEY_ARENA_BEST, ARENA_BEST_MAX)
-		)
-		and (not saved.has(KEY_FARTHEST) or _is_saved_count(saved, KEY_FARTHEST, FARTHEST_MAX))
+		and _is_optional_count(saved, KEY_ARENA_BEST, ARENA_BEST_MAX)
+		and _is_optional_count(saved, KEY_RUNS_BEST, RUNS_BEST_MAX)
+		and _is_optional_count(saved, KEY_FARTHEST, FARTHEST_MAX)
 	)
 
 
 func _is_saved_count(saved: Dictionary, key: String, max_count: int) -> bool:
 	return saved.get(key) is float and _is_count(saved[key], max_count)
+
+
+# 後來才加的欄位，舊存檔沒有不算壞。
+func _is_optional_count(saved: Dictionary, key: String, max_count: int) -> bool:
+	return not saved.has(key) or _is_saved_count(saved, key, max_count)
 
 
 # 0 到上限之間的整數。
@@ -237,7 +248,8 @@ func _write_progress() -> bool:
 	var saved := {
 		KEY_FORMAT: FORMAT_VERSION,
 		KEY_OLD_BEST: _old_best_score,
-		KEY_ARENA_BEST: _best_score,
+		KEY_ARENA_BEST: _old_arena_best_score,
+		KEY_RUNS_BEST: _best_score,
 		KEY_FARTHEST: _farthest_pitcher,
 		KEY_ACHIEVEMENTS: achievement_keys,
 	}

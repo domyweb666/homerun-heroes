@@ -1,28 +1,30 @@
 class_name CardFace
 extends Control
 ## 一張卡的樣子：種類顏色的外框和底紋、圖示、特別大的數字、名字、效果。商店、手上、打擊中三種大小都畫這一份。
-## 只管畫。名字和效果從 CardDeck 讀，大數字也是從效果文字裡抓出來的，改了數值不用回來改這裡。
+## 只管畫。名字、效果、大字從 CardText 讀，多幾分從 CardDeck 讀，改了數值不用回來改這裡。
 
 # FULL 是商店架上的大卡，MINI 是商店裡手上的卡，CHIP 是打擊時上方的小牌。
 enum Layout { FULL, MINI, CHIP }
 
 const ICONS: Texture2D = preload("res://features/batting/card_icons.svg")
 const SKIN: Texture2D = preload("res://features/batting/ui_skin.svg")
-# 圖集一格多大、一列幾格。前七列是圖示，照 CardDeck.Card 的順序排；第八列是底紋，照 CardDeck.Kind 排。
+# 圖集一格多大、一列幾格。前五列是圖示，照 CardDeck.Card 的順序排；最後一列是底紋，照 CardDeck.Kind 排。
 const CELL_PX: float = 256.0
 const ICON_COLUMNS: int = 4
-const PATTERN_ROW: int = 7
+const PATTERN_ROW: int = 5
+const KIND_COLORS: Dictionary[CardDeck.Kind, Color] = {
+	CardDeck.Kind.SCORE: Color("3d8bff"),
+	CardDeck.Kind.RUNNER: Color("ff9412"),
+	CardDeck.Kind.PITCH: Color("33c93a"),
+	CardDeck.Kind.MONEY: Color("ff4fa3"),
+}
 const FRAME_REGION: Rect2 = Rect2(388, 260, 120, 120)
 const PLATE_REGION: Rect2 = Rect2(516, 388, 120, 120)
 const PAPER_REGION: Rect2 = Rect2(260, 260, 120, 120)
 const FRAME_MARGIN_PX: float = 34.0
 const INK_COLOR: Color = Color("05040f")
 const NUMBER_COLOR: Color = Color("ffd91a")
-# 數字先找「+3」「×2.5」，沒有再找「25 分」。兩種都沒有的是每次不一樣，寫問號。
-const FACTOR_PATTERN: String = "[+×]\\s*[0-9.]+"
-const POINTS_PATTERN: String = "([0-9]+)\\s*分"
-const POINTS_FORMAT: String = "+%s"
-const VARIED_TEXT: String = "+？"
+const SCORE_BADGE_FORMAT: String = "+%d"
 # 小字的邊要細一點，筆畫才不會糊在一起。
 const OUTLINE_EM: float = 0.3
 const SMALL_OUTLINE_EM: float = 0.2
@@ -58,11 +60,16 @@ const SEALED_TEXT: String = "封"
 const SEALED_SIZE_PX: int = 84
 const SEALED_COLOR: Color = Color("ff5c4d")
 const SEALED_SHADE_COLOR: Color = Color(0.0, 0.0, 0.0, 0.7)
+# 發動時從這麼大、這麼亮回到原樣。
+const FLASH_START_SCALE: float = 1.3
+const FLASH_COLOR: Color = Color(2.2, 2.2, 2.2)
+const FLASH_SEC: float = 0.45
 
 @export var layout: Layout = Layout.FULL
 
 var _card: CardDeck.Card = CardDeck.Card.LEADOFF
 var _is_sealed: bool = false
+var _flash_tween: Tween = null
 
 
 # 換卡才重畫。
@@ -81,16 +88,23 @@ func show_sealed(is_sealed: bool) -> void:
 	queue_redraw()
 
 
-# 卡片上那個最大的數字。
-static func get_number_text(card: CardDeck.Card) -> String:
-	var effect_text := CardText.EFFECTS[card]
-	var factor_match := RegEx.create_from_string(FACTOR_PATTERN).search(effect_text)
-	if factor_match != null:
-		return factor_match.get_string().replace(" ", "")
-	var points_match := RegEx.create_from_string(POINTS_PATTERN).search(effect_text)
-	if points_match != null:
-		return POINTS_FORMAT % points_match.get_string(1)
-	return VARIED_TEXT
+# 卡片上最大的那幾個字：會多得分的寫「+幾」，其他的寫幫了什麼。
+static func get_badge_text(card: CardDeck.Card) -> String:
+	if CardDeck.SCORE_BONUSES.has(card):
+		return SCORE_BADGE_FORMAT % CardDeck.SCORE_BONUSES[card]
+	return CardText.BADGES[card]
+
+
+# 這一球發動了：原地亮一下、彈一下，不另外跳東西出來。
+func flash() -> void:
+	if _flash_tween != null:
+		_flash_tween.kill()
+	pivot_offset = size * 0.5
+	_flash_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_parallel()
+	_flash_tween.tween_property(self, "modulate", Color.WHITE, FLASH_SEC).from(FLASH_COLOR)
+	var pop_tween := _flash_tween.tween_property(self, "scale", Vector2.ONE, FLASH_SEC)
+	pop_tween.from(Vector2.ONE * FLASH_START_SCALE)
+	pop_tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _draw() -> void:
@@ -110,7 +124,7 @@ func _draw_full() -> void:
 	_draw_icon(FULL_ICON)
 	_draw_line(poster, CardText.NAMES[_card], FULL_NAME, NAME_SIZE_PX, Color.WHITE)
 	_draw_piece(PAPER_REGION, FULL_PAPER, Color.WHITE)
-	_draw_line(poster, get_number_text(_card), FULL_NUMBER, NUMBER_SIZE_PX, NUMBER_COLOR)
+	_draw_line(poster, get_badge_text(_card), FULL_NUMBER, NUMBER_SIZE_PX, NUMBER_COLOR)
 	_draw_effect()
 	var kind_name := Shop.KIND_NAMES[CardDeck.CARD_KINDS[_card]]
 	_draw_line(poster, kind_name, FULL_KIND, KIND_SIZE_PX, _get_kind_color())
@@ -121,7 +135,7 @@ func _draw_mini() -> void:
 	_draw_piece(FRAME_REGION, Rect2(Vector2.ZERO, size), _get_kind_color())
 	_draw_pattern(MINI_ART)
 	_draw_icon(MINI_ICON)
-	_draw_line(poster, get_number_text(_card), MINI_NUMBER, MINI_NUMBER_SIZE_PX, NUMBER_COLOR)
+	_draw_line(poster, get_badge_text(_card), MINI_NUMBER, MINI_NUMBER_SIZE_PX, NUMBER_COLOR)
 	_draw_line(poster, CardText.NAMES[_card], MINI_NAME, MINI_NAME_SIZE_PX, Color.WHITE)
 
 
@@ -207,7 +221,7 @@ func _draw_icon(box: Rect2) -> void:
 
 
 func _get_kind_color() -> Color:
-	return Arena.KIND_COLORS[CardDeck.CARD_KINDS[_card]]
+	return KIND_COLORS[CardDeck.CARD_KINDS[_card]]
 
 
 func _get_poster_font() -> Font:

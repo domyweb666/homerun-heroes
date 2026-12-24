@@ -5,8 +5,8 @@
 [ext_resource type="Script" path="res://features/batting/batting_camera.gd" id="3_camera"]
 [ext_resource type="PackedScene" path="res://features/batting/batting_hud.tscn" id="4_hud"]
 [ext_resource type="PackedScene" path="res://features/batting/stadium.glb" id="5_stadium"]
-[ext_resource type="PackedScene" path="res://features/batting/batter_sprite.tscn" id="6_batter"]
-[ext_resource type="PackedScene" path="res://features/batting/pitcher_sprite.tscn" id="11_pitcher_sprite"]
+[ext_resource type="PackedScene" path="res://features/batting/batter_model.tscn" id="6_batter"]
+[ext_resource type="PackedScene" path="res://features/batting/pitcher_model.tscn" id="11_pitcher"]
 [ext_resource type="Shader" path="res://features/batting/timing_ring.gdshader" id="8_ring_shader"]
 [ext_resource type="PackedScene" path="res://features/batting/hit_effects.tscn" id="9_hit_effects"]
 [ext_resource type="Texture2D" path="res://features/batting/ball_seams.png" id="12_ball_seams"]
@@ -17,31 +17,40 @@
 [ext_resource type="PackedScene" path="res://features/batting/batting_sound.tscn" id="17_sound"]
 [ext_resource type="PackedScene" path="res://features/batting/clone_balls.tscn" id="18_clone_balls"]
 [ext_resource type="PackedScene" path="res://features/batting/combo_show.tscn" id="20_combo_show"]
-[ext_resource type="PackedScene" path="res://features/batting/sky_targets.tscn" id="21_sky_targets"]
-[ext_resource type="PackedScene" path="res://features/batting/grain_switch.tscn" id="22_grain_switch"]
-[ext_resource type="PackedScene" path="res://features/batting/batter_switch.tscn" id="23_batter_switch"]
 [ext_resource type="PackedScene" path="res://features/batting/hit_flight.tscn" id="24_hit_flight"]
 [ext_resource type="PackedScene" path="res://features/batting/arena.tscn" id="25_arena"]
 [ext_resource type="PackedScene" path="res://features/batting/shop.tscn" id="26_shop"]
+[ext_resource type="Shader" path="res://features/batting/night_sky.gdshader" id="27_night_sky_shader"]
+[ext_resource type="Texture2D" path="res://features/batting/night_sky.png" id="28_night_sky"]
+[ext_resource type="PackedScene" path="res://features/batting/alien_model.tscn" id="29_alien"]
+[ext_resource type="PackedScene" path="res://features/batting/entrance_show.tscn" id="30_entrance_show"]
+[ext_resource type="PackedScene" path="res://features/batting/night_backdrop.glb" id="31_backdrop"]
+[ext_resource type="Material" path="res://features/batting/night_backdrop.tres" id="32_backdrop"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tap_area"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_night"]
-sky_top_color = Color(0.0392157, 0.0313725, 0.14902, 1)
-sky_horizon_color = Color(0.184314, 0.129412, 0.533333, 1)
-sky_curve = 0.2
-ground_bottom_color = Color(0.0196078, 0.0156863, 0.0588235, 1)
-ground_horizon_color = Color(0.184314, 0.129412, 0.533333, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_night"]
+shader = ExtResource("27_night_sky_shader")
+shader_parameter/top_color = Color(0.0235294, 0.0392157, 0.133333, 1)
+shader_parameter/horizon_color = Color(0.133333, 0.188235, 0.478431, 1)
+shader_parameter/curve = 0.2
+shader_parameter/ground_color = Color(0.0533333, 0.0752941, 0.191373, 1)
+shader_parameter/ground_curve = 0.02
+shader_parameter/stars = ExtResource("28_night_sky")
 
 [sub_resource type="Sky" id="Sky_night"]
-sky_material = SubResource("ProceduralSkyMaterial_night")
+sky_material = SubResource("ShaderMaterial_night")
 
 [sub_resource type="Environment" id="Environment_night"]
 background_mode = 2
 sky = SubResource("Sky_night")
 ambient_light_source = 2
-ambient_light_color = Color(0.627451, 0.635294, 0.752941, 1)
+ambient_light_color = Color(0.596078, 0.643137, 0.8, 1)
 ambient_light_energy = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dirt_details"]
+vertex_color_use_as_albedo = true
+roughness = 1.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ball"]
 albedo_color = Color(1, 1, 1, 1)
@@ -144,9 +153,16 @@ script = ExtResource("2_field_view")
 [node name="NightSky" type="WorldEnvironment" parent="FieldView"]
 environment = SubResource("Environment_night")
 
+[node name="NightBackdrop" parent="FieldView" instance=ExtResource("31_backdrop")]
+
+[node name="Scenery" parent="FieldView/NightBackdrop" index="0"]
+material_override = ExtResource("32_backdrop")
+cast_shadow = 0
+gi_mode = 0
+
 [node name="StadiumLight" type="DirectionalLight3D" parent="FieldView"]
 rotation_degrees = Vector3(-52, 28, 0)
-light_color = Color(1, 1, 1, 1)
+light_color = Color(1, 0.956863, 0.878431, 1)
 light_energy = 1.1
 shadow_enabled = true
 directional_shadow_mode = 0
@@ -161,7 +177,11 @@ script = ExtResource("3_camera")
 [node name="Stadium" parent="FieldView" instance=ExtResource("5_stadium")]
 unique_name_in_owner = true
 
-[node name="Pitcher" parent="FieldView" instance=ExtResource("11_pitcher_sprite")]
+[node name="DirtDetails" parent="FieldView/Stadium" index="2"]
+material_override = SubResource("StandardMaterial3D_dirt_details")
+cast_shadow = 0
+
+[node name="Pitcher" parent="FieldView" instance=ExtResource("11_pitcher")]
 unique_name_in_owner = true
 position = Vector3(0, 0.25, -17.6)
 scale = Vector3(1.5, 1.5, 1.5)
@@ -173,13 +193,13 @@ position = Vector3(-1, 0, 0.3)
 [node name="Fielders" type="Node3D" parent="FieldView"]
 unique_name_in_owner = true
 
-[node name="FielderLeft" parent="FieldView/Fielders" instance=ExtResource("11_pitcher_sprite")]
+[node name="FielderLeft" parent="FieldView/Fielders" instance=ExtResource("29_alien")]
 position = Vector3(-6.5, 0, -30)
 
-[node name="FielderCenter" parent="FieldView/Fielders" instance=ExtResource("11_pitcher_sprite")]
+[node name="FielderCenter" parent="FieldView/Fielders" instance=ExtResource("29_alien")]
 position = Vector3(-5, 0, -75)
 
-[node name="FielderRight" parent="FieldView/Fielders" instance=ExtResource("11_pitcher_sprite")]
+[node name="FielderRight" parent="FieldView/Fielders" instance=ExtResource("29_alien")]
 position = Vector3(2.5, 0, -31)
 
 [node name="BallShadow" type="MeshInstance3D" parent="FieldView"]
@@ -282,12 +302,11 @@ autoplay = &"spin"
 [node name="HitEffects" parent="FieldView" instance=ExtResource("9_hit_effects")]
 unique_name_in_owner = true
 
-[node name="HitFlight" parent="FieldView" instance=ExtResource("24_hit_flight")]
+[node name="EntranceShow" parent="FieldView" instance=ExtResource("30_entrance_show")]
 unique_name_in_owner = true
 
-[node name="SkyTargets" parent="FieldView" instance=ExtResource("21_sky_targets")]
+[node name="HitFlight" parent="FieldView" instance=ExtResource("24_hit_flight")]
 unique_name_in_owner = true
-position = Vector3(0, 0, -160)
 
 [node name="Celebration" parent="FieldView" instance=ExtResource("14_celebration")]
 unique_name_in_owner = true
@@ -315,12 +334,6 @@ theme_override_styles/pressed = SubResource("StyleBoxEmpty_tap_area")
 theme_override_styles/normal = SubResource("StyleBoxEmpty_tap_area")
 flat = true
 
-[node name="GrainSwitch" parent="." instance=ExtResource("22_grain_switch")]
-layout_mode = 1
-
-[node name="BatterSwitch" parent="." instance=ExtResource("23_batter_switch")]
-layout_mode = 1
-
 [node name="Arena" parent="." instance=ExtResource("25_arena")]
 unique_name_in_owner = true
 layout_mode = 1
@@ -345,7 +358,8 @@ one_shot = true
 
 [connection signal="combo_hit" from="FieldView/Celebration" to="ComboShow" method="play"]
 [connection signal="combo_hit" from="FieldView/Celebration" to="Sound" method="play_combo_voice"]
-[connection signal="home_run_flew_out" from="FieldView/HitFlight" to="FieldView/SkyTargets" method="watch_ball"]
-[connection signal="retry_pressed" from="Hud" to="FieldView/SkyTargets" method="clear_targets"]
-[connection signal="target_hit" from="FieldView/SkyTargets" to="." method="_on_sky_targets_target_hit"]
+[connection signal="round_over_opened" from="Hud" to="Sound" method="fade_music_out"]
 [connection signal="tapped" from="Shop" to="Sound" method="play" binds= [14]]
+
+[editable path="FieldView/NightBackdrop"]
+[editable path="FieldView/Stadium"]

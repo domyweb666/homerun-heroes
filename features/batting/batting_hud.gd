@@ -7,6 +7,8 @@ extends Control
 
 signal retry_pressed
 signal endless_pressed
+# 打擊音樂要在這時候淡掉，不然會跟結算頁的音樂疊在一起。
+signal round_over_opened
 
 const NO_SWING_TEXT: String = "好球"
 const RESULT_TEXTS: Dictionary[TimingJudge.SwingResult, String] = {
@@ -44,18 +46,20 @@ const PITCH_TYPE_TEXTS: Dictionary[PitchPath.PitchType, String] = {
 	PitchPath.PitchType.CLONE_BALL: "分身球",
 	PitchPath.PitchType.STOP_BALL: "急停球",
 	PitchPath.PitchType.HIDDEN_BALL: "隱身球",
+	PitchPath.PitchType.ROCKET_BALL: "火箭球",
+	PitchPath.PitchType.BOUNCE_BALL: "彈跳球",
+	PitchPath.PitchType.LOB_BALL: "高吊球",
+	PitchPath.PitchType.LIGHTNING_BALL: "閃電球",
+	PitchPath.PitchType.BOOMERANG_BALL: "回馬槍",
 }
 const DISTANCE_FORMAT: String = "飛 %d 公尺"
 const PITCH_INFO_FORMAT: String = "%d km/h\n%s"
 const MONEY_FORMAT: String = "%d 元"
-# 先秀「分數 × 倍率」，停一下再換成乘出來的結果。
 const SCORE_POP_FORMAT: String = "+%d 分"
-# 錢牌、分數牌、算式的字最大多大。放不下就由 fit_text 縮小。
+# 錢牌、分數牌、跳分的字最大多大。放不下就由 fit_text 縮小。
 const MONEY_SIZE_PX: int = 54
 const SCORE_SIZE_PX: int = 74
-const FORMULA_SIZE_PX: int = 84
 const SCORE_POP_SIZE_PX: int = 116
-const FORMULA_HOLD_SEC: float = 0.35
 # 結果大字是砸進來的：從這麼大摔回原本的大小，落地時彈一下。斜幾度寫在場景的 ResultWord 上。
 const RESULT_SLAM_START_SCALE: float = 2.6
 const RESULT_SLAM_SEC: float = 0.14
@@ -73,9 +77,6 @@ var _score_pop_tween: Tween = null
 @onready var _money_label: Label = %MoneyLabel
 @onready var _score_label: Label = %ScoreLabel
 @onready var _score_pop_label: Label = %ScorePopLabel
-@onready var _formula: Control = %Formula
-@onready var _points_label: Label = %PointsLabel
-@onready var _times_label: Label = %TimesLabel
 @onready var _base_lights: Node2D = %BaseLights
 @onready var _pitch_type_label: Label = %PitchTypeLabel
 @onready var _pitch_info_label: Label = %PitchInfoLabel
@@ -126,9 +127,6 @@ func is_scene_complete() -> bool:
 		_money_label,
 		_score_label,
 		_score_pop_label,
-		_formula,
-		_points_label,
-		_times_label,
 		_base_lights,
 		_pitch_type_label,
 		_pitch_info_label,
@@ -150,31 +148,19 @@ func show_game_status(game_flow: GameFlow) -> void:
 
 
 # 王牌擋掉的安打也跳「+0 分」，玩家才知道這一支沒算。
-func pop_score(points: int, multiplier: float, gained_score: int) -> void:
+func pop_score(gained_score: int) -> void:
 	if _score_pop_tween != null:
 		_score_pop_tween.kill()
+	fit_text(_score_pop_label, SCORE_POP_FORMAT % gained_score, SCORE_POP_SIZE_PX)
+	_score_pop_label.show()
 	_score_pop_tween = _create_physics_tween()
-	if gained_score > 0:
-		fit_text(_points_label, str(points), FORMULA_SIZE_PX)
-		var times_text := String.num(multiplier, 2).trim_suffix(".0")
-		fit_text(_times_label, times_text, FORMULA_SIZE_PX)
-		_add_score_pop("")
-		_score_pop_tween.tween_interval(FORMULA_HOLD_SEC)
-	_add_score_pop(SCORE_POP_FORMAT % gained_score)
-	_score_pop_tween.tween_interval(SCORE_POP_HOLD_SEC)
-	_score_pop_tween.tween_callback(_score_pop_label.hide)
-
-
-# 沒有字就是還在秀算式：藍底的分數乘上紅底的倍率。
-func _add_score_pop(pop_text: String) -> void:
-	_score_pop_tween.tween_callback(_formula.set_visible.bind(pop_text.is_empty()))
-	_score_pop_tween.tween_callback(fit_text.bind(_score_pop_label, pop_text, SCORE_POP_SIZE_PX))
-	_score_pop_tween.tween_callback(_score_pop_label.show)
 	var pop_tween := _score_pop_tween.tween_property(
 		_score_pop_label, "scale", Vector2.ONE, SCORE_POP_SEC
 	)
 	pop_tween.from(Vector2.ONE * SCORE_POP_START_SCALE)
 	pop_tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_score_pop_tween.tween_interval(SCORE_POP_HOLD_SEC)
+	_score_pop_tween.tween_callback(_score_pop_label.hide)
 
 
 # 壘上有沒有人是比賽流程的答案，這裡只把有人的壘點亮。對不上壘數寧可不畫，免得亮錯壘。
@@ -200,18 +186,21 @@ func show_pitch_type(pitch_type: PitchPath.PitchType) -> void:
 
 # 球速是球路模組的答案，這裡只排成字。
 func show_pitch_speed(pitch_type: PitchPath.PitchType, speed_scale: float) -> void:
-	var speed_kmh := PitchPath.get_speed_kmh(pitch_type, speed_scale)
+	var speed_kmh := PitchSpeed.get_speed_kmh(pitch_type, speed_scale)
 	_pitch_info_label.text = PITCH_INFO_FORMAT % [speed_kmh, _get_pitch_type_text(pitch_type)]
 	_pitch_info_label.visible = true
 
 
 # 距離是判定模組的答案，這裡只排成字。
-func show_result(outcome: TimingJudge.SwingOutcome) -> void:
+func show_result(outcome: TimingJudge.SwingOutcome, gained_score: int) -> void:
 	_pitch_type_label.visible = false
 	_distance_label.visible = outcome.distance_m > 0
 	_distance_label.text = DISTANCE_FORMAT % outcome.distance_m
 	_dress_result(_result_word, outcome.result)
 	_slam_result_word()
+	# 漏球時有人盜壘回來也要跳。
+	if gained_score > 0 or PitcherTargets.HIT_BASE_COUNTS.has(outcome.result):
+		pop_score(gained_score)
 
 
 func hide_result() -> void:
@@ -224,6 +213,12 @@ func hide_result() -> void:
 func hide_result_text() -> void:
 	_result_word.visible = false
 	_distance_label.visible = false
+
+
+# 下一位投手亮卡：壘包和分數換成他開打時的，上一位最後那球的球種收掉。
+func show_new_pitcher(game_flow: GameFlow) -> void:
+	show_game_status(game_flow)
+	_pitch_type_label.visible = false
 
 
 # 看板要寫離最高分還差多少。
@@ -239,6 +234,7 @@ func get_locked_cards() -> Array[CardDeck.Card]:
 func show_round_over(game_flow: GameFlow) -> void:
 	_pitch_type_label.visible = false
 	_round_over.open(game_flow)
+	round_over_opened.emit()
 
 
 func hide_round_over() -> void:

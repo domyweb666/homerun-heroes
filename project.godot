@@ -14,6 +14,8 @@ config/name="全壘打英雄"
 run/main_scene="res://features/batting/batting.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://features/batting/app_icon.png"
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/image="res://features/batting/boot_splash.png"
 
 [display]
 

@@ -65,6 +65,18 @@ tracks/4/keys = {
 "update": 0,
 "values": [0.0, 0.45]
 }
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("AnimationTree:parameters/CheerMix/blend_amount")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
 
 [sub_resource type="Animation" id="Animation_6xt7u"]
 loop_mode = 1
@@ -111,6 +123,18 @@ tracks/3/path = NodePath("Model/Armature/Skeleton3D/BatToBall:influence")
 tracks/3/interp = 1
 tracks/3/loop_wrap = true
 tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("AnimationTree:parameters/CheerMix/blend_amount")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
@@ -191,9 +215,109 @@ tracks/5/keys = {
 "update": 0,
 "values": [0.0, 0.8]
 }
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("AnimationTree:parameters/CheerMix/blend_amount")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="Animation_ch33r"]
+length = 1.25
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AnimationTree:parameters/LoadMix/blend_amount")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.3, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [1.0, 0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("AnimationTree:parameters/SwingMix/blend_amount")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.3, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [1.0, 0.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("AnimationTree:parameters/ContactMix/blend_amount")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.12),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [1.0, 0.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Model/Armature/Skeleton3D/BatToBall:influence")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.12),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [1.0, 0.0]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("AnimationTree:parameters/SwingSeek/seek_request")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.3),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 0.3]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("AnimationTree:parameters/CheerMix/blend_amount")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0.2, 0.25),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("AnimationTree:parameters/CheerSeek/seek_request")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0.2, 1.25),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.05]
+}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_n6axg"]
 _data = {
+&"cheer": SubResource("Animation_ch33r"),
 &"load": SubResource("Animation_g2t8v"),
 &"ready": SubResource("Animation_6xt7u"),
 &"swing": SubResource("Animation_26jen")
@@ -278,6 +402,15 @@ animation = &"swing"
 
 [sub_resource type="AnimationNodeTimeSeek" id="AnimationNodeTimeSeek_gc0yj"]
 
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ch33r"]
+animation = &"cheer"
+
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_ch33r"]
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_ch33r"]
+
+[sub_resource type="AnimationNodeTimeSeek" id="AnimationNodeTimeSeek_ch33r"]
+
 [sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_ggjti"]
 nodes/Ready/node = SubResource("AnimationNodeAnimation_bbb1h")
 nodes/Ready/position = Vector2(0, 0)
@@ -301,7 +434,15 @@ nodes/SwingMix/node = SubResource("AnimationNodeBlend2_gya0p")
 nodes/SwingMix/position = Vector2(800, 200)
 nodes/ContactMix/node = SubResource("AnimationNodeBlend2_n01fs")
 nodes/ContactMix/position = Vector2(1000, 200)
-node_connections = [&"output", 0, &"ContactMix", &"LoadFreeze", 0, &"Load", &"LoadSeek", 0, &"LoadFreeze", &"SwingFreeze", 0, &"Swing", &"SwingSeek", 0, &"SwingFreeze", &"LoadMix", 0, &"Ready", &"LoadMix", 1, &"LoadSeek", &"SwingMix", 0, &"LoadMix", &"SwingMix", 1, &"SwingSeek", &"ContactMix", 0, &"SwingMix", &"ContactMix", 1, &"Contact"]
+nodes/Cheer/node = SubResource("AnimationNodeAnimation_ch33r")
+nodes/Cheer/position = Vector2(600, 800)
+nodes/CheerFreeze/node = SubResource("AnimationNodeTimeScale_ch33r")
+nodes/CheerFreeze/position = Vector2(800, 800)
+nodes/CheerSeek/node = SubResource("AnimationNodeTimeSeek_ch33r")
+nodes/CheerSeek/position = Vector2(1000, 800)
+nodes/CheerMix/node = SubResource("AnimationNodeBlend2_ch33r")
+nodes/CheerMix/position = Vector2(1200, 200)
+node_connections = [&"output", 0, &"CheerMix", &"CheerFreeze", 0, &"Cheer", &"CheerSeek", 0, &"CheerFreeze", &"CheerMix", 0, &"ContactMix", &"CheerMix", 1, &"CheerSeek", &"LoadFreeze", 0, &"Load", &"LoadSeek", 0, &"LoadFreeze", &"SwingFreeze", 0, &"Swing", &"SwingSeek", 0, &"SwingFreeze", &"LoadMix", 0, &"Ready", &"LoadMix", 1, &"LoadSeek", &"SwingMix", 0, &"LoadMix", &"SwingMix", 1, &"SwingSeek", &"ContactMix", 0, &"SwingMix", &"ContactMix", 1, &"Contact"]
 
 [node name="BatterModel" type="Node3D" unique_id=672940512]
 script = ExtResource("1_g2t8v")
@@ -360,7 +501,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6123, 0.64, -0.3401)
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=164744601]
 unique_name_in_owner = true
 libraries/ = SubResource("AnimationLibrary_n6axg")
-blend_times = [&"load", &"ready", 0.15, &"ready", &"load", 0.08, &"swing", &"ready", 0.15]
+blend_times = [&"cheer", &"ready", 0.3, &"load", &"ready", 0.15, &"ready", &"load", 0.08, &"swing", &"ready", 0.15]
 
 [node name="AnimationTree" type="AnimationTree" parent="." unique_id=1657776301]
 callback_mode_process = 0
@@ -370,10 +511,13 @@ parameters/LoadFreeze/scale = 0.0
 parameters/LoadSeek/seek_request = -1.0
 parameters/SwingFreeze/scale = 0.0
 parameters/SwingSeek/seek_request = -1.0
+parameters/CheerFreeze/scale = 0.0
+parameters/CheerSeek/seek_request = -1.0
 parameters/Contact/blend_position = Vector2(0, 0)
 parameters/LoadMix/blend_amount = 0.0
 parameters/SwingMix/blend_amount = 0.0
 parameters/ContactMix/blend_amount = 0.0
+parameters/CheerMix/blend_amount = 0.0
 
 [node name="StandSkeleton" type="Skeleton3D" parent="." unique_id=1309992614]
 bones/0/name = "Stand"

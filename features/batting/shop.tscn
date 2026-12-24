@@ -173,6 +173,21 @@ mouse_filter = 2
 theme_override_font_sizes/font_size = 42
 vertical_alignment = 1
 
+[node name="RefreshButton" type="Button" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -608.0
+offset_right = 220.0
+offset_bottom = -500.0
+focus_mode = 0
+theme_type_variation = &"GoldButton"
+theme_override_font_sizes/font_size = 54
+
 [node name="SoldMarks" type="Control" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 1

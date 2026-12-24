@@ -1,14 +1,17 @@
 class_name BatterModel
 extends Node3D
-## 立體打者（試做）：3D 骨架模型加動捕，對外跟平面打者 BatterSprite 一樣。
-## 打擊畫面照舊叫底下的 AnimationPlayer 播 ready、load、swing。那三段不直接動骨頭，
+## 立體打者：3D 骨架模型加動捕。
+## 打擊畫面照舊叫底下的 AnimationPlayer 播 ready、load、swing、cheer。那四段不直接動骨頭，
 ## 只推 AnimationTree 的數字（哪一段、播到第幾秒、九格姿勢佔幾成、IK 出幾成力），
 ## 這樣打擊畫面的定格（seek 到 0 再 pause）不用改就能用。
+## cheer 是全壘打用的：從擊球那一格演起，揮完接著單手舉棒。動作由 art/3d/characters/batter_cheer/make_cheer.py 產生。
 ## 只管畫：球在哪、落點在哪由球場那一層傳進來，有沒有打中這裡不知道。
 
 # 好球帶中心在模型自己的座標哪裡：九格擊球姿勢是照這個位置做的。數字是 Blender 腳本印出來的，
 # 重匯模型要跟著改（art/3d/characters/build_batter_rig.py 最後印的「好球帶中心」）。
 const ZONE_CENTER_IN_MODEL_M: Vector3 = Vector3(0.6123, 0.64, -0.3401)
+# 揮早揮晚時球還沒到或已經過了落點。球棒最多離落點這麼遠去追，再多會打到地上或舉過頭。
+const REACH_FROM_CELL_M: float = 0.06
 const SWING_COMMAND: StringName = &"swing"
 const IDLE_POSE: StringName = &"ready"
 const AIM_TRACK_PATH: NodePath = ^"AnimationTree:parameters/Contact/blend_position"
@@ -51,12 +54,12 @@ func _loop_idle_pose() -> void:
 	_poses.get_animation(IDLE_POSE).loop_mode = Animation.LOOP_LINEAR
 
 
-# 回傳球棒跟球碰在一起的位置（在好球帶平面上），算法跟平面打者一樣。光球和打出去的球都從那裡開始。
+# 回傳球棒跟球碰在一起的位置（在好球帶平面上）。光球和打出去的球都從那裡開始。
 # 身體：把這一球在九格裡的位置寫進 swing 指令，混合空間照它混出姿勢。
 # 球棒：瞄準點擺到擊球點，IK 把甜蜜點拉過去。
 func aim_bat(ball_position_m: Vector3, cell_center_m: Vector3) -> Vector3:
 	var seen_position_m := _calc_seen_position_m(ball_position_m, cell_center_m.z)
-	var reach_m := Vector3(BatterSprite.REACH_FROM_CELL_M, BatterSprite.REACH_FROM_CELL_M, 0.0)
+	var reach_m := Vector3(REACH_FROM_CELL_M, REACH_FROM_CELL_M, 0.0)
 	var contact_position_m := seen_position_m.clamp(
 		cell_center_m - reach_m, cell_center_m + reach_m
 	)
@@ -71,8 +74,7 @@ func aim_bat(ball_position_m: Vector3, cell_center_m: Vector3) -> Vector3:
 	return contact_position_m
 
 
-# 跟 BatterSprite 的同名函式一樣：球離鏡頭比好球帶遠或近時，要比的是畫面上看起來的位置。
-# 平面打者拆掉時這裡留著就好；兩版並存的期間先各放一份，不去動平面打者的檔案。
+# 球離鏡頭比好球帶遠或近時，要比的是畫面上看起來的位置：從鏡頭穿過那一點，看它落在 plane_z_m 那個平面的哪裡。
 func _calc_seen_position_m(position_m: Vector3, plane_z_m: float) -> Vector3:
 	var camera_position_m := get_viewport().get_camera_3d().global_position
 	var depth_m := camera_position_m.z - position_m.z

@@ -120,12 +120,11 @@ const CHEER_RESULTS: Array[TimingJudge.SwingResult] = [
 	TimingJudge.SwingResult.SINGLE,
 	TimingJudge.SwingResult.DOUBLE,
 ]
-# 兩首音樂都要在 .import 開 loop 才會一直放。
-const BATTING_MUSIC: AudioStreamOggVorbis = preload("res://features/batting/bgm_batting.ogg")
+const BATTING_MUSIC: AudioStreamOggVorbis = preload("res://features/batting/bgm_batting_rock.ogg")
 const RESULT_MUSIC: AudioStreamOggVorbis = preload("res://features/batting/bgm_result.ogg")
 # 音樂原檔比音效大聲，壓到退在音效後面。
 const MUSIC_VOLUME_DB: float = -14.0
-# 最後一球漏掉、沒過關時，打擊音樂用這麼久淡掉，剛好接到結算頁出來。
+# 這一輪結束時打擊音樂用這麼久淡掉，要比結算頁開始放音樂（RoundOver.COUNT_UP_SEC）早一點淡完。
 const MUSIC_FADE_OUT_SEC: float = 0.6
 # 補間淡到這麼小聲就當作沒聲音，再停掉。
 const SILENT_DB: float = -60.0
@@ -167,7 +166,7 @@ func _ready() -> void:
 		_next_variants[cue] = 0
 		for stream: AudioStream in CUE_STREAMS[cue]:
 			_players[cue].append(_add_player(stream, CUE_VOLUME_DB[cue]))
-	_music_player = _add_player(BATTING_MUSIC, MUSIC_VOLUME_DB)
+	_music_player = _add_player(null, MUSIC_VOLUME_DB)
 	_voice_player = _add_player(null, VOICE_VOLUME_DB)
 
 
@@ -200,10 +199,6 @@ func play_round_start() -> void:
 	_play_music(BATTING_MUSIC)
 
 
-func play_pitch_release() -> void:
-	play(Cue.PITCH)
-
-
 # 手指按下那一格：揮棒的風聲，碰到球再加打中的那一聲，有得分再加得分聲。
 func play_swing(result: TimingJudge.SwingResult, gained_score: int) -> void:
 	play(Cue.SWING)
@@ -220,7 +215,7 @@ func play_pitch_end(is_round_over: bool) -> void:
 		play(Cue.MISS)
 		return
 	play(Cue.STRIKEOUT)
-	_fade_music_out()
+	fade_music_out()
 
 
 # 球飛出去那一刻的慶祝聲。combo_count 是全壘打連到第幾支，沒連起來是 0。
@@ -285,7 +280,7 @@ func _play_music(music: AudioStreamOggVorbis) -> void:
 
 
 # 音量用補間慢慢變，一下子切掉會聽得出斷層。補間跟著 physics 走，跟投球的秒數同一個步調。
-func _fade_music_out() -> void:
+func fade_music_out() -> void:
 	if _music_player == null:
 		return
 	_kill_music_tween()

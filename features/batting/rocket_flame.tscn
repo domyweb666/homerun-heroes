@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/batting/rocket_flame.gd" id="1_flame"]
+[ext_resource type="Shader" path="res://features/batting/rocket_flame.gdshader" id="2_flame_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_flame"]
+render_priority = 1
+shader = ExtResource("2_flame_shader")
+
+[sub_resource type="QuadMesh" id="QuadMesh_flame"]
+
+[node name="RocketFlame" type="MeshInstance3D"]
+visible = false
+material_override = SubResource("ShaderMaterial_flame")
+cast_shadow = 0
+sorting_offset = 100.0
+custom_aabb = AABB(-5, -2, -25, 10, 10, 32)
+mesh = SubResource("QuadMesh_flame")
+script = ExtResource("1_flame")

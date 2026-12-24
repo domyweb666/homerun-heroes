@@ -1,31 +1,54 @@
 class_name PitcherTargets
 extends RefCounted
-## 第幾位投手要拿幾分才過關、打贏領多少錢（規格在 .vibe/玩法規劃-小丑牌式.md）。從 GameFlow 拆出來的，只做計算。
+## 打出什麼有幾分、推幾個壘、第幾位投手要拿幾分才過關、打贏領多少錢（規格在 .vibe/計畫覆誦-比分制.md，分數看第十段）。
+## 從 GameFlow 拆出來的，只做計算。
 
+# 每一支安打馬上有分，多米才看得懂（2026-12-24 從比分制改回來）。全部用加的，沒有倍率，連續安打也不加成。
+const HIT_SCORES: Dictionary[TimingJudge.SwingResult, int] = {
+	TimingJudge.SwingResult.SINGLE: 10,
+	TimingJudge.SwingResult.DOUBLE: 20,
+	TimingJudge.SwingResult.HOME_RUN: 40,
+}
+# 安打往前推幾個壘。四個壘就是繞一圈回本壘。
+const HIT_BASE_COUNTS: Dictionary[TimingJudge.SwingResult, int] = {
+	TimingJudge.SwingResult.SINGLE: 1,
+	TimingJudge.SwingResult.DOUBLE: 2,
+	TimingJudge.SwingResult.HOME_RUN: 4,
+}
+# 每跑回本壘一個人再加這麼多，全壘打的打者自己也算一個。
+const RUN_SCORE: int = 15
 # 每位投手要拿幾分才過關，照上場順序。每三位最後一位是王牌。
-# 用正式規則模擬調的（art/arena/tools/shop_rate.py）：目標是會挑卡的一般玩家約一成通關，高手約七成。最近一次量到 6% 和 60%。
-# 第 2 到第 8 位 2026-12-23 調高過：原本前六位兩三球就倒，剩幾球沒有緊張感。第 2、3 位只加一點，新手才到得了第一位王牌。
-const TARGETS: Array[int] = [60, 160, 320, 650, 1050, 1700, 2400, 3200, 3800, 5200, 7500, 12500]
-# 通關後的無盡：每多一位，目標乘這麼多，尾數修成整數。沒有終點，打到過不了為止。
-const ENDLESS_TARGET_GROWTH: float = 1.1
-const ENDLESS_TARGET_STEP: int = 500
-# 多米 2026-12-23 嫌錢太多。領 4 元加剩球 4 元時每次進店三張都買得起，砍半後平均只買得起一兩張，才要取捨。
-const WIN_MONEY: int = 2
-# 過關時每剩一球多 1 元，最多算這麼多球。
-const SPARE_PITCH_MONEY_MAX: int = 2
+# 2026-12-24 晚用 art/arena/tools/score_rate.gd 重訂：會挑卡的一般玩家約一成通關、高手約七成五，
+# 一般玩家打贏第 3 位不超過八成。第 1、2 位再低，一般玩家平均不到 5 球就過關。
+# 第 3 位不排快手之後變好過，從 250 調到 270 才守得住那八成。
+# 第 3 位比第 4 位高、冠軍一口氣跳上去，是故意讓王牌難過。
+const TARGETS: Array[int] = [155, 175, 270, 190, 200, 200, 215, 215, 215, 240, 260, 460]
+# 通關後的無盡：從這個分數開始，每多一位再多一點。沒有終點，打到過不了為止。
+# 起點比冠軍低：冠軍是整輪最難的一關，從他再往上加，通關的高手大多下一位就倒。
+# 模擬的高手通關後，中間是再打贏 5 位。
+const ENDLESS_FIRST_TARGET: int = 350
+const ENDLESS_TARGET_STEP: int = 25
+# 過關時剩幾球就再領幾元，不設上限（多米 2026-12-24 選的），早點過關才有獎賞。
+# 固定領的這份因此降成 1 元：多米 2026-12-23 嫌錢太多，要守住每次進店平均只買得起一兩張。
+const WIN_MONEY: int = 1
 const BOSS_MONEY: int = 2
 # 利息：過關那一刻手上每 5 元多領 1 元，讓人會想忍著不花（多米 2026-12-23 同意加）。
-# 要有上限：過關才領 2 到 4 元，利息再高的話，不買卡一直存就變成唯一的打法。
+# 要有上限，不然不買卡一直存就變成唯一的打法。剩球的錢不設上限之後高手會存一堆，上限從 2 元降成 1 元。
 const INTEREST_STEP_MONEY: int = 5
-const INTEREST_MAX: int = 2
+const INTEREST_MAX: int = 1
+# 商店花錢換一批卡的價錢。模擬裡會挑卡的一般玩家和高手，每四次進店大約換一次，有取捨，所以不動。
+const REFRESH_MONEY: int = 2
+
+
+# 一球得幾分，卡片多給的另外加。漏球沒有底分，盜壘回來的人照算。
+static func calc_swing_score(result: TimingJudge.SwingResult, home_runner_count: int) -> int:
+	return HIT_SCORES.get(result, 0) + home_runner_count * RUN_SCORE
 
 
 static func calc_target_score(order: int) -> int:
-	var extra_count := order - TARGETS.size() + 1
-	if extra_count <= 0:
+	if not is_endless(order):
 		return TARGETS[order]
-	var target_score: float = TARGETS[-1] * pow(ENDLESS_TARGET_GROWTH, extra_count)
-	return roundi(target_score / ENDLESS_TARGET_STEP) * ENDLESS_TARGET_STEP
+	return ENDLESS_FIRST_TARGET + (order - TARGETS.size()) * ENDLESS_TARGET_STEP
 
 
 # 通關之後的投手。
@@ -39,6 +62,6 @@ static func calc_interest(held_money: int) -> int:
 
 # held_money 是領錢之前手上有多少。
 static func calc_win_money(pitches_left: int, order: int, held_money: int) -> int:
-	var win_money := WIN_MONEY + mini(pitches_left, SPARE_PITCH_MONEY_MAX)
+	var win_money := WIN_MONEY + pitches_left
 	win_money += calc_interest(held_money)
 	return win_money + BOSS_MONEY if BossRules.is_boss_order(order) else win_money

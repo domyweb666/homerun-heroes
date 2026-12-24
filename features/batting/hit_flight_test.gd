@@ -154,10 +154,3 @@ func _test_timing() -> void:
 	_check(HitFlight.HIT_FLY_SEC < release_sec, "安打的球要在下一球出手前收乾淨")
 	var foul_sec := HitFlight.FOUL_FLY_SEC
 	_check(foul_sec < release_sec, "界外球要在下一球出手前收乾淨")
-	_check(
-		(
-			HitFlight.HOME_RUN_FLY_SEC + Celebration.ANNOUNCE_SEC
-			<= Celebration.HOME_RUN_SEC + BATTING_SCRIPT.PREPARE_SEC + 0.0001
-		),
-		"最後一刻打中彩蛋，擊落的大字也要在投手動之前演完"
-	)

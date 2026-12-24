@@ -10,12 +10,8 @@ extends Node3D
 ## 球在頭十格就衝到最高，之後沿同一條線直直往下掉，畫面上是一個尖勾（多米 2026-12-22：「軌跡很不自然」）。
 ## 所以先定球在視線上往右、往上偏多少、離多遠，再換回公尺，畫面上的弧才會是圓的。
 
-# 全壘打的球開始往外飛那一刻，天上的彩蛋靠它知道要盯哪一顆球。安打和界外球不發。
-signal home_run_flew_out(ball: Node3D)
-
 # 安打從起飛到淡掉。飛的時候下一球已經在準備，這個數字要比投手出手（約 0.776 秒）短，畫面上才不會有兩顆球。
 const HIT_FLY_SEC: float = 0.76
-# 全壘打最後一刻也可能打中彩蛋，擊落的大字（Celebration.ANNOUNCE_SEC）要在投手動之前演完，所以不能再長。
 const HOME_RUN_FLY_SEC: float = 1.1
 # 界外球只頓一下，球就往旁邊噴走，沒有光球和光線。
 const FOUL_STOP_SEC: float = 0.08
@@ -209,8 +205,6 @@ func play_fly_out(contact_position_m: Vector3, outcome: TimingJudge.SwingOutcome
 		HOME_RUN_RENDER_PRIORITY if is_home_run else 0
 	)
 	_fly(calc_fair_path(contact_position_m, outcome), 0.0)
-	if is_home_run:
-		home_run_flew_out.emit(_hit_ball)
 
 
 # 球從擊球點頓一下再往旁邊飛走。

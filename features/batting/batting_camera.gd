@@ -65,8 +65,20 @@ const SHAKE_OFFSET_M_PER_DEG: float = 0.04
 # 打完到下一球之間鏡頭慢慢擺回平常的位置，不用暗場遮。要比 batting.gd 的 PREPARE_SEC 短。
 const RETURN_SEC: float = 0.3
 
+# 新投手進場的近景：鏡頭真的走到投手面前，低低地往上看，伸向鏡頭的手才會變大。打者和球棒都在鏡頭後面，擋不到。
+const ENTRANCE_FOV_DEG: float = 40.0
+# 對準的地方擺在畫面多高（從上往下幾成）。底下三成多是投手卡，所以比正中間高。
+const ENTRANCE_AIM_SCREEN_SHARE: float = 0.4
+# 繞到旁邊時跟著歪一點，斜的畫面比較有力。
+const ENTRANCE_ROLL_PER_YAW: float = -0.25
+# 砸地那一下放大幾倍、多久彈回來。
+const PUNCH_ZOOM_SCALE: float = 0.3
+const PUNCH_BACK_SEC: float = 0.3
+const LANDING_SHAKE_SEC: float = 0.25
+
 var _view_tween: Tween = null
 var _shake_tween: Tween = null
+var _zoom_tween: Tween = null
 # 鏡頭朝哪裡、震動偏多少分開記，最後才加起來：跟球和震動同時在動，都直接改 rotation 會互相蓋掉。
 var _view_rotation_rad: Vector3 = Vector3.ZERO:
 	set(view_rotation_rad):
@@ -96,6 +108,7 @@ func return_to_rest() -> void:
 	var start_fov_deg := fov
 	var start_rotation_rad := rotation
 	var start_v_offset_m := v_offset
+	var start_position_m := position
 	reset_view()
 	_view_tween = _create_physics_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_view_tween.tween_property(self, "fov", fov, RETURN_SEC).from(start_fov_deg)
@@ -103,10 +116,63 @@ func return_to_rest() -> void:
 		start_rotation_rad
 	)
 	_view_tween.tween_property(self, "v_offset", v_offset, RETURN_SEC).from(start_v_offset_m)
+	_view_tween.tween_property(self, "position", position, RETURN_SEC).from(start_position_m)
+
+
+# 直接切到投手的近景，不慢慢推：這一刻商店剛關，看不出是切的，進場才來得及從第一格看起。用 return_to_rest 回去。
+# shots 一列一個鏡頭：第幾秒、離投手幾公尺、比他腳底高幾公尺、繞幾度、對準多高，見 entrance_beats.json。
+func show_entrance(pitcher_position_m: Vector3, shots: Array) -> void:
+	reset_view()
+	fov = ENTRANCE_FOV_DEG
+	_view_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	var last_sec := 0.0
+	var last_shot := Vector4.ZERO
+	for shot: Array in shots:
+		var sec := shot[0] as float
+		var next_shot := Vector4(shot[1], shot[2], shot[3], shot[4])
+		if sec > 0.0:
+			var move := _view_tween.tween_method(
+				_frame_pitcher.bind(pitcher_position_m), last_shot, next_shot, sec - last_sec
+			)
+			move.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		else:
+			_frame_pitcher(next_shot, pitcher_position_m)
+		last_sec = sec
+		last_shot = next_shot
+
+
+func _frame_pitcher(shot: Vector4, pitcher_position_m: Vector3) -> void:
+	var yaw_rad := deg_to_rad(shot.z)
+	var screen_size_px := get_viewport().get_visible_rect().size
+	var aim_up_widths := (0.5 - ENTRANCE_AIM_SCREEN_SHARE) * screen_size_px.y / screen_size_px.x
+	var aim_up_rad := atan(aim_up_widths * 2.0 * tan(deg_to_rad(ENTRANCE_FOV_DEG) * 0.5))
+	position = pitcher_position_m + Vector3(0.0, shot.y, shot.x).rotated(Vector3.UP, yaw_rad)
+	var look_up_rad := atan2(shot.w - shot.y, shot.x) - aim_up_rad
+	_view_rotation_rad = Vector3(look_up_rad, yaw_rad, yaw_rad * ENTRANCE_ROLL_PER_YAW)
+
+
+# 砸地那一下：猛然放大再彈回來。
+func punch_in(strength: float) -> void:
+	if _zoom_tween != null:
+		_zoom_tween.kill()
+	_zoom_tween = _create_physics_tween()
+	var punched_fov_deg := ENTRANCE_FOV_DEG / (1.0 + PUNCH_ZOOM_SCALE * strength)
+	var back := _zoom_tween.tween_property(self, "fov", ENTRANCE_FOV_DEG, PUNCH_BACK_SEC)
+	back.from(punched_fov_deg).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+
+
+# 投手落地、踏步的那一震。
+func shake_landing(shake_deg: float) -> void:
+	if _shake_tween != null:
+		_shake_tween.kill()
+	_shake_tween = _create_physics_tween()
+	_shake_tween.tween_method(
+		_shake_at.bind(shake_deg, LANDING_SHAKE_SEC), 0.0, LANDING_SHAKE_SEC, LANDING_SHAKE_SEC
+	)
 
 
 func _stop_tweens() -> void:
-	for tween: Tween in [_view_tween, _shake_tween]:
+	for tween: Tween in [_view_tween, _shake_tween, _zoom_tween]:
 		if tween != null:
 			tween.kill()
 

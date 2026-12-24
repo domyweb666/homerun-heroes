@@ -2,40 +2,35 @@ extends Control
 ## 直向打擊畫面，投手擂台：投手一位一位上場，抓時機揮棒，沒達標或通關這一輪結束，原地再來一次。
 ## 球路問 PitchPath、揮棒的結果問 TimingJudge、分數和錢問 GameFlow。中間不切畫面、不暗場：安打的球還在飛，下一球就開始準備。
 
-# HALTED 不投球、按了沒反應：場景沒備齊、第一位投手正要上場，或這一輪已經結束。
-# BALL_PASSING 是揮了沒打到，球照樣飛完，飛完才出結果字。
-# HIT_STOP 是打到球的定格：打者停在擊球那一格，等定格演完球才飛出去。
-# SHOWING_RESULT 是沒打到的結果字停著，或全壘打看球飛遠、看慶祝，等完才準備下一球或進商店。
+# HALTED 不投球、按了沒反應：場景沒備齊、第一位投手正要上場，或這一輪已經結束。BALL_PASSING 是揮了沒打到，球照樣飛完，飛完才出結果字。
+# HIT_STOP 是打到球的定格：打者停在擊球那一格，等定格演完球才飛出去。SHOWING_RESULT 是沒打到的結果字停著，或全壘打看球飛遠、看慶祝，等完才準備下一球或進商店。
 enum BattingPhase {HALTED, PREPARING, WINDING_UP, PITCHING, BALL_PASSING, SHOWING_RESULT, HIT_STOP}
 
-# 投手動之前留這麼久看投球提示。
+# 投手動之前留這麼久看投球提示。下面那個是揮空、沒揮的結果字停這麼久才準備下一球。
 const PREPARE_SEC: float = 0.45
-# 揮空、沒揮的結果字停這麼久才準備下一球。
 const RESULT_SHOW_SEC: float = 0.35
-# 安打和界外球飛出去這麼久，打者就回到舉棒。要在下一球出手（約 0.78 秒）之前，不然會蓋掉打者的抬腳。
-# 球自己飛多久在 HitFlight。
+# 安打和界外球飛出去這麼久，打者就回到舉棒。要在下一球出手（約 0.78 秒）之前，不然會蓋掉打者的抬腳。球自己飛多久在 HitFlight。
 const HIT_CLEAR_SEC: float = 0.6
 const THROW_ANIMATION: StringName = &"throw"
 const READY_ANIMATION: StringName = &"ready"
 const LOAD_ANIMATION: StringName = &"load"
 const SWING_ANIMATION: StringName = &"swing"
-# 投球動作播到這一秒球才離手，遊戲的球從這一刻投手手上的標記那裡飛出去。動作播快一點，實際約 0.33 秒就出手。
+const CHEER_ANIMATION: StringName = &"cheer"
+# 投球動作播到這一秒球才離手，從投手手上的標記飛出去。動作播快一點，實際約 0.33 秒就出手。收勢跟站姿差約 0.3 公尺，用最下面那個慢慢混回去。
 const PITCHER_RELEASE_SEC: float = 0.44
 const THROW_PLAY_SPEED: float = 1.35
-# 投手投完收勢的站位跟站姿差了約 0.3 公尺，直接切回去人會跳一下，用這麼久慢慢混回去。
 const PITCHER_RETURN_BLEND_SEC: float = 0.3
-const SKY_HIT_FORMAT: String = "擊落 %s！"
 
-# 這一輪的帳，跟 GameFlow.current_game 同一本。
+# 這一輪的帳，跟 GameFlow.current_game 同一本。秒數是照這一球變快的倍率走的，問 PitchPath 一律用這個。
 var _game_flow: GameFlow = null
 var _phase: BattingPhase = BattingPhase.HALTED
-# 已經照這一球變快的倍率走的秒數。問 PitchPath 一律用這個。
 var _pitch_elapsed_sec: float = 0.0
 var _speed_scale: float = 1.0
 var _pitch_progress: float = 0.0
 var _target_cell: int = 0
 var _pitch_type: PitchPath.PitchType = PitchPath.PitchType.FASTBALL
 var _swing_outcome: TimingJudge.SwingOutcome = null
+var _gained_score: int = 0
 
 @onready var _strike_zone: Node3D = %StrikeZone
 @onready var _field_view: FieldView = %FieldView
@@ -65,10 +60,12 @@ func _ready() -> void:
 	_hud.retry_pressed.connect(func() -> void: _start_round(GameFlow.start_new_game(randi())))
 	_hud.endless_pressed.connect(func() -> void: _start_round(_game_flow.start_endless()))
 	_arena.pitcher_ready.connect(_prepare_next_pitch)
+	_arena.pitcher_entered.connect(%EntranceShow.play.bind(_camera, _arena.pitcher_ready))
 	_shop.closed.connect(func() -> void: _arena.call_next_pitcher(_game_flow))
-	# 手指按下那一刻就算，不等放開，時機才不會多吃一段放開的時間。
+	_shop.closed.connect(func() -> void: _hud.show_new_pitcher(_game_flow))
+	_shop.closed.connect(func() -> void: _celebration.show_status(_game_flow))
+	# 手指按下那一刻就算，時機才不會多吃一段放開的時間。動畫跟投球的秒數走同一個固定步調，60Hz 和 120Hz 的手機才會一樣。
 	_tap_area.button_down.connect(_on_swing_pressed)
-	# 動畫跟投球的秒數走同一個固定步調，60Hz 和 120Hz 的手機才會一樣。
 	for animation: AnimationPlayer in [_pitcher_animation, _batter_animation]:
 		animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
 	# 打者站哪裡要看擊球那一格球棒伸到哪：先擺出那一格（揮棒動畫的第 0 秒），球場那一層照擊球點把人挪到位。
@@ -78,6 +75,8 @@ func _ready() -> void:
 	_arena.pitcher_set.connect(_field_view.mark_release.bind(THROW_ANIMATION, PITCHER_RELEASE_SEC))
 	_celebration.take_over_crowd(%Stadium)
 	_arena.take_over_pitcher(%Pitcher)
+	_arena.pitcher_set.connect(BatterSwitch.show_fielders.bind(%Fielders, %Pitcher))
+	BatterSwitch.show_fielders(%Fielders, %Pitcher)
 	_start_round(GameFlow.start_new_game(randi()))
 
 
@@ -94,11 +93,13 @@ func _physics_process(delta: float) -> void:
 	_field_view.hide_ball()
 	if _phase == BattingPhase.PITCHING:
 		_swing_outcome = TimingJudge.judge_no_swing()
-		_game_flow.record_swing(_swing_outcome, PitchPath.is_special_pitch(_pitch_type))
+		_record_swing()
 	_phase = BattingPhase.SHOWING_RESULT
 	_strike_zone.visible = true
 	_target_marker.visible = true
 	_show_result()
+	BatterSwitch.play_reaction(_pitcher_animation, _swing_outcome.result, _game_flow.round_step)
+	_celebration.show_pickoff(_game_flow)
 	_sound.play_pitch_end(_game_flow.is_finished())
 	_result_timer.start(RESULT_SHOW_SEC)
 
@@ -123,18 +124,18 @@ func _is_scene_complete() -> bool:
 		and _shop.is_scene_complete()
 		and BatterSwitch.has_animation(_pitcher_animation, FieldView.IDLE_ANIMATION)
 		and BatterSwitch.has_animation(_pitcher_animation, THROW_ANIMATION, PITCHER_RELEASE_SEC)
+		and BatterSwitch.has_reactions(_pitcher_animation)
 		and BatterSwitch.has_animation(_batter_animation, READY_ANIMATION)
 		and BatterSwitch.has_animation(_batter_animation, LOAD_ANIMATION)
 		and BatterSwitch.has_animation(_batter_animation, SWING_ANIMATION)
+		and BatterSwitch.has_animation(_batter_animation, CHEER_ANIMATION)
 	)
 
 
 func _start_round(game_flow: GameFlow) -> void:
 	_game_flow = game_flow
 	_hud.hide_round_over()
-	_hud.show_game_status(_game_flow)
 	_celebration.start_round(_hud.get_best_score())
-	_celebration.show_status(_game_flow)
 	_clear_result()
 	_tap_area.mouse_filter = Control.MOUSE_FILTER_STOP
 	_sound.play_round_start()
@@ -145,9 +146,12 @@ func _prepare_next_pitch() -> void:
 	_phase = BattingPhase.PREPARING
 	_target_cell = PitchPath.calc_target_cell(randi())
 	var pitcher_order := _game_flow.pitcher_order
-	var is_first := _game_flow.pitcher_pitch_count == 0
-	_pitch_type = BossRules.calc_pitch_type(_game_flow.get_rule(), randi(), pitcher_order, is_first)
-	_speed_scale = PitchPath.calc_speed_scale(_game_flow.pitch_count, randf(), pitcher_order)
+	var score_left := _game_flow.get_target_score() - _game_flow.pitcher_score
+	var bases := _game_flow.is_base_occupied
+	var is_clutch := PitchBrain.is_clutch(bases, score_left, _game_flow.get_pitches_left())
+	var brain := _game_flow.pitch_brain
+	_pitch_type = brain.pick_pitch_type(_game_flow.get_rule(), pitcher_order, is_clutch, randi())
+	_speed_scale = PitchSpeed.calc_speed_scale(_game_flow.pitch_count, randf(), pitcher_order)
 	_field_view.hide_ball()
 	_strike_zone.visible = true
 	_camera.return_to_rest()
@@ -182,7 +186,7 @@ func _release_ball_if_thrown() -> void:
 	_pitch_elapsed_sec = 0.0
 	_pitcher_animation.seek(PITCHER_RELEASE_SEC, true)
 	_batter_animation.play(LOAD_ANIMATION)
-	_sound.play_pitch_release()
+	_sound.play(BattingSound.Cue.PITCH)
 	_show_ball_at(_pitch_elapsed_sec)
 
 
@@ -194,18 +198,21 @@ func _on_swing_pressed() -> void:
 	var contact_position_m := _field_view.aim_bat_at_ball(_target_cell)
 	_hit_effects.play_swing(_field_view.get_batter_position_m(), contact_position_m)
 	_swing_outcome = TimingJudge.judge_swing(_pitch_progress)
-	var is_special := PitchPath.is_special_pitch(_pitch_type)
-	var gained_score := _game_flow.record_swing(_swing_outcome, is_special)
-	_sound.play_swing(_swing_outcome.result, gained_score)
+	_record_swing()
+	_sound.play_swing(_swing_outcome.result, _gained_score)
 	if _swing_outcome.result in GameFlow.STRIKE_RESULTS:
 		_phase = BattingPhase.BALL_PASSING
 		return
-	_play_contact(gained_score, contact_position_m)
+	_play_contact(contact_position_m)
 
 
-# 打到球的定格。多米說過「被打即時沒敲出去」：按下這一格投來的球就換成打出去的球，大字、鏡頭一起到。
-# 只暫停打者的動畫，不動全域的時間：投手收勢、計時器、補間都照常走。
-func _play_contact(gained_score: int, contact_position_m: Vector3) -> void:
+func _record_swing() -> void:
+	_gained_score = _game_flow.record_swing(_swing_outcome, PitchPath.is_special_pitch(_pitch_type))
+	_game_flow.pitch_brain.record_ball(_game_flow.pitcher_order, _pitch_type, _swing_outcome.result)
+
+
+# 打到球的定格。多米說過「被打即時沒敲出去」：按下這一格投來的球就換成打出去的球，大字、鏡頭一起到。只暫停打者的動畫，不動全域的時間：投手收勢、計時器、補間都照常走。
+func _play_contact(contact_position_m: Vector3) -> void:
 	_phase = BattingPhase.HIT_STOP
 	_field_view.hide_ball()
 	_target_marker.visible = false
@@ -217,18 +224,18 @@ func _play_contact(gained_score: int, contact_position_m: Vector3) -> void:
 		_result_timer.start(HitFlight.FOUL_STOP_SEC)
 		return
 	var result := _swing_outcome.result
-	_hud.pop_score(_game_flow.last_points, _game_flow.last_multiplier, gained_score)
 	_camera.push_in(contact_position_m, result)
 	_hit_effects.play_hit_stop(result, contact_position_m, _field_view.get_pitcher_position_m())
 	_result_timer.start(HitEffects.get_stop_sec(result))
 
 
-# 定格結束：打者把棒子揮完，球飛出去，慶祝開始。全壘打鏡頭跟上去看完；安打和界外球不等，直接準備下一球。
+# 定格結束：打者把棒子揮完，球飛出去，慶祝開始。投手被打爆也從這裡演，定格那段他被大字和光球整個蓋住。全壘打鏡頭跟上去看完；安打和界外球不等，直接準備下一球。界外球不斷連轟，但那一球自己不算連轟。
 func _play_fly_out() -> void:
-	_batter_animation.play()
 	var is_home_run := _swing_outcome.result == TimingJudge.SwingResult.HOME_RUN
-	# 界外球不斷連轟，但那一球自己不算連轟。
+	_batter_animation.play(CHEER_ANIMATION if is_home_run else SWING_ANIMATION)
+	BatterSwitch.play_reaction(_pitcher_animation, _swing_outcome.result, _game_flow.round_step)
 	_celebration.play(_swing_outcome.result, _game_flow.get_combo_count() if is_home_run else 0)
+	_celebration.show_pickoff(_game_flow)
 	if _swing_outcome.result != TimingJudge.SwingResult.FOUL:
 		_hit_effects.play_follow_through(_field_view.get_batter_position_m())
 		_hit_flight.play_fly_out(_hit_effects.get_contact_position_m(), _swing_outcome)
@@ -286,15 +293,8 @@ func _show_ball_at(elapsed_sec: float) -> void:
 
 
 func _show_result() -> void:
-	_hud.show_result(_swing_outcome)
+	_hud.show_result(_swing_outcome, _gained_score)
 	_hud.show_pitch_speed(_pitch_type, _speed_scale)
 	_hud.show_game_status(_game_flow)
-	_arena.show_progress(_game_flow)
+	_arena.show_ball_result(_game_flow)
 	_celebration.show_status(_game_flow)
-
-
-# 全壘打的球打中天上飛過的東西。撿到的是錢，分數不動。
-func _on_sky_targets_target_hit(bonus_money: int, target_name: String) -> void:
-	_game_flow.record_sky_hit(bonus_money)
-	_hud.show_game_status(_game_flow)
-	_celebration.announce(SKY_HIT_FORMAT % target_name)
