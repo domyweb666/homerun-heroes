@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/batting/pitcher_tag.gd" id="script"]
+[ext_resource type="Theme" path="res://features/batting/arcade_theme.tres" id="theme"]
+
+[node name="PitcherTag" type="Panel"]
+visible = false
+custom_minimum_size = Vector2(318, 130)
+offset_right = 318.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme = ExtResource("theme")
+theme_type_variation = &"NavyPanel"
+script = ExtResource("script")
+
+[node name="SignatureBox" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 318.0
+offset_bottom = 130.0
+mouse_filter = 2
+
+[node name="TagFace" type="TextureRect" parent="SignatureBox"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 14.0
+offset_top = 6.0
+offset_right = 128.0
+offset_bottom = 120.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TagTitle" type="Label" parent="SignatureBox"]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 12.0
+offset_right = 306.0
+offset_bottom = 54.0
+mouse_filter = 2
+theme_type_variation = &"SmallPosterLabel"
+theme_override_font_sizes/font_size = 32
+theme_override_constants/outline_size = 0
+theme_override_colors/font_color = Color(0.627, 0.635, 0.753, 1)
+text = "招牌球"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TagSignatureLabel" type="Label" parent="SignatureBox"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 132.0
+offset_top = 52.0
+offset_right = 306.0
+offset_bottom = 114.0
+mouse_filter = 2
+theme_type_variation = &"SmallPosterLabel"
+theme_override_font_sizes/font_size = 50
+theme_override_constants/outline_size = 0
+theme_override_colors/font_color = Color(1, 0.851, 0.102, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TagRuleLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 16.0
+offset_top = 6.0
+offset_right = 302.0
+offset_bottom = 120.0
+mouse_filter = 2
+theme_type_variation = &"SmallPosterLabel"
+theme_override_font_sizes/font_size = 44
+theme_override_constants/outline_size = 0
+theme_override_constants/line_spacing = -18
+horizontal_alignment = 1
+vertical_alignment = 1

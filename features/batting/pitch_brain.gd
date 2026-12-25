@@ -95,6 +95,19 @@ func record_ball(
 		_hit_counts[pitch_type] = _hit_counts.get(pitch_type, 0) + 1
 
 
+# 中途存檔用：依序是打中、漏掉的紀錄。最近投了哪幾球不用帶，換一位投手本來就重看。
+func copy_records() -> Array[Dictionary]:
+	return [_hit_counts.duplicate(), _miss_counts.duplicate()]
+
+
+func restore_records(
+	hit_counts: Dictionary[PitchPath.PitchType, int],
+	miss_counts: Dictionary[PitchPath.PitchType, int]
+) -> void:
+	_hit_counts = hit_counts
+	_miss_counts = miss_counts
+
+
 func pick_pitch_type(
 	rule: BossRules.Boss, pitcher_order: int, is_clutch_now: bool, pitch_roll: int
 ) -> PitchPath.PitchType:

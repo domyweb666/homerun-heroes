@@ -31,6 +31,7 @@ var _target_cell: int = 0
 var _pitch_type: PitchPath.PitchType = PitchPath.PitchType.FASTBALL
 var _swing_outcome: TimingJudge.SwingOutcome = null
 var _gained_score: int = 0
+var _run_save: RunSave = RunSave.new()
 
 @onready var _strike_zone: Node3D = %StrikeZone
 @onready var _field_view: FieldView = %FieldView
@@ -77,7 +78,7 @@ func _ready() -> void:
 	_arena.take_over_pitcher(%Pitcher)
 	_arena.pitcher_set.connect(BatterSwitch.show_fielders.bind(%Fielders, %Pitcher))
 	BatterSwitch.show_fielders(%Fielders, %Pitcher)
-	_start_round(GameFlow.start_new_game(randi()))
+	_start_round(_run_save.take_run(randi()))
 
 
 func _physics_process(delta: float) -> void:
@@ -139,7 +140,7 @@ func _start_round(game_flow: GameFlow) -> void:
 	_clear_result()
 	_tap_area.mouse_filter = Control.MOUSE_FILTER_STOP
 	_sound.play_round_start()
-	_shop.open(_game_flow, _hud.get_locked_cards())
+	_shop.open(_run_save.keep_run(_game_flow), _hud.get_locked_cards(), _run_save.take_notice())
 
 
 func _prepare_next_pitch() -> void:
@@ -168,8 +169,7 @@ func _on_prepare_timer_timeout() -> void:
 		return
 	_phase = BattingPhase.WINDING_UP
 	_celebration.stop()
-	# 安打的球還在飛，字先收，這一球是哪一種才露得出來。
-	_hud.hide_result()
+	_hud.hide_result()  # 安打的球還在飛，字先收，這一球是哪一種才露得出來。
 	_strike_zone.visible = false
 	_pitcher_animation.play(THROW_ANIMATION, -1.0, THROW_PLAY_SPEED)
 
@@ -262,7 +262,7 @@ func _on_result_timer_timeout() -> void:
 		_finish_round()
 	elif _game_flow.round_step == GameFlow.RoundStep.PITCHER_BEATEN:
 		_camera.return_to_rest()
-		_shop.open(_game_flow, _hud.get_locked_cards())
+		_shop.open(_run_save.keep_run(_game_flow), _hud.get_locked_cards(), _run_save.take_notice())
 	elif _phase == BattingPhase.SHOWING_RESULT:
 		_prepare_next_pitch()
 
@@ -276,9 +276,9 @@ func _clear_result() -> void:
 
 func _finish_round() -> void:
 	_phase = BattingPhase.HALTED
+	_run_save.clear_run()
 	_target_marker.visible = false
-	# 讓開，手指才點得到底下的「再來一次」。
-	_tap_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tap_area.mouse_filter = Control.MOUSE_FILTER_IGNORE  # 讓開，手指才點得到「再來一次」。
 	_hud.show_round_over(_game_flow)
 
 

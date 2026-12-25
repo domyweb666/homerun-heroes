@@ -1,14 +1,12 @@
 class_name Shop
 extends Panel
 ## 商店：開局和每次過關打開。上面寫這一局的王牌和下一位要幾分，中間三張卡點一下就買，下面是手上的卡，選了才能賣。
-## 錢夠不夠、放不放得下、賣多少都由 GameFlow 決定，這裡只抽要擺哪三張、把玩家點的交回去。
+## 錢夠不夠、放不放得下、賣多少都由 GameFlow 決定，這裡只抽要擺哪三張、把玩家點的交回去。卡面由 CardFace 畫。
 ## 要動腦的事都在這裡，打擊的時候沒有別的東西要按（規格在 .vibe/玩法規劃-小丑牌式.md）。
-## 樣子是球場裡的販賣攤：上面是看板，中間是攤子，下面是手上的卡。卡面由 CardFace 畫。
 
 # 按了「上場」。
 signal closed
-# 買、賣、上場都要有聲音。
-signal tapped
+signal tapped  # 買、賣、上場都要有聲音。
 
 const KIND_NAMES: Dictionary[CardDeck.Kind, String] = {
 	CardDeck.Kind.SCORE: "得分",
@@ -24,6 +22,7 @@ const BOSS_TARGET_FORMAT: String = "下一位就是王牌！要拿 %d 分"
 const MONEY_FORMAT: String = "%d 元"
 const MONEY_SIZE_PX: int = 58
 const TARGET_SIZE_PX: int = 50
+const TITLE_SIZE_PX: int = 92
 const SELL_FORMAT: String = "賣 %d 元"
 const REFRESH_FORMAT: String = "換一批 %d 元"
 const BUY_HINT: String = "點卡片就買，錢可以留到下一次"
@@ -114,13 +113,13 @@ func is_scene_complete() -> bool:
 	return true
 
 
-# locked_cards 是還沒解鎖的卡，不會抽到。
-func open(game_flow: GameFlow, locked_cards: Array[CardDeck.Card]) -> void:
+# locked_cards 是還沒解鎖的卡，不會抽到。notice 是要先跟玩家說的話，有的話蓋掉標題。
+func open(game_flow: GameFlow, locked_cards: Array[CardDeck.Card], notice: String = "") -> void:
 	_game_flow = game_flow
 	_picked_slot = NO_SLOT
 	_locked_cards = locked_cards
 	_draw_offers([])
-	_show_next_pitcher()
+	_show_next_pitcher(notice)
 	_show_stock()
 	visible = true
 	_pop_in()
@@ -139,9 +138,10 @@ func _draw_offers(old_offers: Array[CardDeck.Card]) -> void:
 
 
 # 標題、這一局的王牌、下一位要幾分，開著的時候不會變。
-func _show_next_pitcher() -> void:
+func _show_next_pitcher(notice: String) -> void:
 	var is_beaten := _game_flow.round_step == GameFlow.RoundStep.PITCHER_BEATEN
-	_title_label.text = BEATEN_FORMAT % _game_flow.last_earned_money if is_beaten else OPENING_TITLE
+	var title := BEATEN_FORMAT % _game_flow.last_earned_money if is_beaten else OPENING_TITLE
+	BattingHud.fit_text(_title_label, notice if notice else title, TITLE_SIZE_PX)
 	var next_order := _game_flow.get_next_pitcher_order()
 	var boss := BossRules.calc_inning_boss(next_order, _game_flow.boss_roll)
 	_boss_label.text = BOSS_FORMAT % [BossRules.calc_inning(next_order) + 1, BossRules.NAMES[boss]]

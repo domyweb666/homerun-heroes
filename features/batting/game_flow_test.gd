@@ -12,7 +12,7 @@ extends SceneTree
 ## 「得分」是劇本裡每一球的回傳值，用空白隔開。
 
 # 下面是多米定的規則，測試自己寫一份，不借用被測模組的常數來對答案。
-const TARGETS: Array[int] = [155, 175, 270, 190, 200, 200, 215, 215, 215, 240, 260, 460]
+const TARGETS: Array[int] = [155, 175, 270, 190, 200, 240, 215, 215, 285, 240, 260, 450]
 const START_MONEY: int = 12
 const STEP_NAMES: Array[String] = ["打擊", "結束", "過關", "通關"]
 const BOSS_NAMES: Array[String] = ["無", "鐵壁", "快手", "魔術師", "封印師", "冠軍", "牽制王"]

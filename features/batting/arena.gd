@@ -1,6 +1,6 @@
 class_name Arena
 extends Control
-## 投手擂台的畫面：上方的過關進度、手上的卡、王牌的規則，投手上場時亮一張卡。買卡在 Shop。
+## 投手擂台的畫面：上方的過關進度、手上的卡，投手上場時亮一張卡。買卡在 Shop，招牌球和王牌規則那塊牌子在 PitcherTag。
 ## 目標幾分、過關沒、王牌是誰都由 GameFlow 決定，這裡只拿去顯示。
 ## 蓋在點擊區上面，亮卡時手指點不到揮棒。
 
@@ -35,7 +35,6 @@ const GLOVE_NAME: String = "Glove"
 const PITCHER_FORMAT: String = "第 %d 位 %s"
 const ORDER_FORMAT: String = "第 %d 位投手"
 const BOSS_ORDER_FORMAT: String = "第 %d 位投手（王牌）"
-const BOSS_RULE_FORMAT: String = "王牌規則：%s"
 const SIGNATURE_FORMAT: String = "招牌球：%s"
 # 終結者沒有招牌球，寫他投的是哪一類球。
 const NO_SIGNATURE_TEXT: String = "普通球"
@@ -78,7 +77,7 @@ var _pitcher: Node3D = null
 @onready var _goal_bar: ProgressBar = %GoalBar
 @onready var _goal_label: Label = %GoalLabel
 @onready var _card_row: Control = %CardRow
-@onready var _rule_label: Label = %RuleLabel
+@onready var _pitcher_tag: PitcherTag = %PitcherTag
 @onready var _intro: Button = %Intro
 @onready var _intro_card: Control = %IntroCard
 @onready var _order_label: Label = %OrderLabel
@@ -107,14 +106,14 @@ func _ready() -> void:
 
 func is_scene_complete() -> bool:
 	var required_nodes: Array[Node] = [_progress_board, _pitcher_label, _left_label, _goal_bar]
-	required_nodes.append_array([_goal_label, _card_row, _rule_label, _intro, _intro_card])
+	required_nodes.append_array([_goal_label, _card_row, _pitcher_tag, _intro, _intro_card])
 	required_nodes.append_array([_order_label, _name_word, _signature_label, _target_label])
 	required_nodes.append_array([_board_back, _boss_shade, _boss_stamp, _band_face, _band_rim])
 	required_nodes.append_array([_band_floor_rim, _pitcher_face, _boss_face])
 	if required_nodes.any(func(node: Node) -> bool: return node == null):
 		push_error("投手擂台：場景裡少了節點（null 的那個）：%s" % [required_nodes])
 		return false
-	return true
+	return _pitcher_tag.is_scene_complete()
 
 
 # 結算頁的標題：打贏第 12 位是通關，球投完分數不夠是沒過關。通關過才倒在無盡的，不說他沒過關。
@@ -168,9 +167,10 @@ func introduce(game_flow: GameFlow) -> void:
 	var boss := game_flow.get_boss()
 	var roster_pitcher := BossRules.calc_roster_pitcher(game_flow.pitcher_order)
 	var signature_type := BossRules.get_signature_type(boss, game_flow.pitcher_order)
-	var signature_text := SIGNATURE_FORMAT % BattingHud.PITCH_TYPE_TEXTS[signature_type]
+	var signature_name := BattingHud.PITCH_TYPE_TEXTS[signature_type]
 	if roster_pitcher == BossRules.Pitcher.TERMINATOR:
-		signature_text = SIGNATURE_FORMAT % NO_SIGNATURE_TEXT
+		signature_name = NO_SIGNATURE_TEXT
+	var signature_text := SIGNATURE_FORMAT % signature_name
 	_order_label.text = ORDER_FORMAT % pitcher_number
 	var tint := PITCHER_TINTS[roster_pitcher]
 	var alien_index := get_alien_index(game_flow)
@@ -185,6 +185,7 @@ func introduce(game_flow: GameFlow) -> void:
 	var goal_text := GOAL_FORMAT % [game_flow.get_pitches_left(), game_flow.get_target_score()]
 	BattingHud.fit_text(_target_label, goal_text, TARGET_SIZE_PX)
 	_dress_face(alien_index, tint)
+	_pitcher_tag.show_pitcher(_pitcher_face.texture, _pitcher_face.modulate, signature_name)
 	_change_pitcher(alien_index)
 	_tint_pitcher(tint)
 	_intro.visible = true
@@ -229,10 +230,9 @@ func show_progress(game_flow: GameFlow) -> void:
 	_goal_bar.value = game_flow.pitcher_score
 	_goal_label.text = GOAL_PROGRESS_FORMAT % [game_flow.pitcher_score, target_score]
 	var rule := game_flow.get_rule()
-	_rule_label.visible = rule != BossRules.Boss.NONE
-	_board_back.theme_type_variation = BOSS_BOARD_STYLE if _rule_label.visible else BOARD_STYLE
-	if _rule_label.visible:
-		_rule_label.text = BOSS_RULE_FORMAT % BossRules.EFFECTS[rule]
+	var has_rule := rule != BossRules.Boss.NONE
+	_board_back.theme_type_variation = BOSS_BOARD_STYLE if has_rule else BOARD_STYLE
+	_pitcher_tag.show_rule(rule)
 	_show_held_cards(game_flow.card_deck.held_cards, game_flow.get_sealed_slot())
 
 

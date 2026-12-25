@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://features/batting/pitcher_faces.png" id="faces"]
 [ext_resource type="Script" path="res://features/batting/card_face.gd" id="face"]
 [ext_resource type="PackedScene" path="res://features/batting/big_word.tscn" id="word"]
+[ext_resource type="PackedScene" path="res://features/batting/pitcher_tag.tscn" id="pitcher_tag"]
 
 [sub_resource type="StyleBoxEmpty" id="Empty"]
 
@@ -111,29 +112,21 @@ theme_override_constants/outline_size = 14
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="RuleLabel" type="Label" parent="ProgressBoard"]
+[node name="PitcherTag" parent="ProgressBoard" instance=ExtResource("pitcher_tag")]
 unique_name_in_owner = true
-visible = false
 layout_mode = 0
-offset_left = 280.0
-offset_top = 132.0
-offset_right = 1034.0
-offset_bottom = 186.0
-mouse_filter = 2
-theme_type_variation = &"SmallPosterLabel"
-theme_override_font_sizes/font_size = 42
-theme_override_constants/outline_size = 12
-theme_override_colors/font_color = Color(1, 0.6039, 0.549, 1)
-horizontal_alignment = 2
-vertical_alignment = 1
+offset_left = 40.0
+offset_top = 0.0
+offset_right = 358.0
+offset_bottom = 130.0
 
 [node name="CardRow" type="Control" parent="ProgressBoard"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 0.0
-offset_top = 194.0
+offset_top = 144.0
 offset_right = 1080.0
-offset_bottom = 290.0
+offset_bottom = 240.0
 mouse_filter = 2
 
 [node name="Card1" type="Control" parent="ProgressBoard/CardRow"]

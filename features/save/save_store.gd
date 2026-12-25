@@ -1,6 +1,6 @@
 class_name SaveStore
 extends RefCounted
-## 玩家進度的存檔與讀檔：擂台最高分、最遠打到第幾位、拿過哪些成就。手機上讀寫檔案只准在這支，改一邊就兩邊一起改。
+## 玩家進度的存檔與讀檔：擂台最高分、最遠打到第幾位、拿過哪些成就。讀寫檔案的動作在 JsonFile。打到一半的那一輪在 RunSave。
 ## 存檔的時機只有結算頁：通關，還有一輪結束，都呼叫 submit_round()。
 ## 檔案壞掉、被改成奇怪的數字、讀不到，進度一律回到起始值；寫不進去也不當機。兩種都把要給玩家看的字放在結算單上。
 
@@ -41,8 +41,6 @@ enum Achievement {
 }
 
 const SAVE_PATH: String = "user://progress.json"
-# 先寫到暫存檔再換名字：寫到一半當機時，舊的存檔還完整，不會留下半個檔案。
-const TEMP_SUFFIX: String = ".tmp"
 const FORMAT_VERSION: int = 1
 const KEY_FORMAT: String = "format"
 # 無限模式時代的最高分。那時一分是跑回來一人，跟現在的分數不能比，只原封不動留著。
@@ -148,10 +146,10 @@ func submit_round(score: int, reached_pitcher: int, reached: Array[Achievement])
 	report.previous_best = _best_score
 	report.best_score = _best_score
 	report.farthest_pitcher = _farthest_pitcher
-	if not _is_count(float(score), RUNS_BEST_MAX):
+	if not JsonFile.is_count(float(score), RUNS_BEST_MAX):
 		push_error("存檔：分數 %d 不合理，這一輪不存" % score)
 		return report
-	if not _is_count(float(reached_pitcher), FARTHEST_MAX):
+	if not JsonFile.is_count(float(reached_pitcher), FARTHEST_MAX):
 		push_error("存檔：打到第 %d 位不合理，這一輪不存" % reached_pitcher)
 		return report
 	report.is_new_best = score > _best_score
@@ -179,17 +177,7 @@ func submit_round(score: int, reached_pitcher: int, reached: Array[Achievement])
 func _load_progress() -> void:
 	if not FileAccess.file_exists(_save_path):
 		return
-	var file := FileAccess.open(_save_path, FileAccess.READ)
-	if file == null:
-		_mark_broken("打不開（錯誤碼 %d）" % FileAccess.get_open_error())
-		return
-	var text := file.get_as_text()
-	file.close()
-	var json := JSON.new()
-	if json.parse(text) != OK or not json.data is Dictionary:
-		_mark_broken("不是正確的 JSON")
-		return
-	var saved: Dictionary = json.data
+	var saved := JsonFile.read_dictionary(_save_path)
 	if not _is_valid_progress(saved):
 		_mark_broken("內容不對")
 		return
@@ -217,17 +205,12 @@ func _is_valid_progress(saved: Dictionary) -> bool:
 
 
 func _is_saved_count(saved: Dictionary, key: String, max_count: int) -> bool:
-	return saved.get(key) is float and _is_count(saved[key], max_count)
+	return JsonFile.has_count(saved, key, max_count)
 
 
 # 後來才加的欄位，舊存檔沒有不算壞。
 func _is_optional_count(saved: Dictionary, key: String, max_count: int) -> bool:
 	return not saved.has(key) or _is_saved_count(saved, key, max_count)
-
-
-# 0 到上限之間的整數。
-func _is_count(number: float, max_count: int) -> bool:
-	return number >= 0.0 and number <= max_count and number == floorf(number)
 
 
 func _mark_broken(reason: String) -> void:
@@ -237,11 +220,6 @@ func _mark_broken(reason: String) -> void:
 
 
 func _write_progress() -> bool:
-	var temp_path := _save_path + TEMP_SUFFIX
-	var file := FileAccess.open(temp_path, FileAccess.WRITE)
-	if file == null:
-		push_error("存檔：開不了暫存檔（錯誤碼 %d）" % FileAccess.get_open_error())
-		return false
 	var achievement_keys: Array[String] = []
 	for achievement in _achievements:
 		achievement_keys.append(ACHIEVEMENT_KEYS[achievement])
@@ -253,14 +231,4 @@ func _write_progress() -> bool:
 		KEY_FARTHEST: _farthest_pitcher,
 		KEY_ACHIEVEMENTS: achievement_keys,
 	}
-	file.store_string(JSON.stringify(saved))
-	var write_error := file.get_error()
-	file.close()
-	if write_error != OK:
-		push_error("存檔：寫暫存檔失敗（錯誤碼 %d）" % write_error)
-		return false
-	var rename_error := DirAccess.rename_absolute(temp_path, _save_path)
-	if rename_error != OK:
-		push_error("存檔：暫存檔換成正式存檔失敗（錯誤碼 %d）" % rename_error)
-		return false
-	return true
+	return JsonFile.write_dictionary(_save_path, saved)

@@ -38,7 +38,7 @@ const CARD_LIST: Array[Array] = [
 	["豪賭", "球數", 4],
 	["壓軸", "得分", 7],
 ]
-const TARGETS: Array[int] = [155, 175, 270, 190, 200, 200, 215, 215, 215, 240, 260, 460]
+const TARGETS: Array[int] = [155, 175, 270, 190, 200, 240, 215, 215, 285, 240, 260, 450]
 
 var _pass_count: int = 0
 var _failure_count: int = 0
@@ -196,7 +196,7 @@ func _test_endless() -> void:
 	_play(flow, "全")
 	_check(flow.start_endless() == flow and flow.is_shop_open(), "通關後選繼續打，先進商店")
 	_check(flow.last_earned_money == 13 and flow.money == 25, "這時才領第 12 位的錢，剩 9 球領 9 元")
-	# 無盡從 350 分重新往上爬，比冠軍的 460 分低。
+	# 無盡從 350 分重新往上爬，比冠軍的 450 分低。
 	var old_target := 340
 	for pitcher_order in range(12, 40):
 		flow.start_next_pitcher()
