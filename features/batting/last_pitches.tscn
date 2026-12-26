@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/batting/last_pitches.gd" id="script"]
+[ext_resource type="PackedScene" path="res://features/batting/big_word.tscn" id="word"]
+
+[node name="LastPitches" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Word" parent="." instance=ExtResource("word")]
+unique_name_in_owner = true
+layout_mode = 0

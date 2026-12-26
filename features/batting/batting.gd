@@ -161,7 +161,7 @@ func _prepare_next_pitch() -> void:
 	_target_marker.visible = false
 	_hud.show_pitch_type(_pitch_type)
 	_pitcher_animation.play(FieldView.IDLE_ANIMATION, PITCHER_RETURN_BLEND_SEC)
-	_prepare_timer.start(PREPARE_SEC)
+	_prepare_timer.start(PREPARE_SEC + _hud.count_last_pitches(_game_flow, HIT_CLEAR_SEC))
 
 
 func _on_prepare_timer_timeout() -> void:

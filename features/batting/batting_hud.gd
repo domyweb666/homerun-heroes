@@ -83,6 +83,7 @@ var _score_pop_tween: Tween = null
 @onready var _center_board: Control = %CenterBoard
 @onready var _top_board: Control = %TopBoard
 @onready var _round_over: RoundOver = %RoundOver
+@onready var _last_pitches: LastPitches = %LastPitches
 
 
 func _ready() -> void:
@@ -133,6 +134,7 @@ func is_scene_complete() -> bool:
 		_center_board,
 		_top_board,
 		_round_over,
+		_last_pitches,
 	]
 	if required_nodes.any(func(node: Node) -> bool: return node == null):
 		push_error("打擊畫面的字：場景裡少了節點（null 的那個）：%s" % [required_nodes])
@@ -215,9 +217,15 @@ func hide_result_text() -> void:
 	_distance_label.visible = false
 
 
+# 回傳投手要多等幾秒。結果字還在就等它收掉才砸。
+func count_last_pitches(game_flow: GameFlow, clear_sec: float) -> float:
+	return _last_pitches.play(game_flow.get_pitches_left(), clear_sec * int(_result_word.visible))
+
+
 # 下一位投手亮卡：壘包和分數換成他開打時的，上一位最後那球的球種收掉。
 func show_new_pitcher(game_flow: GameFlow) -> void:
 	show_game_status(game_flow)
+	_last_pitches.reset()
 	_pitch_type_label.visible = false
 
 
