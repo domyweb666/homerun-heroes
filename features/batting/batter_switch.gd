@@ -1,40 +1,9 @@
 class_name BatterSwitch
 extends RefCounted
-## 場景裡擺好的人物開場時要補的設定：投手掛上外星人、投球時讓開球路，外野手擺守備姿勢。
-## 外星投手和外野手換人、球棒對球、投手漏球得意和被打爆的反應也在這裡。
+## 場景裡擺好的人物要補的演出：外野手擺守備姿勢和換人、球棒對球、投手進場、漏球得意和被打爆的反應。
+## 投手露出哪一副身體在 PitcherBody。
 ## 只換畫的是誰，球在哪、判定、時間都不經過這裡。
 
-# 外星投手共用一副身體、骨架和動作，掛在投手底下，上場才露出來，見 show_pitcher。
-const ALIEN_SCENE: PackedScene = preload("res://features/batting/alien_model.tscn")
-const ALIEN_NAME: String = "Alien"
-const ALIEN_BODY_NAME: String = "Body"
-# 每位換一顆頭、換一張身體的貼圖。照投手名單的順序，第一位是慢郎中。最後一位影子的頭還沒建模，不在裡面。
-const ALIEN_HEAD_NAMES: Array[String] = ["Head", "HeadJelly", "HeadShell", "HeadTwin", "HeadBeetle"]
-const ALIEN_BODY_TEXTURES: Array[Texture2D] = [
-	preload("res://features/batting/alien_rig_basecolor.png"),
-	preload("res://features/batting/jelly_body.png"),
-	preload("res://features/batting/shell_body.png"),
-	preload("res://features/batting/twin_body.png"),
-	preload("res://features/batting/beetle_body.png"),
-]
-# 王牌和還沒建模的影子用原本的人類。
-const HUMAN_INDEX: int = -1
-const PITCHER_BODY_NAME: String = "Armature"
-# 出手和投球動作的名字、秒數都問打擊畫面，不另抄一份。
-const BATTING_SCRIPT: GDScript = preload("res://features/batting/batting.gd")
-# 投手的手離身體近，出手點靠中線，球會壓在自己身上飛。跨步時整個人往右移這麼多，
-# 出手點才會落在畫面上原本定好的左右位置。兩副身體的手不一樣遠，各量各的；模型重出要重量。
-const HUMAN_STEP_ASIDE_M: float = 0.387
-const ALIEN_STEP_ASIDE_M: float = 0.3285
-# 只往右移的話身體跟著手一起過去，球還是壓在身上（量過，比不移更糟）。所以球離手之後，
-# 身體順勢往戴手套那邊倒這麼多，把球路讓出來。0.3 公尺不夠，0.5 公尺才乾淨。
-const FALL_AWAY_M: float = 0.5
-# 動作裡的秒數，投球播得比較快，實際約 0.3 秒倒完，趕在球飛低到身體的高度之前。
-const FALL_AWAY_SEC: float = 0.4
-# 負的是慢慢起步、慢慢停。
-const STEP_EASING: float = -2.0
-# 待機的前 0.6 秒是手套頓一下，每球都從頭播就每球都在動。循環改從頓完的地方開始，頓一下排到最後面。
-const IDLE_QUIET_START_SEC: float = 0.6
 # 投手的反應：打者漏球他得意，被打全壘打或打到過關他崩潰。
 const SMUG_ANIMATION: StringName = &"smug"
 const BEATEN_ANIMATION: StringName = &"beaten_hold_head"
@@ -59,56 +28,15 @@ const ENTRANCES: Dictionary[BossRules.Pitcher, StringName] = {
 	BossRules.Pitcher.BRAKER: &"enter_skid",
 	BossRules.Pitcher.SHADOW: &"enter_shadow",
 }
-# 外野手跟外星投手是同一個模型，守備姿勢也在裡面，叫這個名字。
+# 外野手的守備姿勢。人類和外星人的模型檔裡有，王牌沒有，見 borrow_ready。
 const FIELDER_READY_ANIMATION: StringName = &"ready"
 # 三個人各慢一點，才不會整齊劃一地晃。
 const FIELDER_SPEED_STEP: float = 0.12
-# 外野手的身體和頭壓暗這麼多，五顏六色才不會搶走對球和圓環的注意力。乘在貼圖上，投手不壓。
+# 外野手的身體和頭壓暗這麼多，五顏六色才不會搶走對球和圓環的注意力。乘在貼圖上，手套和投手不壓。
 const FIELDER_SHADE: Color = Color("b8bccc")
 const HAND_BALL_NAME: String = "HandBall"
-
-
-## 球場那一層開場時叫一次：把外星人掛到投手底下先藏著，兩副身體投球時都讓開球路。
-static func set_up_pitcher(pitcher: Node3D) -> Node3D:
-	if pitcher == null:
-		return pitcher
-	var alien := ALIEN_SCENE.instantiate() as Node3D
-	alien.name = ALIEN_NAME
-	alien.visible = false
-	pitcher.add_child(alien)
-	var body_scale := pitcher.scale.x
-	_clear_ball_lane(pitcher, HUMAN_STEP_ASIDE_M / body_scale, FALL_AWAY_M / body_scale)
-	_clear_ball_lane(alien, ALIEN_STEP_ASIDE_M / body_scale, FALL_AWAY_M / body_scale)
-	return pitcher
-
-
-## 換投手只換看得到的身體和動作，節點和動畫播放器都是同一個：打擊畫面一開場就記住它們，換掉就投不出球。
-## 兩副身體的動作同名、骨頭同名，播放器改指向上場的那一副就好。
-static func show_pitcher(pitcher: Node3D, alien_index: int) -> void:
-	var alien := pitcher.get_node_or_null(ALIEN_NAME) as Node3D
-	if alien == null:
-		return
-	var is_alien := alien_index != HUMAN_INDEX
-	if is_alien:
-		_dress_alien(alien, alien_index)
-	if alien.visible == is_alien:
-		return
-	var animation_player := FieldView.find_animation_player(pitcher)
-	var alien_player := FieldView.find_animation_player(alien)
-	if animation_player == null or alien_player == null:
-		push_error("人物開關：投手或外星人的模型沒有動畫，投手不換人")
-		return
-	# 收起來的那一副動作寄放在外星人的播放器，兩邊對調，下次換回來才找得到。
-	var next_library := alien_player.get_animation_library(&"")
-	var previous_library := animation_player.get_animation_library(&"")
-	animation_player.stop()
-	for player: AnimationPlayer in [animation_player, alien_player]:
-		player.remove_animation_library(&"")
-	animation_player.add_animation_library(&"", next_library)
-	alien_player.add_animation_library(&"", previous_library)
-	alien.visible = is_alien
-	(pitcher.get_node(PITCHER_BODY_NAME) as Node3D).visible = not is_alien
-	animation_player.root_node = animation_player.get_path_to(alien if is_alien else pitcher)
+const SKELETON_PATH: NodePath = ^"Armature/Skeleton3D"
+const TOE_BONE: String = "mixamorig_LeftToeBase"
 
 
 static func has_reactions(animation_player: AnimationPlayer) -> bool:
@@ -145,12 +73,6 @@ static func play_reaction(
 		animation_player.play(BEATEN_ANIMATION, REACTION_BLEND_SEC)
 
 
-## 現在露出來的是哪一副身體。出手點要在這一副的手上找。
-static func get_shown_model(model: Node3D) -> Node3D:
-	var alien := model.get_node_or_null(ALIEN_NAME) as Node3D
-	return alien if alien != null and alien.visible else model
-
-
 ## 球場那一層一律叫外野手播待機，所以開場時把他們的待機換成守備姿勢。
 static func set_up_fielders(fielders: Node3D) -> Node3D:
 	if fielders == null:
@@ -160,32 +82,47 @@ static func set_up_fielders(fielders: Node3D) -> Node3D:
 		if animation_player == null or not animation_player.has_animation(FIELDER_READY_ANIMATION):
 			push_error("人物開關：外野手 %s 沒有守備動作，不換守備姿勢" % fielder.name)
 			return fielders
-		var ready_library := AnimationLibrary.new()
-		ready_library.add_animation(
-			FieldView.IDLE_ANIMATION, animation_player.get_animation(FIELDER_READY_ANIMATION)
-		)
-		animation_player.remove_animation_library(&"")
-		animation_player.add_animation_library(&"", ready_library)
-		animation_player.speed_scale = 1.0 - FIELDER_SPEED_STEP * fielder.get_index()
-		# 守備姿勢把手上的球縮到看不見，但縮小了還是照畫，整顆收掉才省。
-		(fielder.find_child(HAND_BALL_NAME) as Node3D).visible = false
+		_hold_ready(fielder, animation_player.get_animation(FIELDER_READY_ANIMATION))
 	return fielders
 
 
-## 投手換人時跟著換：從場上那位投手的下一位外星人開始，照順序各挑一位，所以三位不重複、也不會撞到投手。
-## 人類投手上場時從第一位外星人挑起。要在球場那一層換完卡通上色之後才叫得動。
+## 投手換人時跟著換，三位都跟場上的投手同一個角色。要在球場那一層換完卡通上色之後才叫得動。
+## 只掛現在這一種：身體不一樣才拆掉重掛，六位外星人共用一副身體，換頭和球衣就好。
 static func show_fielders(fielders: Node3D, pitcher: Node3D) -> void:
-	var first_index := _find_pitcher_alien_index(pitcher) + 1
-	for fielder: Node3D in fielders.get_children():
-		var alien_index := (first_index + fielder.get_index()) % ALIEN_HEAD_NAMES.size()
-		_dress_alien(fielder, alien_index)
-		for part_name: String in [ALIEN_BODY_NAME, ALIEN_HEAD_NAMES[alien_index]]:
-			var part := fielder.find_child(part_name) as MeshInstance3D
-			var material := part.get_surface_override_material(0) as ShaderMaterial
-			if material == null:
-				push_error("人物開關：外野手 %s 的 %s 沒有卡通上色，不壓暗" % [fielder.name, part_name])
-				return
-			material.set_shader_parameter(FieldView.TOON_COLOR_PARAM, FIELDER_SHADE)
+	var shown_body := PitcherBody.get_shown_model(pitcher)
+	var body_scene := PitcherBody.get_shown_scene(pitcher)
+	var pitcher_animation := FieldView.find_animation_player(pitcher)
+	if not has_animation(pitcher_animation, FIELDER_READY_ANIMATION):
+		return
+	for old_fielder: Node3D in fielders.get_children():
+		var fielder := old_fielder
+		if old_fielder.scene_file_path != body_scene.resource_path:
+			fielder = _replace_fielder(old_fielder, fielders, body_scene)
+			_hold_ready(fielder, pitcher_animation.get_animation(FIELDER_READY_ANIMATION))
+			FieldView.find_animation_player(fielder).play(FieldView.IDLE_ANIMATION)
+		_dress_fielder(fielder, shown_body)
+
+
+## 王牌的模型檔沒有守備姿勢，借人類那一份。骨頭同名，但每副骨架的骨頭自己轉的角度、腿長都不一樣，
+## 直接套會扭到肩膀、陷進地裡。所以每根骨頭照兩邊 T 字站姿差的角度轉正，骨盆照身高縮放，最後讓腳踩回地上。
+static func borrow_ready(body: Node3D, human: Node3D) -> void:
+	var skeleton := body.get_node(SKELETON_PATH) as Skeleton3D
+	var human_skeleton := human.get_node(SKELETON_PATH) as Skeleton3D
+	var human_ready := FieldView.find_animation_player(human).get_animation(FIELDER_READY_ANIMATION)
+	var ready := human_ready.duplicate() as Animation
+	for track in ready.get_track_count():
+		var bone := skeleton.find_bone(ready.track_get_path(track).get_concatenated_subnames())
+		if ready.track_get_type(track) != Animation.TYPE_ROTATION_3D:
+			continue
+		var bone_turn := _calc_rest_turn(skeleton, human_skeleton, bone)
+		var parent := skeleton.get_bone_parent(bone)
+		var parent_turn := _calc_rest_turn(skeleton, human_skeleton, parent).inverse()
+		for key in ready.track_get_key_count(track):
+			var human_turn: Quaternion = ready.track_get_key_value(track, key)
+			ready.track_set_key_value(track, key, parent_turn * human_turn * bone_turn)
+	var animation_player := FieldView.find_animation_player(body)
+	animation_player.get_animation_library(&"").add_animation(FIELDER_READY_ANIMATION, ready)
+	_plant_feet(animation_player, skeleton, human_skeleton)
 
 
 ## 回傳球棒碰到球的位置。
@@ -208,89 +145,88 @@ static func has_animation(
 	return true
 
 
-# 場上的投手是第幾位外星人，看他露出哪一顆頭。人類回 HUMAN_INDEX。
-static func _find_pitcher_alien_index(pitcher: Node3D) -> int:
-	var alien := pitcher.get_node_or_null(ALIEN_NAME) as Node3D
-	if alien == null or not alien.visible:
-		return HUMAN_INDEX
-	return ALIEN_HEAD_NAMES.find_custom(
-		func(head_name: String) -> bool: return (alien.find_child(head_name) as Node3D).visible
-	)
-
-
-# 身體的材質是球場那一層開場時換上的卡通上色，這裡只換它的貼圖。
-static func _dress_alien(alien: Node3D, alien_index: int) -> void:
-	var body := alien.find_child(ALIEN_BODY_NAME) as MeshInstance3D
-	var material := body.get_surface_override_material(0) as ShaderMaterial if body else null
-	if material == null:
-		push_error("人物開關：外星人 %s 的身體沒有卡通上色，不換人" % alien.name)
-		return
-	material.set_shader_parameter(FieldView.TOON_TEXTURE_PARAM, ALIEN_BODY_TEXTURES[alien_index])
-	for head_index in ALIEN_HEAD_NAMES.size():
-		var head := alien.find_child(ALIEN_HEAD_NAMES[head_index]) as Node3D
-		head.visible = head_index == alien_index
-
-
-# 球路讓開寫成動作裡的一條位移軌：手和標記跟著身體一起動，球照樣從手上出去，接回待機時也會自己混回原位。
-# 動作是模型檔共用的，外野手也在用，所以改的是複製出來的那一份。
-static func _clear_ball_lane(body: Node3D, step_aside: float, fall_away: float) -> void:
-	var animation_player := FieldView.find_animation_player(body)
-	var throw_name: StringName = BATTING_SCRIPT.THROW_ANIMATION
-	if (
-		animation_player == null
-		or not has_animation(animation_player, throw_name, BATTING_SCRIPT.PITCHER_RELEASE_SEC)
-		or not has_animation(animation_player, FieldView.IDLE_ANIMATION, IDLE_QUIET_START_SEC)
-		or not has_reactions(animation_player)
-	):
-		push_error("人物開關：立體投手的動作不齊，球路不讓開")
-		return
-	var throw := animation_player.get_animation(throw_name).duplicate() as Animation
-	var release_sec: float = BATTING_SCRIPT.PITCHER_RELEASE_SEC
-	var throw_track := _add_body_track(throw)
-	throw.position_track_insert_key(throw_track, release_sec, Vector3.RIGHT * step_aside)
-	throw.track_set_key_transition(throw_track, 1, STEP_EASING)
-	throw.position_track_insert_key(
-		throw_track, release_sec + FALL_AWAY_SEC, Vector3.RIGHT * (step_aside - fall_away)
-	)
-	var idle := _start_idle_quiet(animation_player.get_animation(FieldView.IDLE_ANIMATION))
-	_add_body_track(idle)
-	var library := animation_player.get_animation_library(&"").duplicate() as AnimationLibrary
-	library.add_animation(throw_name, throw)
-	library.add_animation(FieldView.IDLE_ANIMATION, idle)
-	# 反應接在收勢後面，人就站在收勢倒過去的那個位置演，不然會橫移。
-	for reaction_name in REACTION_ANIMATIONS:
-		var reaction := animation_player.get_animation(reaction_name).duplicate() as Animation
-		var fallen_position := Vector3.RIGHT * (step_aside - fall_away)
-		reaction.position_track_insert_key(_add_body_track(reaction), 0.0, fallen_position)
-		library.add_animation(reaction_name, reaction)
-	# 進場從頭到尾站在原位演，騰空和橫移寫在動作自己的骨盆上。
-	for entrance: StringName in BOSS_ENTRANCES.values() + ENTRANCES.values():
-		if animation_player.has_animation(entrance):
-			var entering := animation_player.get_animation(entrance).duplicate() as Animation
-			_add_body_track(entering)
-			library.add_animation(entrance, entering)
+static func _hold_ready(fielder: Node3D, ready: Animation) -> void:
+	var ready_library := AnimationLibrary.new()
+	ready_library.add_animation(FieldView.IDLE_ANIMATION, ready)
+	var animation_player := FieldView.find_animation_player(fielder)
 	animation_player.remove_animation_library(&"")
-	animation_player.add_animation_library(&"", library)
+	animation_player.add_animation_library(&"", ready_library)
+	animation_player.speed_scale = 1.0 - FIELDER_SPEED_STEP * fielder.get_index()
+	# 守備姿勢把手上的球縮到看不見，但縮小了還是照畫，整顆收掉才省。
+	(fielder.find_child(HAND_BALL_NAME) as Node3D).visible = false
 
 
-static func _add_body_track(animation: Animation) -> int:
-	var track := animation.add_track(Animation.TYPE_POSITION_3D)
-	animation.track_set_path(track, NodePath(PITCHER_BODY_NAME))
-	animation.position_track_insert_key(track, 0.0, Vector3.ZERO)
-	animation.track_set_key_transition(track, 0, STEP_EASING)
-	return track
+# 站的位置、名字、排第幾個都接著用，舊的當場收掉。
+static func _replace_fielder(
+	old_fielder: Node3D, fielders: Node3D, body_scene: PackedScene
+) -> Node3D:
+	var fielder := body_scene.instantiate() as Node3D
+	var order := old_fielder.get_index()
+	fielder.transform = old_fielder.transform
+	fielder.name = old_fielder.name
+	fielders.remove_child(old_fielder)
+	old_fielder.free()
+	fielders.add_child(fielder)
+	fielders.move_child(fielder, order)
+	return fielder
 
 
-static func _start_idle_quiet(idle: Animation) -> Animation:
-	var quiet_idle := idle.duplicate() as Animation
-	for track in idle.get_track_count():
-		for key in range(idle.track_get_key_count(track) - 1, -1, -1):
-			quiet_idle.track_remove_key(track, key)
-		for key in idle.track_get_key_count(track):
-			var key_sec := idle.track_get_key_time(track, key)
-			quiet_idle.track_insert_key(
-				track,
-				fposmod(key_sec - IDLE_QUIET_START_SEC, idle.length),
-				idle.track_get_key_value(track, key)
-			)
-	return quiet_idle
+# 照投手身上的穿：露哪顆頭、什麼材質都一樣，貼圖是同一份。材質要複製，不然壓暗會連投手一起暗。
+static func _dress_fielder(fielder: Node3D, shown_body: Node3D) -> void:
+	for part: MeshInstance3D in fielder.find_children("*", "MeshInstance3D"):
+		var worn_part := shown_body.get_node(fielder.get_path_to(part)) as MeshInstance3D
+		var is_held := part.name.begins_with(Arena.GLOVE_NAME) or part.name == HAND_BALL_NAME
+		part.visible = worn_part.visible and part.name != HAND_BALL_NAME
+		for surface_index in part.get_surface_override_material_count():
+			var worn_material := worn_part.get_surface_override_material(surface_index)
+			if worn_material == null:
+				push_error("人物開關：投手的 %s 沒有卡通上色，外野手不換衣服" % part.name)
+				return
+			var material := worn_material.duplicate() as ShaderMaterial
+			if not is_held:
+				material.set_shader_parameter(FieldView.TOON_COLOR_PARAM, FIELDER_SHADE)
+			part.set_surface_override_material(surface_index, material)
+
+
+# 同一根骨頭，兩副骨架在 T 字站姿時差多少角度。最上面那根沒有上一層，傳 -1 進來，算沒差。
+static func _calc_rest_turn(
+	skeleton: Skeleton3D, human_skeleton: Skeleton3D, bone: int
+) -> Quaternion:
+	if bone < 0:
+		return Quaternion.IDENTITY
+	var human_bone := human_skeleton.find_bone(skeleton.get_bone_name(bone))
+	var human_rest := human_skeleton.get_bone_global_rest(human_bone).basis
+	var own_rest := skeleton.get_bone_global_rest(bone).basis
+	return human_rest.get_rotation_quaternion().inverse() * own_rest.get_rotation_quaternion()
+
+
+# 腿張開的角度每副骨架不一樣，光照身高縮放還會陷兩三公分，所以擺出第一格，量腳尖差多少再整段抬回來。
+static func _plant_feet(
+	animation_player: AnimationPlayer, skeleton: Skeleton3D, human_skeleton: Skeleton3D
+) -> void:
+	var ready := animation_player.get_animation(FIELDER_READY_ANIMATION)
+	var hips := skeleton.get_parentless_bones()[0]
+	var hips_track := ready.find_track(
+		NodePath("%s:%s" % [SKELETON_PATH, skeleton.get_bone_name(hips)]),
+		Animation.TYPE_POSITION_3D
+	)
+	var rest_m := skeleton.get_bone_rest(hips).origin
+	var human_hips := human_skeleton.find_bone(skeleton.get_bone_name(hips))
+	var human_rest_m := human_skeleton.get_bone_rest(human_hips).origin
+	_move_keys(ready, hips_track, -human_rest_m, rest_m.y / human_rest_m.y, rest_m)
+	animation_player.play(FIELDER_READY_ANIMATION)
+	animation_player.seek(0.0, true)
+	var toe := skeleton.find_bone(TOE_BONE)
+	var sunk_m := skeleton.get_bone_global_rest(toe).origin.y
+	sunk_m -= skeleton.get_bone_global_pose(toe).origin.y
+	animation_player.stop()
+	skeleton.reset_bone_poses()
+	_move_keys(ready, hips_track, Vector3.ZERO, 1.0, Vector3.UP * sunk_m)
+
+
+static func _move_keys(
+	animation: Animation, track: int, before_m: Vector3, ratio: float, after_m: Vector3
+) -> void:
+	for key in animation.track_get_key_count(track):
+		var position_m: Vector3 = animation.track_get_key_value(track, key)
+		animation.track_set_key_value(track, key, (position_m + before_m) * ratio + after_m)

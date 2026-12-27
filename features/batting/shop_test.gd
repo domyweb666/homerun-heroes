@@ -288,7 +288,7 @@ func _test_next_pitcher_text() -> void:
 	_check(_get_text("%BossLabel") == "第 1 局的王牌：%s" % boss_name, "先說這一局的王牌是誰")
 	_check(_get_text("%TargetLabel").begins_with("下一位就是王牌"), "下一位是王牌要講")
 	var target_label := _shop.get_node("%TargetLabel") as Label
-	_check(target_label.get_theme_font_size("font_size") == Shop.TARGET_SIZE_PX, "目標分不多時字不用縮")
+	_check(target_label.get_theme_font_size("font_size") == NextBoard.TARGET_SIZE_PX, "目標分不多時字不用縮")
 	flow.pitcher_order = 20
 	await _open(flow)
 	var small_size_px := target_label.get_theme_font_size("font_size")

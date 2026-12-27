@@ -17,10 +17,6 @@ bg_color = Color(0.02, 0.016, 0.06, 0.12)
 atlas = ExtResource("faces")
 region = Rect2(0, 0, 520, 520)
 
-[sub_resource type="AtlasTexture" id="BossFace"]
-atlas = ExtResource("faces")
-region = Rect2(520, 0, 520, 520)
-
 [sub_resource type="AtlasTexture" id="Burst"]
 atlas = ExtResource("skin")
 region = Rect2(512, 256, 128, 128)
@@ -253,18 +249,6 @@ offset_right = 530.0
 offset_bottom = 548.0
 mouse_filter = 2
 texture = SubResource("PitcherFace")
-expand_mode = 1
-
-[node name="BossFace" type="TextureRect" parent="Intro/IntroCard"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 0
-offset_left = -4.0
-offset_top = 8.0
-offset_right = 536.0
-offset_bottom = 548.0
-mouse_filter = 2
-texture = SubResource("BossFace")
 expand_mode = 1
 
 [node name="BandFloor" type="Polygon2D" parent="Intro/IntroCard"]

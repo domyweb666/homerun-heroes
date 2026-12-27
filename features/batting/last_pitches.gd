@@ -16,8 +16,8 @@ const WORD_COLOR: Color = Color("ff3b30")
 const BIG_SIZE_PX: int = 184
 const SMALL_SIZE_PX: int = 124
 # 投手多等這麼久。字停的時間要讓它在球出手之前收掉。
-const BIG_WAIT_SEC: float = 0.6
-const SMALL_WAIT_SEC: float = 0.3
+const BIG_WAIT_SEC: float = 1.5
+const SMALL_WAIT_SEC: float = 1.0
 const SLAM_START_SCALE: float = 2.6
 const SLAM_SEC: float = 0.14
 
@@ -26,6 +26,8 @@ var _tween: Tween = null
 var _shown_count: int = 0
 
 @onready var _word: BigWord = %Word
+@onready var _big_sound: AudioStreamPlayer = %BigSound
+@onready var _small_sound: AudioStreamPlayer = %SmallSound
 
 
 func _ready() -> void:
@@ -36,8 +38,8 @@ func _ready() -> void:
 
 
 func is_scene_complete() -> bool:
-	if _word == null:
-		push_error("最後五球：場景裡少了 Word")
+	if _word == null or _big_sound == null or _small_sound == null:
+		push_error("最後五球：場景裡少了 Word、BigSound 或 SmallSound")
 		return false
 	return true
 
@@ -55,7 +57,9 @@ func play(pitches_left: int, delay_sec: float) -> float:
 	if _tween != null:
 		_tween.kill()
 	visible = false
-	var wait_sec := BIG_WAIT_SEC if pitches_left in BIG_COUNTS else SMALL_WAIT_SEC
+	var is_big := pitches_left in BIG_COUNTS
+	var wait_sec := BIG_WAIT_SEC if is_big else SMALL_WAIT_SEC
+	var sound := _big_sound if is_big else _small_sound
 	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_tween.tween_interval(delay_sec)
 	_tween.tween_callback(_dress.bind(pitches_left))
@@ -63,6 +67,7 @@ func play(pitches_left: int, delay_sec: float) -> float:
 	var slam := _tween.tween_property(self, "scale", Vector2.ONE, SLAM_SEC)
 	slam.from(Vector2.ONE * SLAM_START_SCALE)
 	slam.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween.tween_callback(sound.play)
 	_tween.tween_interval(wait_sec - SLAM_SEC)
 	_tween.tween_callback(hide)
 	return wait_sec

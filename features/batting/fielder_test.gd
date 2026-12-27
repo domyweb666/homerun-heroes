@@ -1,6 +1,7 @@
 extends SceneTree
-## 外野手的測試：三位外星人彼此不同、也不撞場上的投手，只在亮投手卡時換人。
-## 藏起來的頭真的收掉、手上沒有球、手套還在，顏色壓暗不染到投手，王牌染紅也不染到他們。
+## 外野手的測試：外野三位都跟場上的投手同一個角色，13 位投手都一樣，只在亮投手卡時換人，換掉的不留在場上。
+## 手上沒有球、手套還在，顏色壓暗不會連投手一起暗，貼圖跟投手共用同一份。
+## 王牌借來的守備姿勢，手擺的方向要跟人類一樣、腳要踩在地上。
 ##
 ## 執行：Godot --headless --path . --script res://features/batting/fielder_test.gd
 ## 有任何一條沒過，結束碼是 1。
@@ -8,16 +9,30 @@ extends SceneTree
 const BATTING_SCENE: PackedScene = preload("res://features/batting/batting.tscn")
 const PITCHER_MODEL: PackedScene = preload("res://features/batting/pitcher_model.tscn")
 const FIELDER_COUNT: int = 3
-# 終結者、五位外星人、三位王牌、影子都輪到。
+# 一輪 12 位，每一位都把抽王牌的骰子轉過一輪，終結者、六位外星人、六位王牌都會輪到。
 const PITCHER_COUNT: int = 12
-# 換人類投手上場時一律從第一位外星人挑起。
-const HUMAN_PITCHER_HEADS: Array[String] = ["Head", "HeadJelly", "HeadShell"]
+const BOSS_ROLL_COUNT: int = 5
+const CHARACTER_COUNT: int = 13
 const GLOVE_PART_COUNT: int = 3
-# 每位的頭型不一樣，跟原本的人類差一成以內算一樣高。
-const HEIGHT_ERROR_RATIO: float = 0.1
+const CHAMPION_NAME: String = "冠軍"
+# 冠軍的模型比人類高，外野手也要一樣高，至少高這麼多倍。
+const CHAMPION_MIN_RATIO: float = 1.15
+# 蹲下來之後頭的高度是站直的幾成，跟人類蹲下的幾成差在這以內才算蹲得一樣。
+const CROUCH_ERROR_RATIO: float = 0.05
 const FLOOR_ERROR_M: float = 0.02
+# 外星人的守備姿勢是照他們的身體調過的，手臂跟人類差到 15 度。
+const ARM_ERROR_DEG: float = 20.0
+const POSE_CHECK_COUNT: int = 8
 const HEAD_BONE: String = "mixamorig_Head"
 const TOE_BONES: Array[String] = ["mixamorig_LeftToeBase", "mixamorig_RightToeBase"]
+const ARM_BONES: Array[String] = [
+	"mixamorig_LeftShoulder",
+	"mixamorig_LeftArm",
+	"mixamorig_LeftForeArm",
+	"mixamorig_RightShoulder",
+	"mixamorig_RightArm",
+	"mixamorig_RightForeArm",
+]
 const MAX_WAIT_FRAMES: int = 600
 # 看完兩球：第一球的準備、投球、結果都經過。
 const WATCHED_PITCH_COUNT: int = 2
@@ -29,7 +44,6 @@ var _failure_count: int = 0
 func _initialize() -> void:
 	await _test_who_plays()
 	await _test_stays_while_pitching()
-	await _test_size()
 	print("外野手測試：通過 %d 條，沒過 %d 條" % [_pass_count, _failure_count])
 	quit(1 if _failure_count > 0 else 0)
 
@@ -50,57 +64,92 @@ func _open_batting_scene() -> Node:
 
 
 func _test_who_plays() -> void:
+	var human := PITCHER_MODEL.instantiate() as Node3D
+	root.add_child(human)
 	var scene := await _open_batting_scene()
 	var arena := scene.get_node("%Arena") as Arena
 	var pitcher := scene.get_node("%Pitcher") as Node3D
 	var fielders := scene.get_node("%Fielders") as Node3D
-	_check(fielders.get_child_count() == FIELDER_COUNT, "外野有三個人")
-	_check_fielders(fielders, "", "開場還沒亮卡")
+	var spots := _get_spots(fielders)
+	_check_fielders(fielders, pitcher, "開場還沒亮卡")
+	var node_counts: Dictionary[String, int] = {}
+	var seen_fielders: Array = []
 	var flow := GameFlow.new()
-	for pitcher_order in PITCHER_COUNT:
-		flow.pitcher_order = pitcher_order
+	# 每一位都輪兩次，第二次上場時場上的節點要跟第一次一樣多，換掉的才算真的收乾淨。
+	for turn_index in PITCHER_COUNT * BOSS_ROLL_COUNT * 2:
+		flow.pitcher_order = turn_index % PITCHER_COUNT
+		flow.boss_roll = floori(float(turn_index) / PITCHER_COUNT) % BOSS_ROLL_COUNT
 		arena.introduce(flow)
-		var title := "第 %d 位%s上場" % [pitcher_order + 1, Arena.get_pitcher_name(flow)]
-		var shown_model := BatterSwitch.get_shown_model(pitcher)
-		var is_human := shown_model == pitcher
-		var pitcher_head := "" if is_human else _get_shown_heads(shown_model)[0]
-		_check_fielders(fielders, pitcher_head, title)
+		# 遊戲裡不會同一格換兩次人，等一格再看。
+		await process_frame
+		for fielder in fielders.get_children():
+			if fielder not in seen_fielders:
+				seen_fielders.append(fielder)
+		var character := Arena.get_pitcher_name(flow)
+		var title := "第 %d 位%s上場" % [flow.pitcher_order + 1, character]
+		var node_count := scene.find_children("*", "", true, false).size()
+		var is_first_time := not node_counts.has(character)
+		_check(node_counts.get_or_add(character, node_count) == node_count, title + "，沒有殘留")
+		_check(_get_spots(fielders) == spots, title + "，三位站的位置沒變")
+		if not is_first_time:
+			continue
+		_check_fielders(fielders, pitcher, title)
 		_check_own_materials(fielders, pitcher, title)
-		var team := _get_team(fielders)
-		_check(not is_human or team == HUMAN_PITCHER_HEADS, title + "，人類投手配前三位")
-		if not is_human:
-			_check(_get_worn_color(shown_model, pitcher_head) == Color.WHITE, title + "，投手沒被壓暗")
-		arena.introduce(flow)
-		_check(_get_team(fielders) == team, title + "，再來一次還是同三位")
+		_check_pose(fielders, human, title)
+		if character == CHAMPION_NAME:
+			var champion := fielders.get_child(0) as Node3D
+			var ratio := _calc_rest_height_m(champion) / _calc_rest_height_m(human)
+			_check(ratio > CHAMPION_MIN_RATIO, "%s，是人類的 %.2f 倍高" % [title, ratio])
+	_check(node_counts.size() == CHARACTER_COUNT, "%d 位投手都輪到" % node_counts.size())
+	var left_count := seen_fielders.filter(is_instance_valid).size()
+	_check(left_count == FIELDER_COUNT, "換下來的外野手都收掉了，還剩 %d 位" % left_count)
 	scene.free()
+	human.free()
 
 
-func _check_fielders(fielders: Node3D, pitcher_head: String, title: String) -> void:
-	var seen_heads: Array[String] = [pitcher_head]
+# 露出來的每一塊都跟投手身上的同一塊用同一張貼圖，就是同一個角色。
+func _check_fielders(fielders: Node3D, pitcher: Node3D, title: String) -> void:
+	var shown_body := PitcherBody.get_shown_model(pitcher)
+	var pitcher_parts := _get_shown_parts(shown_body)
+	pitcher_parts.erase(BatterSwitch.HAND_BALL_NAME)
+	_check(fielders.get_child_count() == FIELDER_COUNT, title + "，外野有三個人")
 	for fielder: Node3D in fielders.get_children():
 		var who := "%s的 %s" % [title, fielder.name]
-		var heads := _get_shown_heads(fielder)
-		_check(heads.size() == 1, "%s只露一顆頭：%s" % [who, heads])
-		_check(heads[0] not in seen_heads, "%s跟別人重複：%s" % [who, heads[0]])
-		seen_heads.append(heads[0])
-		var body := fielder.find_child(BatterSwitch.ALIEN_BODY_NAME) as MeshInstance3D
-		var material := body.get_surface_override_material(0) as ShaderMaterial
-		var texture: Texture2D = material.get_shader_parameter(FieldView.TOON_TEXTURE_PARAM)
-		var head_index := BatterSwitch.ALIEN_HEAD_NAMES.find(heads[0])
-		_check(texture == BatterSwitch.ALIEN_BODY_TEXTURES[head_index], who + "穿自己的球衣")
-		for part_name: String in [BatterSwitch.ALIEN_BODY_NAME, heads[0]]:
-			var is_shaded := _get_worn_color(fielder, part_name) == BatterSwitch.FIELDER_SHADE
-			_check(is_shaded, "%s的 %s 壓暗" % [who, part_name])
-		var hand_ball := fielder.find_child(BatterSwitch.HAND_BALL_NAME) as MeshInstance3D
-		_check(not hand_ball.is_visible_in_tree(), who + "手上沒有球")
-		var gloves := fielder.find_children(Arena.GLOVE_NAME + "*", "MeshInstance3D")
-		var is_glove_shown := gloves.all(
-			func(glove: MeshInstance3D) -> bool: return glove.is_visible_in_tree()
-		)
-		_check(gloves.size() == GLOVE_PART_COUNT and is_glove_shown, who + "戴著手套")
+		var parts := _get_shown_parts(fielder)
+		_check(parts.keys() == pitcher_parts.keys(), "%s露出 %s" % [who, parts.keys()])
+		var glove_count := 0
+		for part_name: String in parts:
+			var worn := parts[part_name].get_surface_override_material(0) as ShaderMaterial
+			var pitcher_part := pitcher_parts.get(part_name) as MeshInstance3D
+			if pitcher_part == null:
+				continue
+			var pitcher_worn := pitcher_part.get_surface_override_material(0) as ShaderMaterial
+			_check(_get_texture(worn) != null, "%s的 %s 有貼圖" % [who, part_name])
+			_check(
+				_get_texture(worn) == _get_texture(pitcher_worn), "%s的 %s 跟投手一樣" % [who, part_name]
+			)
+			if part_name.begins_with(Arena.GLOVE_NAME):
+				glove_count += 1
+				continue
+			_check(_get_color(worn) == BatterSwitch.FIELDER_SHADE, "%s的 %s 壓暗" % [who, part_name])
+			_check(_get_color(pitcher_worn) == Color.WHITE, "%s，投手的 %s 沒變暗" % [title, part_name])
+		_check(glove_count == GLOVE_PART_COUNT, who + "戴著手套")
+		_check_only_ready(fielder, who)
 
 
-# 材質要是共用，染王牌會連外野手一起紅，換一位的球衣另外兩位也跟著換。
+# 投手投球時往旁邊跨、身體倒向一邊，外野手只有守備姿勢，不能跟著跨。
+func _check_only_ready(fielder: Node3D, who: String) -> void:
+	var player := FieldView.find_animation_player(fielder)
+	_check(player.current_animation == FieldView.IDLE_ANIMATION, who + "在擺守備姿勢")
+	_check(player.get_animation_list().size() == 1, who + "只會守備姿勢一個動作")
+	var ready := player.get_animation(FieldView.IDLE_ANIMATION)
+	var body_track := ready.find_track(
+		NodePath(PitcherBody.PITCHER_BODY_NAME), Animation.TYPE_POSITION_3D
+	)
+	_check(body_track == -1, who + "沒有往旁邊跨")
+
+
+# 材質要是共用，壓暗外野手會連投手一起暗，換一位的球衣另外兩位也跟著換。
 func _check_own_materials(fielders: Node3D, pitcher: Node3D, title: String) -> void:
 	var materials: Array[Material] = []
 	for model: Node3D in [pitcher] + fielders.get_children():
@@ -118,7 +167,7 @@ func _test_stays_while_pitching() -> void:
 	var ball := scene.get_node("%Ball") as Node3D
 	(scene.get_node("%Shop") as Shop).visible = false
 	(scene.get_node("%Arena") as Arena).introduce(GameFlow.start_new_game())
-	var team := _get_team(fielders)
+	var team := fielders.get_children()
 	var thrown_balls: Array[int] = []
 	ball.visibility_changed.connect(
 		func() -> void:
@@ -131,7 +180,7 @@ func _test_stays_while_pitching() -> void:
 		if thrown_balls.size() >= WATCHED_PITCH_COUNT:
 			break
 		await physics_frame
-		is_same_team = is_same_team and _get_team(fielders) == team
+		is_same_team = is_same_team and fielders.get_children() == team
 		for fielder: Node3D in fielders.get_children():
 			var player := FieldView.find_animation_player(fielder)
 			is_always_ready = (
@@ -143,52 +192,74 @@ func _test_stays_while_pitching() -> void:
 	scene.free()
 
 
-# 跟原本的人類外野手擺同一個姿勢，比頭和腳的骨頭離地多高。沒有畫面時量不到網格，所以量骨頭。
-func _test_size() -> void:
-	var human := PITCHER_MODEL.instantiate() as Node3D
-	root.add_child(human)
-	FieldView.find_animation_player(human).play(BatterSwitch.FIELDER_READY_ANIMATION)
-	var scene := await _open_batting_scene()
-	await process_frame
-	await process_frame
-	for fielder: Node3D in scene.get_node("%Fielders").get_children():
-		var height_ratio := (
-			_calc_bone_height_m(fielder, HEAD_BONE) / _calc_bone_height_m(human, HEAD_BONE)
-		)
-		_check(
-			absf(height_ratio - 1.0) < HEIGHT_ERROR_RATIO,
-			"%s 是人類的 %.2f 倍高" % [fielder.name, height_ratio]
-		)
+# 沒有畫面時量不到網格，所以量骨頭：蹲多低、手臂往哪指都跟人類比，腳跟自己站直時比。
+func _check_pose(fielders: Node3D, human: Node3D, title: String) -> void:
+	var fielder := fielders.get_child(0) as Node3D
+	var player := FieldView.find_animation_player(fielder)
+	var human_player := FieldView.find_animation_player(human)
+	human_player.play(BatterSwitch.FIELDER_READY_ANIMATION)
+	var length_sec := human_player.current_animation_length
+	for check_index in POSE_CHECK_COUNT:
+		var moment_sec := length_sec * check_index / POSE_CHECK_COUNT
+		player.seek(moment_sec, true)
+		human_player.seek(moment_sec, true)
+		var when := "%s第 %.1f 秒" % [title, moment_sec]
+		var crouch := _calc_bone_m(fielder, HEAD_BONE).y / _calc_rest_height_m(fielder)
+		var human_crouch := _calc_bone_m(human, HEAD_BONE).y / _calc_rest_height_m(human)
+		_check(absf(crouch - human_crouch) < CROUCH_ERROR_RATIO, "%s蹲到 %.2f" % [when, crouch])
 		for toe_bone in TOE_BONES:
-			var gap_m := (
-				_calc_bone_height_m(fielder, toe_bone) - _calc_bone_height_m(human, toe_bone)
-			)
-			_check(absf(gap_m) < FLOOR_ERROR_M, "%s 的腳比人類高 %.3f 公尺" % [fielder.name, gap_m])
-	scene.free()
-	human.free()
+			var skeleton := _get_skeleton(fielder)
+			var rest_m := skeleton.get_bone_global_rest(skeleton.find_bone(toe_bone)).origin.y
+			var gap_m := _calc_bone_m(fielder, toe_bone).y - rest_m
+			_check(absf(gap_m) < FLOOR_ERROR_M, "%s的腳離地 %.3f 公尺" % [when, gap_m])
+		for arm_bone in ARM_BONES:
+			var turn := _calc_turn(fielder, arm_bone)
+			var error_deg := rad_to_deg(turn.angle_to(_calc_turn(human, arm_bone)))
+			_check(error_deg < ARM_ERROR_DEG, "%s的 %s 歪 %.0f 度" % [when, arm_bone, error_deg])
 
 
-func _calc_bone_height_m(model: Node3D, bone_name: String) -> float:
-	var skeleton := model.find_children("*", "Skeleton3D")[0] as Skeleton3D
-	var bone_pose := skeleton.get_bone_global_pose(skeleton.find_bone(bone_name))
-	return (skeleton.global_transform * bone_pose).origin.y
+func _get_skeleton(model: Node3D) -> Skeleton3D:
+	return model.get_node(BatterSwitch.SKELETON_PATH) as Skeleton3D
 
 
-func _get_team(fielders: Node3D) -> Array[String]:
-	var team: Array[String] = []
+func _calc_rest_height_m(model: Node3D) -> float:
+	var skeleton := _get_skeleton(model)
+	return skeleton.get_bone_global_rest(skeleton.find_bone(HEAD_BONE)).origin.y
+
+
+func _calc_bone_m(model: Node3D, bone_name: String) -> Vector3:
+	var skeleton := _get_skeleton(model)
+	return skeleton.get_bone_global_pose(skeleton.find_bone(bone_name)).origin
+
+
+# 骨頭從 T 字站姿轉了多少。每副骨架的骨頭自己轉的角度不一樣，這樣比才看得出網格有沒有扭到。
+func _calc_turn(model: Node3D, bone_name: String) -> Quaternion:
+	var skeleton := _get_skeleton(model)
+	var bone := skeleton.find_bone(bone_name)
+	var rest := skeleton.get_bone_global_rest(bone).basis.get_rotation_quaternion()
+	var pose := skeleton.get_bone_global_pose(bone).basis.get_rotation_quaternion()
+	return pose * rest.inverse()
+
+
+func _get_spots(fielders: Node3D) -> Dictionary[String, Transform3D]:
+	var spots: Dictionary[String, Transform3D] = {}
 	for fielder: Node3D in fielders.get_children():
-		team.append_array(_get_shown_heads(fielder))
-	return team
+		spots[String(fielder.name)] = fielder.transform
+	return spots
 
 
-func _get_shown_heads(model: Node3D) -> Array[String]:
-	return BatterSwitch.ALIEN_HEAD_NAMES.filter(
-		func(head_name: String) -> bool:
-			return (model.find_child(head_name) as Node3D).is_visible_in_tree()
-	)
+# 只看這副身體自己的骨架底下，投手身上掛著的別副身體不算。
+func _get_shown_parts(model: Node3D) -> Dictionary[String, MeshInstance3D]:
+	var parts: Dictionary[String, MeshInstance3D] = {}
+	for part: MeshInstance3D in _get_skeleton(model).find_children("*", "MeshInstance3D"):
+		if part.is_visible_in_tree():
+			parts[String(part.name)] = part
+	return parts
 
 
-func _get_worn_color(model: Node3D, part_name: String) -> Color:
-	var part := model.find_child(part_name) as MeshInstance3D
-	var material := part.get_surface_override_material(0) as ShaderMaterial
+func _get_texture(material: ShaderMaterial) -> Texture2D:
+	return material.get_shader_parameter(FieldView.TOON_TEXTURE_PARAM)
+
+
+func _get_color(material: ShaderMaterial) -> Color:
 	return material.get_shader_parameter(FieldView.TOON_COLOR_PARAM)

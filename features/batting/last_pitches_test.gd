@@ -7,7 +7,7 @@ extends SceneTree
 const BATTING_SCRIPT: Script = preload("res://features/batting/batting.gd")
 const SCENE: PackedScene = preload("res://features/batting/last_pitches.tscn")
 # 剩幾球、要多等幾秒，寫死來對。
-const WAITS_SEC: Dictionary[int, float] = {7: 0.0, 6: 0.0, 5: 0.6, 4: 0.3, 3: 0.3, 2: 0.3, 1: 0.6}
+const WAITS_SEC: Dictionary[int, float] = {7: 0.0, 6: 0.0, 5: 1.5, 4: 1.0, 3: 1.0, 2: 1.0, 1: 1.5}
 const STEP_SEC: float = 1.0 / 60.0
 
 var _pass_count: int = 0
@@ -29,7 +29,7 @@ func _initialize() -> void:
 		_check(is_zero_approx(last_pitches.play(pitches_left, 0.0)), "剩 %d 球不砸第二次" % pitches_left)
 	last_pitches.play(5, 0.0)
 	last_pitches.reset()
-	_check(is_equal_approx(last_pitches.play(5, 0.0), 0.6), "換投手重新數")
+	_check(is_equal_approx(last_pitches.play(5, 0.0), 1.5), "換投手重新數")
 	await _test_word_gone_before_release(last_pitches)
 	last_pitches.free()
 	print("最後五球測試：通過 %d 條，沒過 %d 條" % [_pass_count, _failure_count])
@@ -51,9 +51,15 @@ func _test_word_gone_before_release(last_pitches: LastPitches) -> void:
 		last_pitches.reset()
 		var wait_sec := last_pitches.play(pitches_left, BATTING_SCRIPT.HIT_CLEAR_SEC)
 		var is_seen := false
+		var is_heard := false
+		var sound_name := "%BigSound" if pitches_left in LastPitches.BIG_COUNTS else "%SmallSound"
+		var sound := last_pitches.get_node(sound_name) as AudioStreamPlayer
+		sound.stop()
 		var thrown_sec: float = BATTING_SCRIPT.PREPARE_SEC + wait_sec + release_sec
 		for frame in floori(thrown_sec / STEP_SEC):
 			await physics_frame
 			is_seen = is_seen or last_pitches.visible
+			is_heard = is_heard or sound.playing
 		_check(is_seen, "剩 %d 球看得到字" % pitches_left)
+		_check(is_heard, "剩 %d 球有提示音" % pitches_left)
 		_check(not last_pitches.visible, "剩 %d 球出手前字收掉" % pitches_left)

@@ -24,3 +24,6 @@ cast_shadow = 0
 
 [node name="HeadBeetle" parent="Armature/Skeleton3D"]
 cast_shadow = 0
+
+[node name="HeadShadow" parent="Armature/Skeleton3D"]
+cast_shadow = 0

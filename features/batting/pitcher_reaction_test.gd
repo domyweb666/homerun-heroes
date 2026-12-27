@@ -6,8 +6,8 @@ extends SceneTree
 ## 有任何一條沒過，結束碼是 1。
 
 const BATTING_SCENE: PackedScene = preload("res://features/batting/batting.tscn")
-const HUMAN_AND_ALIEN: Array[int] = [BatterSwitch.HUMAN_INDEX, 0]
-const NO_REACTION: StringName = BatterSwitch.BATTING_SCRIPT.THROW_ANIMATION
+const HUMAN_AND_ALIEN: Array[int] = [PitcherBody.NO_ALIEN_INDEX, 0]
+const NO_REACTION: StringName = PitcherBody.BATTING_SCRIPT.THROW_ANIMATION
 const BEATEN: StringName = BatterSwitch.BEATEN_ANIMATION
 const SMUG: StringName = BatterSwitch.SMUG_ANIMATION
 # [打出什麼, 這一球之後走到哪一步, 預期投手在播哪一段]，沒有反應就是繼續播投球的收勢。
@@ -75,8 +75,8 @@ func _test_reactions() -> void:
 	var player := FieldView.find_animation_player(pitcher)
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	for alien_index in HUMAN_AND_ALIEN:
-		BatterSwitch.show_pitcher(pitcher, alien_index)
-		var title := "人類" if alien_index == BatterSwitch.HUMAN_INDEX else "外星人"
+		PitcherBody.show_pitcher(pitcher, BossRules.Boss.NONE, alien_index)
+		var title := "人類" if alien_index == PitcherBody.NO_ALIEN_INDEX else "外星人"
 		_check(BatterSwitch.has_reactions(player), title + "兩段反應都在")
 		for scenario: Array in SCENARIOS:
 			player.play(NO_REACTION)
@@ -92,7 +92,7 @@ func _test_reactions() -> void:
 func _check_body_path(pitcher: Node3D, reaction: StringName, title: String) -> void:
 	var player := FieldView.find_animation_player(pitcher)
 	var body := (
-		BatterSwitch.get_shown_model(pitcher).get_node(BatterSwitch.PITCHER_BODY_NAME) as Node3D
+		PitcherBody.get_shown_model(pitcher).get_node(PitcherBody.PITCHER_BODY_NAME) as Node3D
 	)
 	var skeleton := body.get_node("Skeleton3D") as Skeleton3D
 	var ball_bone := skeleton.find_bone("Ball")
@@ -109,8 +109,8 @@ func _check_body_path(pitcher: Node3D, reaction: StringName, title: String) -> v
 		last_x = body.position.x
 		var ball_scale := skeleton.get_bone_pose_scale(ball_bone).x
 		_check(ball_scale < HIDDEN_BALL_SCALE, "%s第 %d 格手上有球" % [title, frame])
-	player.play(FieldView.IDLE_ANIMATION, BatterSwitch.BATTING_SCRIPT.PITCHER_RETURN_BLEND_SEC)
-	for frame in floori(BatterSwitch.BATTING_SCRIPT.PREPARE_SEC / STEP_SEC):
+	player.play(FieldView.IDLE_ANIMATION, PitcherBody.BATTING_SCRIPT.PITCHER_RETURN_BLEND_SEC)
+	for frame in floori(PitcherBody.BATTING_SCRIPT.PREPARE_SEC / STEP_SEC):
 		player.advance(STEP_SEC)
 		biggest_step_m = maxf(biggest_step_m, absf(body.position.x - last_x))
 		last_x = body.position.x
@@ -145,7 +145,7 @@ func _test_next_pitch() -> void:
 	var idle_sec := _calc_gap_sec(moments, 4)
 	var throw_sec := _calc_gap_sec(moments, 5)
 	var release_sec := _calc_gap_sec(moments, 6)
-	var batting := BatterSwitch.BATTING_SCRIPT
+	var batting := PitcherBody.BATTING_SCRIPT
 	var expected_release_sec: float = batting.PITCHER_RELEASE_SEC / batting.THROW_PLAY_SPEED
 	_check_time(idle_sec, batting.RESULT_SHOW_SEC, "得意到混回待機")
 	_check_time(throw_sec, batting.PREPARE_SEC, "待機到下一球抬腿")

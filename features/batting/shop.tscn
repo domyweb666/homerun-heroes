@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://features/batting/mute_button.tscn" id="mute_button"]
 [ext_resource type="Texture2D" path="res://features/batting/shop_back.svg" id="back"]
 [ext_resource type="Texture2D" path="res://features/batting/ui_skin.svg" id="skin"]
-[ext_resource type="Texture2D" path="res://features/batting/pitcher_faces.png" id="faces"]
+[ext_resource type="Script" path="res://features/batting/next_board.gd" id="next_board"]
 [ext_resource type="Script" path="res://features/batting/card_face.gd" id="face"]
 
 [sub_resource type="StyleBoxFlat" id="Page"]
@@ -14,10 +14,6 @@ bg_color = Color(0.0392, 0.0314, 0.149, 1)
 [sub_resource type="AtlasTexture" id="Coin"]
 atlas = ExtResource("skin")
 region = Rect2(512, 0, 128, 128)
-
-[sub_resource type="AtlasTexture" id="BossFace"]
-atlas = ExtResource("faces")
-region = Rect2(536, 0, 500, 440)
 
 [node name="Shop" type="Panel"]
 layout_mode = 3
@@ -113,6 +109,8 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="NextBoard" type="Panel" parent="Content"]
+unique_name_in_owner = true
+script = ExtResource("next_board")
 layout_mode = 1
 anchor_left = 0.5
 anchor_top = 0.38
@@ -126,15 +124,15 @@ mouse_filter = 2
 theme_type_variation = &"RedPanel"
 
 [node name="BossFace" type="TextureRect" parent="Content/NextBoard"]
+unique_name_in_owner = true
 layout_mode = 0
 offset_left = 16.0
 offset_top = -16.0
 offset_right = 216.0
 offset_bottom = 160.0
 mouse_filter = 2
-texture = SubResource("BossFace")
 expand_mode = 1
-modulate = Color(1, 0.4784, 0.4196, 1)
+stretch_mode = 5
 
 [node name="TargetLabel" type="Label" parent="Content/NextBoard"]
 unique_name_in_owner = true

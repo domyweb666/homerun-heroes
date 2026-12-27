@@ -10,27 +10,7 @@ signal pitcher_ready
 signal pitcher_set
 signal pitcher_entered(entrance: StringName, pitcher: Node3D)
 
-# 照 BossRules.Pitcher 的順序。人類投手共用一副身體，靠顏色分人。乘在原本的顏色上，第一位是原色。外星人不染。
-const PITCHER_TINTS: Array[Color] = [
-	Color("ffffff"),
-	Color("e3f06b"),
-	Color("8fd8ff"),
-	Color("ffc46b"),
-	Color("ff9ad5"),
-	Color("9dff8a"),
-	Color("a08cff"),
-]
-# 外星人亮卡的大頭像，從慢郎中排起。終結者和影子是人類，用原本共用的那張，影子染紫。
-const PITCHER_FACES: Array[Texture2D] = [
-	preload("res://features/batting/snail_face.png"),
-	preload("res://features/batting/jelly_face.png"),
-	preload("res://features/batting/shell_face.png"),
-	preload("res://features/batting/twin_face.png"),
-	preload("res://features/batting/beetle_face.png"),
-]
-# 王牌全身染紅，一眼看得出不一樣。牽制王自己一個顏色（多米 2026-12-24 同意）。
-const BOSS_TINT: Color = Color("ff7a6b")
-const PICKOFF_TINT: Color = Color("ffcc1f")
+# 手套有三塊網格，名字都是這個開頭，測試靠它找手套。
 const GLOVE_NAME: String = "Glove"
 const PITCHER_FORMAT: String = "第 %d 位 %s"
 const ORDER_FORMAT: String = "第 %d 位投手"
@@ -52,7 +32,6 @@ const BOSS_BAND_COLOR: Color = Color("3d0618")
 const BOSS_BAND_RIM_COLOR: Color = Color("e31b33")
 const NAME_COLOR: Color = Color("ffd91a")
 const BOSS_NAME_COLOR: Color = Color("ff3b30")
-const FACE_TINT_WASH: float = 0.45
 const NAME_SIZE_PX: int = 160
 const BOSS_NAME_SIZE_PX: int = 176
 const TARGET_SIZE_PX: int = 62
@@ -90,7 +69,6 @@ var _pitcher: Node3D = null
 @onready var _band_rim: Polygon2D = %BandRim
 @onready var _band_floor_rim: Polygon2D = %BandFloorRim
 @onready var _pitcher_face: TextureRect = %PitcherFace
-@onready var _boss_face: TextureRect = %BossFace
 @onready var _shared_face: Texture2D = _pitcher_face.texture
 
 
@@ -109,7 +87,7 @@ func is_scene_complete() -> bool:
 	required_nodes.append_array([_goal_label, _card_row, _pitcher_tag, _intro, _intro_card])
 	required_nodes.append_array([_order_label, _name_word, _signature_label, _target_label])
 	required_nodes.append_array([_board_back, _boss_shade, _boss_stamp, _band_face, _band_rim])
-	required_nodes.append_array([_band_floor_rim, _pitcher_face, _boss_face])
+	required_nodes.append_array([_band_floor_rim, _pitcher_face])
 	if required_nodes.any(func(node: Node) -> bool: return node == null):
 		push_error("投手擂台：場景裡少了節點（null 的那個）：%s" % [required_nodes])
 		return false
@@ -136,14 +114,15 @@ static func get_pitcher_name(game_flow: GameFlow) -> String:
 	return BossRules.PITCHER_NAMES[BossRules.calc_roster_pitcher(game_flow.pitcher_order)]
 
 
-# 第幾位外星人上場，從慢郎中數起。王牌、終結者和還沒建模的影子是人類。
+# 第幾位外星人上場，從慢郎中數起。王牌和終結者不是外星人。
 static func get_alien_index(game_flow: GameFlow) -> int:
 	var roster_pitcher := BossRules.calc_roster_pitcher(game_flow.pitcher_order)
 	var is_boss := game_flow.get_boss() != BossRules.Boss.NONE
 	if is_boss or roster_pitcher == BossRules.Pitcher.TERMINATOR:
-		return BatterSwitch.HUMAN_INDEX
+		return PitcherBody.NO_ALIEN_INDEX
 	var alien_index := roster_pitcher - BossRules.Pitcher.SLOWPOKE
-	return alien_index if alien_index < PITCHER_FACES.size() else BatterSwitch.HUMAN_INDEX
+	var is_modeled := alien_index < PitcherBody.ALIEN_HEAD_NAMES.size()
+	return alien_index if is_modeled else PitcherBody.NO_ALIEN_INDEX
 
 
 func take_over_pitcher(pitcher: Node3D) -> void:
@@ -172,40 +151,28 @@ func introduce(game_flow: GameFlow) -> void:
 		signature_name = NO_SIGNATURE_TEXT
 	var signature_text := SIGNATURE_FORMAT % signature_name
 	_order_label.text = ORDER_FORMAT % pitcher_number
-	var tint := PITCHER_TINTS[roster_pitcher]
 	var alien_index := get_alien_index(game_flow)
 	if boss != BossRules.Boss.NONE:
 		_order_label.text = BOSS_ORDER_FORMAT % pitcher_number
 		if BossRules.has_boss_signature(boss, game_flow.pitcher_order):
 			_order_label.text = PITCHER_FORMAT % [pitcher_number, signature_text]
 		signature_text = BossRules.EFFECTS[boss]
-		tint = PICKOFF_TINT if boss == BossRules.Boss.PICKOFF else BOSS_TINT
 	BattingHud.fit_text(_signature_label, signature_text, SIGNATURE_SIZE_PX)
-	_dress_intro(boss != BossRules.Boss.NONE, get_pitcher_name(game_flow), tint)
+	_dress_intro(boss != BossRules.Boss.NONE, get_pitcher_name(game_flow))
 	var goal_text := GOAL_FORMAT % [game_flow.get_pitches_left(), game_flow.get_target_score()]
 	BattingHud.fit_text(_target_label, goal_text, TARGET_SIZE_PX)
-	_dress_face(alien_index, tint)
+	var own_face := PitcherBody.get_own_face(boss, alien_index)
+	_pitcher_face.texture = own_face if own_face else _shared_face
 	_pitcher_tag.show_pitcher(_pitcher_face.texture, _pitcher_face.modulate, signature_name)
-	_change_pitcher(alien_index)
-	_tint_pitcher(tint)
+	_change_pitcher(boss, alien_index)
 	_intro.visible = true
 	var entry := EntranceShow.get_entry(BatterSwitch.get_entrance(game_flow))
 	_schedule_intro(boss != BossRules.Boss.NONE, entry["card_sec"], entry["total_sec"])
 
 
-# 外星人的大頭像是自己的顏色。共用那張很大，照球場上的染法臉會發青，沖淡一點。
-func _dress_face(alien_index: int, tint: Color) -> void:
-	var is_alien := alien_index != BatterSwitch.HUMAN_INDEX
-	_pitcher_face.texture = PITCHER_FACES[alien_index] if is_alien else _shared_face
-	_pitcher_face.modulate = Color.WHITE if is_alien else tint.lerp(Color.WHITE, FACE_TINT_WASH)
-
-
-func _dress_intro(is_boss: bool, pitcher_name: String, tint: Color) -> void:
+func _dress_intro(is_boss: bool, pitcher_name: String) -> void:
 	_boss_shade.visible = is_boss
 	_boss_stamp.visible = is_boss
-	_boss_face.visible = is_boss
-	_pitcher_face.visible = not is_boss
-	_boss_face.modulate = tint
 	_band_face.color = BOSS_BAND_COLOR if is_boss else BAND_COLOR
 	_band_rim.color = BOSS_BAND_RIM_COLOR if is_boss else BAND_RIM_COLOR
 	_band_floor_rim.color = _band_rim.color
@@ -259,32 +226,16 @@ func _finish_intro() -> void:
 
 
 # 量出手點會把投手停在站姿，量完接著播待機，亮卡時人才不會僵著。
-func _change_pitcher(alien_index: int) -> void:
+func _change_pitcher(boss: BossRules.Boss, alien_index: int) -> void:
 	if _pitcher == null:
 		push_error("投手擂台：沒有拿到投手，不換人")
 		return
 	var animation_player := FieldView.find_animation_player(_pitcher)
 	# 先停掉上一位的待機，不然會混進出手那一格，量到的出手點不在手上。
 	animation_player.stop()
-	BatterSwitch.show_pitcher(_pitcher, alien_index)
+	PitcherBody.show_pitcher(_pitcher, boss, alien_index)
 	pitcher_set.emit()
 	animation_player.play(FieldView.IDLE_ANIMATION)
-
-
-# 外星人和手套（三塊網格，都叫 Glove 開頭）是自己的顏色，不染。手上的球沒有貼圖，染了底色會被蓋掉，所以只染有貼圖的身體。
-func _tint_pitcher(tint: Color) -> void:
-	if _pitcher == null:
-		push_error("投手擂台：沒有拿到投手，不換顏色")
-		return
-	var alien := _pitcher.get_node_or_null(BatterSwitch.ALIEN_NAME)
-	for mesh_node: MeshInstance3D in _pitcher.find_children("*", "MeshInstance3D", true, false):
-		var is_alien_part := alien != null and alien.is_ancestor_of(mesh_node)
-		if is_alien_part or mesh_node.name.begins_with(GLOVE_NAME):
-			continue
-		for surface_index in mesh_node.get_surface_override_material_count():
-			var material := mesh_node.get_surface_override_material(surface_index) as ShaderMaterial
-			if material != null and material.get_shader_parameter(FieldView.TOON_TEXTURE_PARAM):
-				material.set_shader_parameter(FieldView.TOON_COLOR_PARAM, tint)
 
 
 func _schedule_intro(is_boss: bool, card_sec: float, total_sec: float) -> void:

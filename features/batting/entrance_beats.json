@@ -4,7 +4,7 @@
 		"card_sec": "投手卡第幾秒跳出來。到 total_sec 至少留 0.8 秒才讀得完。",
 		"total_sec": "整段演幾秒。一般投手最多 1.9，冠軍最多 2.4。",
 		"color": "雷、衝擊波、拖尾、裂口、氣焰的顏色。smoke_color 是煙塵的顏色。",
-		"beats": "一列一拍：sec 第幾秒、fx 出哪些特效各多大（數字的意思寫在 entrance_show.gd 各個特效的函式上面）、sound 放哪個聲音、vibrate_msec 手機震幾毫秒、scene_animation 演 entrance_show.tscn 的 SceneAnimations 裡哪一段（兩圈水波 WAVE、左右相反的分身 TWIN、犁出兩道溝 FURROW）。",
+		"beats": "一列一拍：sec 第幾秒、fx 出哪些特效各多大（數字的意思寫在 entrance_show.gd 各個特效的函式上面）、sound 放哪個聲音、vibrate_msec 手機用最大力道震幾毫秒（100 以下幾乎感覺不到，落地至少 300）、scene_animation 演 entrance_show.tscn 的 SceneAnimations 裡哪一段（兩圈水波 WAVE、左右相反的分身 TWIN、犁出兩道溝 FURROW）。",
 		"shots": "鏡頭：[第幾秒, 離投手幾公尺, 比他腳底高幾公尺, 繞到旁邊幾度, 對準他身上多高的地方]，中間自己滑過去。"
 	},
 	"default": {
@@ -18,10 +18,10 @@
 			{"sec": 0.0, "fx": {"DARK": 0.72}},
 			{"sec": 0.05, "fx": {"BOLT": 1.0}, "sound": "THUNDER"},
 			{"sec": 0.16, "fx": {"RUSH": 1.0}, "sound": "FALL"},
-			{"sec": 0.4, "fx": {"SLAM": 1.0, "SQUASH": 0.72, "RUSH": 0.0}, "sound": "SLAM", "vibrate_msec": 90},
+			{"sec": 0.4, "fx": {"SLAM": 1.0, "SQUASH": 0.72, "RUSH": 0.0}, "sound": "SLAM", "vibrate_msec": 380},
 			{"sec": 0.62, "fx": {"DARK": 0.4}},
 			{"sec": 0.9, "fx": {"AURA": 0.75, "DARK": 0.65}},
-			{"sec": 1.24, "fx": {"AURA": 1.0}, "sound": "POSE", "vibrate_msec": 15},
+			{"sec": 1.24, "fx": {"AURA": 1.0}, "sound": "POSE", "vibrate_msec": 120},
 			{"sec": 1.72, "fx": {"AURA": 0.0, "DARK": 0.0}}
 		],
 		"shots": [
@@ -33,9 +33,9 @@
 		"card_sec": 0.8, "total_sec": 1.9, "color": "ffa62e",
 		"beats": [
 			{"sec": 0.0, "fx": {"RUSH": 0.6, "DARK": 0.45}, "sound": "SPIN"},
-			{"sec": 0.3, "fx": {"DUST": 1.0, "SWIRL": 0.5, "RUSH": 0.0}, "sound": "STOMP", "vibrate_msec": 40},
-			{"sec": 0.8, "fx": {"SLAM": 0.85, "SQUASH": 1.3}, "sound": "POOF", "vibrate_msec": 70},
-			{"sec": 1.14, "fx": {"SQUASH": 0.8}, "sound": "SKID", "vibrate_msec": 15},
+			{"sec": 0.3, "fx": {"DUST": 1.0, "SWIRL": 0.5, "RUSH": 0.0}, "sound": "STOMP", "vibrate_msec": 200},
+			{"sec": 0.8, "fx": {"SLAM": 0.85, "SQUASH": 1.3}, "sound": "POOF", "vibrate_msec": 320},
+			{"sec": 1.14, "fx": {"SQUASH": 0.8}, "sound": "SKID", "vibrate_msec": 120},
 			{"sec": 1.24, "fx": {"AURA": 0.8}, "sound": "POSE"},
 			{"sec": 1.72, "fx": {"AURA": 0.0, "DARK": 0.0}}
 		],
@@ -49,10 +49,10 @@
 		"beats": [
 			{"sec": 0.0, "fx": {"DARK": 0.7}},
 			{"sec": 0.04, "fx": {"BOLT": 1.0, "RUSH": 1.0, "DUST": 0.8}, "sound": "THUNDER"},
-			{"sec": 0.62, "fx": {"SLAM": 1.35, "SQUASH": 0.6, "RUSH": 0.0}, "sound": "QUAKE", "vibrate_msec": 120},
-			{"sec": 0.94, "fx": {"DUST": 0.6, "SQUASH": 0.85, "DARK": 0.45}, "sound": "STOMP", "vibrate_msec": 30},
+			{"sec": 0.62, "fx": {"SLAM": 1.35, "SQUASH": 0.6, "RUSH": 0.0}, "sound": "QUAKE", "vibrate_msec": 450},
+			{"sec": 0.94, "fx": {"DUST": 0.6, "SQUASH": 0.85, "DARK": 0.45}, "sound": "STOMP", "vibrate_msec": 180},
 			{"sec": 1.04, "sound": "YAWN"},
-			{"sec": 1.6, "fx": {"AURA": 0.6}, "sound": "POSE", "vibrate_msec": 15},
+			{"sec": 1.6, "fx": {"AURA": 0.6}, "sound": "POSE", "vibrate_msec": 120},
 			{"sec": 1.74, "fx": {"AURA": 0.0, "DARK": 0.0}}
 		],
 		"shots": [
@@ -64,9 +64,9 @@
 		"card_sec": 0.9, "total_sec": 1.9, "color": "7ff0ff", "smoke_color": "9fc4d8",
 		"beats": [
 			{"sec": 0.0, "fx": {"DARK": 0.92}, "sound": "FLOAT"},
-			{"sec": 0.9, "fx": {"DUST": 1.1}, "scene_animation": "WAVE", "sound": "SEAL", "vibrate_msec": 50},
+			{"sec": 0.9, "fx": {"DUST": 1.1}, "scene_animation": "WAVE", "sound": "SEAL", "vibrate_msec": 320},
 			{"sec": 1.28, "fx": {"DARK": 0.6}},
-			{"sec": 1.38, "fx": {"AURA": 0.7}, "sound": "POSE", "vibrate_msec": 15},
+			{"sec": 1.38, "fx": {"AURA": 0.7}, "sound": "POSE", "vibrate_msec": 140},
 			{"sec": 1.72, "fx": {"AURA": 0.0, "DARK": 0.0}}
 		],
 		"shots": [
@@ -78,10 +78,10 @@
 		"card_sec": 0.42, "total_sec": 1.9, "color": "ff4fa3",
 		"beats": [
 			{"sec": 0.0, "fx": {"DARK": 0.6, "SMOKE": 0.36}, "scene_animation": "TWIN", "sound": "SKID"},
-			{"sec": 0.42, "fx": {"SLAM": 0.9}, "sound": "SLAM", "vibrate_msec": 70},
-			{"sec": 0.73, "fx": {"DUST": 0.6}, "sound": "STOMP", "vibrate_msec": 20},
-			{"sec": 1.07, "fx": {"SLAM": 1.15, "SQUASH": 0.7}, "sound": "POOF", "vibrate_msec": 90},
-			{"sec": 1.3, "fx": {"AURA": 1.0}, "sound": "POSE", "vibrate_msec": 15},
+			{"sec": 0.42, "fx": {"SLAM": 0.9}, "sound": "SLAM", "vibrate_msec": 300},
+			{"sec": 0.73, "fx": {"DUST": 0.6}, "sound": "STOMP", "vibrate_msec": 160},
+			{"sec": 1.07, "fx": {"SLAM": 1.15, "SQUASH": 0.7}, "sound": "POOF", "vibrate_msec": 400},
+			{"sec": 1.3, "fx": {"AURA": 1.0}, "sound": "POSE", "vibrate_msec": 120},
 			{"sec": 1.72, "fx": {"AURA": 0.0, "DARK": 0.0}}
 		],
 		"shots": [
@@ -94,9 +94,9 @@
 		"beats": [
 			{"sec": 0.0, "fx": {"DARK": 0.5, "SMOKE": 0.6}},
 			{"sec": 0.2, "sound": "FALL"},
-			{"sec": 0.42, "scene_animation": "FURROW", "fx": {"DUST": 0.8}, "sound": "SKID", "vibrate_msec": 60},
-			{"sec": 0.6, "fx": {"SLAM": 0.8, "DARK": 0.75}, "sound": "STOMP", "vibrate_msec": 80},
-			{"sec": 0.86, "sound": "POSE", "vibrate_msec": 15},
+			{"sec": 0.42, "scene_animation": "FURROW", "fx": {"DUST": 0.8}, "sound": "SKID", "vibrate_msec": 240},
+			{"sec": 0.6, "fx": {"SLAM": 0.8, "DARK": 0.75}, "sound": "STOMP", "vibrate_msec": 340},
+			{"sec": 0.86, "sound": "POSE", "vibrate_msec": 120},
 			{"sec": 1.3, "fx": {"AURA": 0.9}, "sound": "STOMP"},
 			{"sec": 1.72, "fx": {"AURA": 0.0, "DARK": 0.0}}
 		],
@@ -110,11 +110,11 @@
 		"beats": [
 			{"sec": 0.0, "fx": {"DARK": 0.85}},
 			{"sec": 0.08, "fx": {"BOLT": 0.8}, "sound": "THUNDER"},
-			{"sec": 0.44, "fx": {"BOLT": 1.2, "RUSH": 1.0}, "sound": "THUNDER", "vibrate_msec": 30},
+			{"sec": 0.44, "fx": {"BOLT": 1.2, "RUSH": 1.0}, "sound": "THUNDER", "vibrate_msec": 180},
 			{"sec": 0.48, "sound": "FALL"},
-			{"sec": 0.72, "fx": {"SLAM": 1.5, "SQUASH": 0.66, "RUSH": 0.0}, "sound": "QUAKE", "vibrate_msec": 200},
+			{"sec": 0.72, "fx": {"SLAM": 1.5, "SQUASH": 0.66, "RUSH": 0.0}, "sound": "QUAKE", "vibrate_msec": 650},
 			{"sec": 0.98, "fx": {"LEVITATE": 0.7, "AURA": 0.5}},
-			{"sec": 1.6, "fx": {"AURA": 1.0}, "sound": "POSE", "vibrate_msec": 60},
+			{"sec": 1.6, "fx": {"AURA": 1.0}, "sound": "POSE", "vibrate_msec": 250},
 			{"sec": 2.2, "fx": {"AURA": 0.0, "DARK": 0.0}}
 		],
 		"shots": [
@@ -126,9 +126,9 @@
 		"card_sec": 0.34, "total_sec": 1.9, "color": "ff4a3d",
 		"beats": [
 			{"sec": 0.0, "fx": {"DARK": 0.6, "RUSH": 1.0}, "sound": "FALL"},
-			{"sec": 0.34, "fx": {"SLAM": 1.35, "SQUASH": 0.7, "RUSH": 0.0}, "sound": "QUAKE", "vibrate_msec": 150},
-			{"sec": 0.88, "fx": {"SLAM": 0.8, "SQUASH": 0.85, "LEVITATE": 0.18}, "sound": "SLAM", "vibrate_msec": 90},
-			{"sec": 1.12, "fx": {"AURA": 0.9, "SQUASH": 0.92}, "sound": "STOMP", "vibrate_msec": 40},
+			{"sec": 0.34, "fx": {"SLAM": 1.35, "SQUASH": 0.7, "RUSH": 0.0}, "sound": "QUAKE", "vibrate_msec": 450},
+			{"sec": 0.88, "fx": {"SLAM": 0.8, "SQUASH": 0.85, "LEVITATE": 0.18}, "sound": "SLAM", "vibrate_msec": 320},
+			{"sec": 1.12, "fx": {"AURA": 0.9, "SQUASH": 0.92}, "sound": "STOMP", "vibrate_msec": 180},
 			{"sec": 1.2, "sound": "POSE"},
 			{"sec": 1.72, "fx": {"AURA": 0.0, "DARK": 0.0}}
 		],
@@ -141,8 +141,8 @@
 		"card_sec": 0.78, "total_sec": 1.9, "color": "ff6a1f", "smoke_color": "f0c9a0",
 		"beats": [
 			{"sec": 0.0, "fx": {"DARK": 0.5, "SMOKE": 0.44}, "sound": "SKID"},
-			{"sec": 0.46, "fx": {"DUST": 0.9, "SQUASH": 0.8}, "sound": "STOMP", "vibrate_msec": 50},
-			{"sec": 0.78, "fx": {"DUST": 0.85, "AURA": 0.85, "DARK": 0.7}, "sound": "POSE", "vibrate_msec": 70},
+			{"sec": 0.46, "fx": {"DUST": 0.9, "SQUASH": 0.8}, "sound": "STOMP", "vibrate_msec": 220},
+			{"sec": 0.78, "fx": {"DUST": 0.85, "AURA": 0.85, "DARK": 0.7}, "sound": "POSE", "vibrate_msec": 350},
 			{"sec": 1.72, "fx": {"AURA": 0.0, "DARK": 0.0}}
 		],
 		"shots": [
@@ -152,11 +152,11 @@
 	"enter_bow": {
 		"card_sec": 0.9, "total_sec": 1.9, "color": "ff4fd0", "smoke_color": "d08cff",
 		"beats": [
-			{"sec": 0.0, "fx": {"DARK": 0.55, "DUST": 1.3}, "sound": "POOF", "vibrate_msec": 20},
-			{"sec": 0.4, "fx": {"DUST": 1.2, "SMOKE": 0.1}, "sound": "POOF", "vibrate_msec": 30},
+			{"sec": 0.0, "fx": {"DARK": 0.55, "DUST": 1.3}, "sound": "POOF", "vibrate_msec": 160},
+			{"sec": 0.4, "fx": {"DUST": 1.2, "SMOKE": 0.1}, "sound": "POOF", "vibrate_msec": 320},
 			{"sec": 0.62, "sound": "FLOAT"},
-			{"sec": 0.9, "fx": {"DUST": 0.6, "AURA": 0.55}, "sound": "STOMP", "vibrate_msec": 15},
-			{"sec": 1.54, "fx": {"AURA": 0.95}, "sound": "POSE", "vibrate_msec": 30},
+			{"sec": 0.9, "fx": {"DUST": 0.6, "AURA": 0.55}, "sound": "STOMP", "vibrate_msec": 140},
+			{"sec": 1.54, "fx": {"AURA": 0.95}, "sound": "POSE", "vibrate_msec": 160},
 			{"sec": 1.72, "fx": {"AURA": 0.0, "DARK": 0.0}}
 		],
 		"shots": [
@@ -169,11 +169,11 @@
 		"beats": [
 			{"sec": 0.0, "fx": {"DARK": 0.8, "SEAL": 1.5}, "sound": "SEAL"},
 			{"sec": 0.2, "fx": {"LEVITATE": 0.72}, "sound": "FLOAT"},
-			{"sec": 0.76, "sound": "SKID", "vibrate_msec": 15},
+			{"sec": 0.76, "sound": "SKID", "vibrate_msec": 120},
 			{"sec": 0.9, "fx": {"WARD": 1.0}},
-			{"sec": 0.94, "fx": {"SLAM": 0.9}, "sound": "SLAM", "vibrate_msec": 110},
+			{"sec": 0.94, "fx": {"SLAM": 0.9}, "sound": "SLAM", "vibrate_msec": 420},
 			{"sec": 1.06, "fx": {"WARD": 16.0, "SEAL": 2.6}},
-			{"sec": 1.18, "fx": {"SEAL": 0.01, "DUST": 0.9, "SQUASH": 0.8}, "sound": "STOMP", "vibrate_msec": 50},
+			{"sec": 1.18, "fx": {"SEAL": 0.01, "DUST": 0.9, "SQUASH": 0.8}, "sound": "STOMP", "vibrate_msec": 200},
 			{"sec": 1.26, "fx": {"AURA": 0.85}, "sound": "POSE"},
 			{"sec": 1.72, "fx": {"AURA": 0.0, "DARK": 0.0}}
 		],
@@ -186,10 +186,10 @@
 		"card_sec": 0.74, "total_sec": 1.9, "color": "ffd21f",
 		"beats": [
 			{"sec": 0.0, "fx": {"DARK": 0.5, "RUSH": 0.7}, "sound": "FALL"},
-			{"sec": 0.3, "fx": {"DUST": 0.8, "SQUASH": 0.72, "RUSH": 0.0}, "sound": "STOMP", "vibrate_msec": 60},
+			{"sec": 0.3, "fx": {"DUST": 0.8, "SQUASH": 0.72, "RUSH": 0.0}, "sound": "STOMP", "vibrate_msec": 240},
 			{"sec": 0.64, "fx": {"DARK": 0.88}, "sound": "SKID"},
-			{"sec": 0.74, "fx": {"RAY": 0.95, "DUST": 0.6}, "sound": "THUNDER", "vibrate_msec": 90},
-			{"sec": 1.24, "fx": {"AURA": 0.9}, "sound": "POSE", "vibrate_msec": 20},
+			{"sec": 0.74, "fx": {"RAY": 0.95, "DUST": 0.6}, "sound": "THUNDER", "vibrate_msec": 360},
+			{"sec": 1.24, "fx": {"AURA": 0.9}, "sound": "POSE", "vibrate_msec": 140},
 			{"sec": 1.72, "fx": {"AURA": 0.0, "DARK": 0.0}}
 		],
 		"shots": [
@@ -201,10 +201,10 @@
 		"card_sec": 0.86, "total_sec": 1.9, "color": "9a4dff", "smoke_color": "6d43b8",
 		"beats": [
 			{"sec": 0.0, "fx": {"DARK": 0.85, "PIT": 0.9}, "sound": "SHADOW"},
-			{"sec": 0.26, "fx": {"PIT": 1.25, "SMOKE": 0.3}, "sound": "FALL", "vibrate_msec": 20},
-			{"sec": 0.86, "fx": {"DUST": 0.7, "SQUASH": 0.72, "PIT": 1.6}, "sound": "SLAM", "vibrate_msec": 80},
+			{"sec": 0.26, "fx": {"PIT": 1.25, "SMOKE": 0.3}, "sound": "FALL", "vibrate_msec": 160},
+			{"sec": 0.86, "fx": {"DUST": 0.7, "SQUASH": 0.72, "PIT": 1.6}, "sound": "SLAM", "vibrate_msec": 380},
 			{"sec": 0.94, "fx": {"AURA": 0.7}},
-			{"sec": 1.38, "fx": {"AURA": 1.05}, "sound": "POSE", "vibrate_msec": 25},
+			{"sec": 1.38, "fx": {"AURA": 1.05}, "sound": "POSE", "vibrate_msec": 160},
 			{"sec": 1.72, "fx": {"AURA": 0.0, "DARK": 0.0, "PIT": 0.01}}
 		],
 		"shots": [

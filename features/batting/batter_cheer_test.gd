@@ -7,7 +7,7 @@ extends SceneTree
 
 const BATTING_SCENE: PackedScene = preload("res://features/batting/batting.tscn")
 const BATTER_SCENE: PackedScene = preload("res://features/batting/batter_model.tscn")
-const BATTING_SCRIPT: GDScript = BatterSwitch.BATTING_SCRIPT
+const BATTING_SCRIPT: GDScript = PitcherBody.BATTING_SCRIPT
 const CHEER: StringName = BATTING_SCRIPT.CHEER_ANIMATION
 const SWING: StringName = BATTING_SCRIPT.SWING_ANIMATION
 const READY: StringName = BATTING_SCRIPT.READY_ANIMATION

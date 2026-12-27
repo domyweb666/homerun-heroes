@@ -47,7 +47,7 @@ var _ring_material: ShaderMaterial = null
 
 @onready var _camera: Camera3D = %Camera
 @onready var _stadium: Node3D = %Stadium
-@onready var _pitcher: Node3D = BatterSwitch.set_up_pitcher(%Pitcher)
+@onready var _pitcher: Node3D = PitcherBody.set_up_pitcher(%Pitcher)
 @onready var _batter: Node3D = %Batter
 @onready var _fielders: Node3D = BatterSwitch.set_up_fielders(%Fielders)
 @onready var _strike_zone: Node3D = %StrikeZone
@@ -241,7 +241,7 @@ func _calc_marker_position_m(attachment: BoneAttachment3D, marker_name: String) 
 
 # 標記要直接掛在接著骨架的那個節點底下，才問得到骨頭。找不到就回空值，由 is_scene_complete 擋下整個畫面。
 func _find_marker_attachment(model: Node3D, marker_name: String) -> BoneAttachment3D:
-	var shown_model := BatterSwitch.get_shown_model(model)
+	var shown_model := PitcherBody.get_shown_model(model)
 	for attachment_node in shown_model.find_children("*", "BoneAttachment3D", true, false):
 		var attachment := attachment_node as BoneAttachment3D
 		if attachment.get_skeleton() != null and attachment.get_node_or_null(marker_name) is Node3D:

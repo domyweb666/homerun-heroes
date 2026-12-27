@@ -107,7 +107,7 @@ func play(entrance: StringName, pitcher: Node3D, camera: BattingCamera, intro_ov
 	_pitcher = pitcher
 	_pitcher_scale = pitcher.scale
 	_camera = camera
-	_skeleton = BatterSwitch.get_shown_model(pitcher).get_node("Armature/Skeleton3D") as Skeleton3D
+	_skeleton = PitcherBody.get_shown_model(pitcher).get_node("Armature/Skeleton3D") as Skeleton3D
 	_last_hips_m = _calc_hips_m()
 	_effects.global_position = pitcher.global_position
 	var entry := get_entry(entrance)
@@ -150,7 +150,7 @@ func _play_beat(beat: Dictionary) -> void:
 	if beat.has("sound"):
 		(_sounds.get_node(beat["sound"] as String) as AudioStreamPlayer).play()
 	if beat.has("vibrate_msec"):
-		Input.vibrate_handheld(beat["vibrate_msec"] as int)
+		Input.vibrate_handheld(beat["vibrate_msec"] as int, 1.0)
 
 
 # 壓暗（dark）和往上刷的速度線（rush）：0 沒有，1 全滿。

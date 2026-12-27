@@ -16,12 +16,8 @@ const KIND_NAMES: Dictionary[CardDeck.Kind, String] = {
 }
 const OPENING_TITLE: String = "先買張卡"
 const BEATEN_FORMAT: String = "過關！領 %d 元"
-const BOSS_FORMAT: String = "第 %d 局的王牌：%s"
-const TARGET_FORMAT: String = "第 %d 位投手要拿 %d 分"
-const BOSS_TARGET_FORMAT: String = "下一位就是王牌！要拿 %d 分"
 const MONEY_FORMAT: String = "%d 元"
 const MONEY_SIZE_PX: int = 58
-const TARGET_SIZE_PX: int = 50
 const TITLE_SIZE_PX: int = 92
 const SELL_FORMAT: String = "賣 %d 元"
 const REFRESH_FORMAT: String = "換一批 %d 元"
@@ -61,9 +57,7 @@ var _new_card_tween: Tween = null
 
 @onready var _content: Control = %Content
 @onready var _title_label: Label = %TitleLabel
-@onready var _boss_label: Label = %BossLabel
-@onready var _boss_rule_label: Label = %BossRuleLabel
-@onready var _target_label: Label = %TargetLabel
+@onready var _next_board: NextBoard = %NextBoard
 @onready var _money_label: Label = %MoneyLabel
 @onready var _offers: Control = %Offers
 @onready var _sold_marks: Control = %SoldMarks
@@ -96,12 +90,15 @@ func _ready() -> void:
 
 
 func is_scene_complete() -> bool:
-	var required_nodes: Array[Node] = [_content, _title_label, _boss_label, _boss_rule_label]
-	required_nodes.append_array([_target_label, _money_label, _offers, _hint_label, _slots])
+	var required_nodes: Array[Node] = [_content, _title_label, _next_board]
+	required_nodes.append_array([_money_label, _offers, _hint_label, _slots])
 	required_nodes.append_array([_detail_label, _sell_button, _go_button, _refresh_button])
 	required_nodes.append_array([_sold_marks, _held_label, _detail_name, _detail_hint])
 	if required_nodes.any(func(node: Node) -> bool: return node == null):
 		push_error("商店：場景裡少了節點（null 的那個）：%s" % [required_nodes])
+		return false
+	if not _next_board.is_scene_complete():
+		push_error("商店：王牌那塊牌子少了節點")
 		return false
 	var sold_mark_count := _sold_marks.get_child_count()
 	if _offers.get_child_count() != CardDeck.OFFER_COUNT or sold_mark_count != CardDeck.OFFER_COUNT:
@@ -144,13 +141,7 @@ func _show_next_pitcher(notice: String) -> void:
 	BattingHud.fit_text(_title_label, notice if notice else title, TITLE_SIZE_PX)
 	var next_order := _game_flow.get_next_pitcher_order()
 	var boss := BossRules.calc_inning_boss(next_order, _game_flow.boss_roll)
-	_boss_label.text = BOSS_FORMAT % [BossRules.calc_inning(next_order) + 1, BossRules.NAMES[boss]]
-	_boss_rule_label.text = BossRules.EFFECTS[boss]
-	var target_score := PitcherTargets.calc_target_score(next_order)
-	var target_text := TARGET_FORMAT % [next_order + 1, target_score]
-	if BossRules.is_boss_order(next_order):
-		target_text = BOSS_TARGET_FORMAT % target_score
-	BattingHud.fit_text(_target_label, target_text, TARGET_SIZE_PX)
+	_next_board.show_next_pitcher(next_order, boss)
 
 
 # 錢、架上的卡、手上的卡，每買賣一次重畫一次。

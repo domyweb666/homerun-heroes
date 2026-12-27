@@ -22,7 +22,6 @@
 [ext_resource type="PackedScene" path="res://features/batting/shop.tscn" id="26_shop"]
 [ext_resource type="Shader" path="res://features/batting/night_sky.gdshader" id="27_night_sky_shader"]
 [ext_resource type="Texture2D" path="res://features/batting/night_sky.png" id="28_night_sky"]
-[ext_resource type="PackedScene" path="res://features/batting/alien_model.tscn" id="29_alien"]
 [ext_resource type="PackedScene" path="res://features/batting/entrance_show.tscn" id="30_entrance_show"]
 [ext_resource type="PackedScene" path="res://features/batting/night_backdrop.glb" id="31_backdrop"]
 [ext_resource type="Material" path="res://features/batting/night_backdrop.tres" id="32_backdrop"]
@@ -193,13 +192,13 @@ position = Vector3(-1, 0, 0.3)
 [node name="Fielders" type="Node3D" parent="FieldView"]
 unique_name_in_owner = true
 
-[node name="FielderLeft" parent="FieldView/Fielders" instance=ExtResource("29_alien")]
+[node name="FielderLeft" parent="FieldView/Fielders" instance=ExtResource("11_pitcher")]
 position = Vector3(-6.5, 0, -30)
 
-[node name="FielderCenter" parent="FieldView/Fielders" instance=ExtResource("29_alien")]
+[node name="FielderCenter" parent="FieldView/Fielders" instance=ExtResource("11_pitcher")]
 position = Vector3(-5, 0, -75)
 
-[node name="FielderRight" parent="FieldView/Fielders" instance=ExtResource("29_alien")]
+[node name="FielderRight" parent="FieldView/Fielders" instance=ExtResource("11_pitcher")]
 position = Vector3(2.5, 0, -31)
 
 [node name="BallShadow" type="MeshInstance3D" parent="FieldView"]

@@ -7,7 +7,7 @@ extends SceneTree
 ## 有任何一條沒過，結束碼是 1。
 
 const BATTING_SCENE: PackedScene = preload("res://features/batting/batting.tscn")
-const BATTING_SCRIPT: GDScript = BatterSwitch.BATTING_SCRIPT
+const BATTING_SCRIPT: GDScript = PitcherBody.BATTING_SCRIPT
 const THROW: StringName = BATTING_SCRIPT.THROW_ANIMATION
 const PITCHER_COUNT: int = 12
 const BOSS_ROLL_COUNT: int = 40
@@ -166,8 +166,8 @@ func _test_entrance(scene: Node, flow: GameFlow, entrance: StringName, skip_sec:
 
 # 抬腿那一刻：身體的位移歸零、骨盆跟投球動作的第一格同一個地方、鏡頭在平常的位置。
 func _check_ready_to_throw(scene: Node, player: AnimationPlayer, title: String) -> void:
-	var model := BatterSwitch.get_shown_model(scene.get_node("%Pitcher") as Node3D)
-	var body := model.get_node(BatterSwitch.PITCHER_BODY_NAME) as Node3D
+	var model := PitcherBody.get_shown_model(scene.get_node("%Pitcher") as Node3D)
+	var body := model.get_node(PitcherBody.PITCHER_BODY_NAME) as Node3D
 	var skeleton := body.get_node("Skeleton3D") as Skeleton3D
 	_check(body.position.length() < POSITION_ERROR_M, title + "身體回到原位")
 	var pitcher := scene.get_node("%Pitcher") as Node3D

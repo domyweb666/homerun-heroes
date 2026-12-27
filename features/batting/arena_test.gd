@@ -1,5 +1,5 @@
 extends SceneTree
-## 擂台畫面的測試：標題、投手和王牌的名字、顏色表齊不齊，還有換投手時模型、頭像、出手點有沒有一起換。
+## 擂台畫面的測試：標題、投手和王牌的名字、身體和大頭像齊不齊，還有換投手時模型、頭像、出手點有沒有一起換。
 ## 過關和錢的規則在 game_flow_test.gd，商店在 shop_test.gd。
 ##
 ## 執行：Godot --headless --path . --script res://features/batting/arena_test.gd
@@ -40,7 +40,7 @@ const EXPECTED_NAMES: Array[String] = [
 	"影子",
 	"",
 ]
-# 第幾位投手要露出哪一顆頭，照名單寫死來對。空字串是人類：王牌、終結者，還有還沒建模的影子（第 10 位）。
+# 第幾位投手要露出哪一顆頭，照名單寫死來對。空字串是終結者或王牌，他們不是外星人。
 # 前後各排一次人類和外星人，換過去、換回來、外星人直接換外星人都走得到。
 const SHOWN_HEADS: Array[Array] = [
 	[0, ""],
@@ -52,16 +52,13 @@ const SHOWN_HEADS: Array[Array] = [
 	[6, "HeadTwin"],
 	[7, "HeadBeetle"],
 	[8, ""],
-	[9, ""],
+	[9, "HeadShadow"],
 	[10, "HeadJelly"],
-	[11, ""],
 	[0, ""],
 	[1, "Head"],
 	[1, "Head"],
 	[7, "HeadBeetle"],
 ]
-const TERMINATOR_ORDER: int = 0
-const SHADOW_ORDER: int = 9
 # 亮卡上招牌球那一行。
 const SIGNATURE_TEXTS: Dictionary[int, String] = {
 	0: "招牌球：普通球",
@@ -124,11 +121,17 @@ func _test_pitcher_names() -> void:
 
 
 func _test_tables() -> void:
-	_check(BossRules.PITCHER_NAMES.size() == Arena.PITCHER_TINTS.size(), "每位投手都有名字和顏色")
+	var boss_faces: Array[Texture2D] = []
+	for boss: BossRules.Boss in BossRules.NAMES:
+		var boss_name := BossRules.NAMES[boss]
+		_check(PitcherBody.BOSS_BODIES.has(boss), boss_name + "有自己的身體")
+		var own_face := PitcherBody.get_own_face(boss, PitcherBody.NO_ALIEN_INDEX)
+		_check(own_face != null and own_face not in boss_faces, boss_name + "有自己的大頭像")
+		boss_faces.append(own_face)
 	_check(BossRules.PITCHER_NAMES.size() == BossRules.Pitcher.size(), "名單上每一位都有名字")
-	var alien_count := BatterSwitch.ALIEN_HEAD_NAMES.size()
-	_check(Arena.PITCHER_FACES.size() == alien_count, "每位外星人都有大頭像")
-	_check(BatterSwitch.ALIEN_BODY_TEXTURES.size() == alien_count, "每位外星人都有球衣")
+	var alien_count := PitcherBody.ALIEN_HEAD_NAMES.size()
+	_check(PitcherBody.ALIEN_FACES.size() == alien_count, "每位外星人都有大頭像")
+	_check(PitcherBody.ALIEN_BODY_TEXTURES.size() == alien_count, "每位外星人都有球衣")
 	for kind: CardDeck.Kind in CardDeck.Kind.values():
 		_check(CardFace.KIND_COLORS.has(kind) and Shop.KIND_NAMES.has(kind), "第 %d 種卡有顏色和名字" % kind)
 	for card: CardDeck.Card in CardDeck.Card.values():
@@ -161,7 +164,7 @@ func _check_poster_text(poster_text: String) -> void:
 		_check(is_drawn, "海報字型沒有收「%s」（%s）" % [letter, poster_text])
 
 
-# 每位露出自己的頭和身體，王牌、終結者和影子是人類，再來一輪也對。換完人，球要從正在投的那個人手上出去。
+# 每位露出自己的頭和身體，終結者是人類（王牌在 pitcher_body_test.gd），再來一輪也對。換完人，球要從正在投的那個人手上出去。
 func _test_pitcher_swap() -> void:
 	var scene := await _open_batting_scene()
 	var arena := scene.get_node("%Arena") as Arena
@@ -172,7 +175,7 @@ func _test_pitcher_swap() -> void:
 	var blend_sec := animation_player.get_blend_time(throw, idle)
 	var flow := GameFlow.new()
 	var release_positions_m: Dictionary[bool, Vector3] = {}
-	var glove := pitcher.get_node(BatterSwitch.ALIEN_NAME).find_child("Glove") as MeshInstance3D
+	var glove := pitcher.get_node(PitcherBody.ALIEN_NAME).find_child("Glove") as MeshInstance3D
 	var glove_color := _get_worn_color(glove)
 	var shared_face := (arena.get_node("%PitcherFace") as TextureRect).texture
 	for row in SHOWN_HEADS:
@@ -180,14 +183,15 @@ func _test_pitcher_swap() -> void:
 		var head_name: String = row[1]
 		var is_alien := not head_name.is_empty()
 		arena.introduce(flow)
+		if flow.get_boss() != BossRules.Boss.NONE:
+			continue
 		var title := "第 %d 位" % (flow.pitcher_order + 1)
 		_check_shown_body(pitcher, head_name, title)
 		var face := arena.get_node("%PitcherFace") as TextureRect
-		var head_index := BatterSwitch.ALIEN_HEAD_NAMES.find(head_name)
-		var right_face := Arena.PITCHER_FACES[head_index] if is_alien else shared_face
+		var head_index := PitcherBody.ALIEN_HEAD_NAMES.find(head_name)
+		var right_face := PitcherBody.ALIEN_FACES[head_index] if is_alien else shared_face
 		_check(face.texture == right_face, title + "的大頭像對")
-		var is_plain := is_alien or flow.pitcher_order == TERMINATOR_ORDER
-		_check((face.modulate == Color.WHITE) == is_plain, title + "的大頭像該染才染")
+		_check(face.modulate == Color.WHITE, title + "的大頭像是原色")
 		if SIGNATURE_TEXTS.has(flow.pitcher_order):
 			var signature_label := arena.get_node("%SignatureLabel") as Label
 			var right_text := SIGNATURE_TEXTS[flow.pitcher_order]
@@ -199,23 +203,22 @@ func _test_pitcher_swap() -> void:
 		var first_m: Vector3 = release_positions_m.get_or_add(is_alien, release_m)
 		_check(first_m.is_equal_approx(release_m), title + "的出手點跟同一副身體的第一次一樣")
 		_check(_get_worn_color(glove) == glove_color, title + "上場時外星人的手套還是棕色")
-	_check_boss_intros(arena, pitcher)
+	_check_boss_intros(arena)
 	_check(glove_color.r < 0.8, "外星人的手套是棕色")
-	var shown_model := BatterSwitch.get_shown_model(pitcher)
-	var body := shown_model.get_node(BatterSwitch.PITCHER_BODY_NAME) as Node3D
+	var shown_model := PitcherBody.get_shown_model(pitcher)
+	var body := shown_model.get_node(PitcherBody.PITCHER_BODY_NAME) as Node3D
 	animation_player.play(throw, 0.0)
-	animation_player.seek(BATTING_SCRIPT.PITCHER_RELEASE_SEC + BatterSwitch.FALL_AWAY_SEC, true)
+	animation_player.seek(BATTING_SCRIPT.PITCHER_RELEASE_SEC + PitcherBody.FALL_AWAY_SEC, true)
 	_check(body.global_position.x < 0.0, "球離手後身體往左讓開球路")
 	var shift_m := release_positions_m[true].distance_to(release_positions_m[false])
 	_check(shift_m > RELEASE_SHIFT_MIN_M, "換人後出手點有重量（差 %.3f 公尺）" % shift_m)
 	for fielder in scene.get_node("%Fielders").get_children():
-		_check(not fielder.has_node(BatterSwitch.ALIEN_NAME), "%s 沒有多掛一副外星人" % fielder.name)
+		_check(not fielder.has_node(PitcherBody.ALIEN_NAME), "%s 沒有多掛一副外星人" % fielder.name)
 	scene.free()
 
 
-# 第二局起的王牌在介紹卡上寫招牌球，第一局的和冠軍不寫。每位王牌的規則都要在，牽制王穿自己的顏色。
-func _check_boss_intros(arena: Arena, pitcher: Node3D) -> void:
-	var human := pitcher.get_node(BatterSwitch.PITCHER_BODY_NAME) as Node3D
+# 第二局起的王牌在介紹卡上寫招牌球，第一局的和冠軍不寫。每位王牌的規則都要在。
+func _check_boss_intros(arena: Arena) -> void:
 	for pitcher_order: int in BOSS_INTRO_ORDERS:
 		for boss_roll in 5:
 			var flow := GameFlow.new()
@@ -230,37 +233,26 @@ func _check_boss_intros(arena: Arena, pitcher: Node3D) -> void:
 			_check(order_label.text == right_text, "%s的介紹卡寫「%s」" % [boss_name, right_text])
 			var rule_label := arena.get_node("%SignatureLabel") as Label
 			_check(rule_label.text == BossRules.EFFECTS[flow.get_boss()], boss_name + "寫規則")
-			var worn_color := _get_worn_color(human.find_child("Head") as MeshInstance3D)
-			var is_red := worn_color.is_equal_approx(Arena.BOSS_TINT)
-			_check(is_red == (boss_name != "牽制王"), boss_name + "的球衣顏色對")
 
 
-# 只露出一副身體、一顆頭，身體的貼圖是他自己的。終結者是原色，影子照名單染，王牌染紅。
+# 只露出一副身體、一顆頭，身體的貼圖是他自己的。
 func _check_shown_body(pitcher: Node3D, head_name: String, title: String) -> void:
-	var alien := pitcher.get_node(BatterSwitch.ALIEN_NAME) as Node3D
-	var human := pitcher.get_node(BatterSwitch.PITCHER_BODY_NAME) as Node3D
+	var alien := pitcher.get_node(PitcherBody.ALIEN_NAME) as Node3D
+	var human := pitcher.get_node(PitcherBody.PITCHER_BODY_NAME) as Node3D
 	var is_alien := not head_name.is_empty()
 	_check(alien.visible == is_alien and human.visible != is_alien, title + "只露出一副對的身體")
 	if not is_alien:
-		# 原本的投手整個人都在叫 Head 的那一塊裡。
-		var human_color := _get_worn_color(human.find_child("Head") as MeshInstance3D)
-		var right_color := Arena.BOSS_TINT
-		if title == "第 %d 位" % (SHADOW_ORDER + 1):
-			right_color = Arena.PITCHER_TINTS.back()
-		if title == "第 %d 位" % (TERMINATOR_ORDER + 1):
-			right_color = Color.WHITE
-		_check(human_color.is_equal_approx(right_color), title + "人類染對顏色")
 		return
 	var shown_heads: Array[String] = []
 	for mesh_node in alien.find_children("Head*", "MeshInstance3D"):
 		if (mesh_node as MeshInstance3D).visible:
 			shown_heads.append(String(mesh_node.name))
 	_check(shown_heads == ([head_name] as Array[String]), title + "只露出自己的頭：%s" % [shown_heads])
-	var body := alien.find_child(BatterSwitch.ALIEN_BODY_NAME) as MeshInstance3D
+	var body := alien.find_child(PitcherBody.ALIEN_BODY_NAME) as MeshInstance3D
 	var material := body.get_surface_override_material(0) as ShaderMaterial
-	var head_index := BatterSwitch.ALIEN_HEAD_NAMES.find(head_name)
+	var head_index := PitcherBody.ALIEN_HEAD_NAMES.find(head_name)
 	var worn_texture: Texture2D = material.get_shader_parameter(FieldView.TOON_TEXTURE_PARAM)
-	_check(worn_texture == BatterSwitch.ALIEN_BODY_TEXTURES[head_index], title + "穿自己的球衣")
+	_check(worn_texture == PitcherBody.ALIEN_BODY_TEXTURES[head_index], title + "穿自己的球衣")
 
 
 func _get_worn_color(mesh_instance: MeshInstance3D) -> Color:
@@ -286,7 +278,7 @@ func _check_ball_leaves_hand(scene: Node, title: String) -> Vector3:
 	await process_frame
 	(scene.get_node("%FieldView") as FieldView).show_ball_at(0.0, PitchPath.PitchType.FASTBALL, 0)
 	var ball_position_m := (scene.get_node("%Ball") as Node3D).global_position
-	var shown_model := BatterSwitch.get_shown_model(pitcher)
+	var shown_model := PitcherBody.get_shown_model(pitcher)
 	var marker := shown_model.find_child(FieldView.RELEASE_POINT_NAME, true, false) as Node3D
 	var gap_m := ball_position_m.distance_to(marker.global_position)
 	_check(gap_m < HAND_GAP_MAX_M, "%s的球從手上出去（差 %.3f 公尺）" % [title, gap_m])

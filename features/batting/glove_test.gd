@@ -1,6 +1,6 @@
 extends SceneTree
-## 手套的測試：每位投手上場、每位王牌染色之後，手套都是咖啡色、手上的球都是白的，外野手也一樣。
-## 手套有貼圖之後很容易跟著球衣一起染，所以單獨測。換人和球衣的顏色在 arena_test.gd。
+## 手套的測試：每位投手和每位王牌上場，手套都是咖啡色、手上的球都是白的，外野手也一樣。
+## 每副身體各帶一副手套，少接一張貼圖就會露出白色，所以單獨測。身體是不是原色在 pitcher_body_test.gd。
 ##
 ## 執行：Godot --headless --path . --script res://features/batting/glove_test.gd
 ## 有任何一條沒過，結束碼是 1。
@@ -9,7 +9,7 @@ const PITCHER_COUNT: int = 12
 const BOSS_ROLL_COUNT: int = 5
 # 手套是三塊網格：皮革、球檔、掌心。
 const GLOVE_PART_COUNT: int = 3
-# 染成原色的話紅會頂到 1，白球三個顏色都在 0.8 以上，用這條線分開。
+# 手套沒上到咖啡色的話紅會頂到 1，白球三個顏色都在 0.8 以上，用這條線分開。
 const BRIGHT_EDGE: float = 0.8
 
 var _pass_count: int = 0
@@ -43,14 +43,14 @@ func _test_glove_colors() -> void:
 			flow.boss_roll = boss_roll
 			arena.introduce(flow)
 			var title := "第 %d 位%s" % [pitcher_order + 1, Arena.get_pitcher_name(flow)]
-			_check_hands(BatterSwitch.get_shown_model(pitcher), title)
+			_check_hands(PitcherBody.get_shown_model(pitcher), title)
 	for fielder: Node3D in scene.get_node("%Fielders").get_children():
 		_check_hands(fielder, String(fielder.name))
 	scene.free()
 
 
 func _check_hands(model: Node3D, title: String) -> void:
-	var skeleton := model.get_node(BatterSwitch.PITCHER_BODY_NAME)
+	var skeleton := model.get_node(PitcherBody.PITCHER_BODY_NAME)
 	var glove_parts := skeleton.find_children(Arena.GLOVE_NAME + "*", "MeshInstance3D")
 	_check(glove_parts.size() == GLOVE_PART_COUNT, title + "的手套三塊都在")
 	for glove_part: MeshInstance3D in glove_parts:
