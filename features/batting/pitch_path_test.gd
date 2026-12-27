@@ -267,12 +267,12 @@ func _test_speed_scale() -> void:
 			"第 %d 位的第一球是原速的 %.3f 倍" % [pitcher_order + 1, early_expected]
 		)
 	for pitch_type in ALL_PITCH_TYPES:
-		var fastest_home_run_sec := (
-			TimingJudge.HOME_RUN_WIDTH_PROGRESS * EXPECTED_DURATIONS_SEC[pitch_type] * 0.5
+		var fastest_hit_sec := (
+			TimingJudge.HIT_WIDTH_PROGRESS * EXPECTED_DURATIONS_SEC[pitch_type] * 0.5
 		)
 		_check(
-			fastest_home_run_sec >= 1.0 / 60.0,
-			"快到 2 倍時，球種 %d 的全壘打窗口有 60Hz 的 %.2f 格" % [pitch_type, fastest_home_run_sec * 60.0]
+			fastest_hit_sec > MIN_HOME_RUN_WINDOW_SEC,
+			"快到 2 倍時，球種 %d 的打中窗口有 60Hz 的 %.2f 格，放得下全壘打" % [pitch_type, fastest_hit_sec * 60.0]
 		)
 	print("（接下來 4 行 ERROR 是故意餵壞的球數和亂數，屬於預期）")
 	_check(

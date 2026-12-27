@@ -1,7 +1,7 @@
 class_name CardText
 extends RefCounted
-## 卡片上的字：名字和效果。數字跟 CardDeck 的規則是同一套，改一邊就兩邊一起改，card_deck_test.gd 會對。
-## 會多得分的卡，一定要寫一位投手最多幾次。
+## 卡片上的字：名字和效果。數字跟 CardTable 是同一套，改一邊就兩邊一起改，card_deck_test.gd 會對。
+## 會多得分或有倍率的卡，一定要寫一位投手最多幾次，或少投幾球。
 
 const NAMES: Dictionary[CardDeck.Card, String] = {
 	CardDeck.Card.SOLO: "陽春砲",
@@ -24,13 +24,18 @@ const NAMES: Dictionary[CardDeck.Card, String] = {
 	CardDeck.Card.STEAL: "盜壘",
 	CardDeck.Card.GAMBLE: "豪賭",
 	CardDeck.Card.FINALE: "壓軸",
+	CardDeck.Card.MOBILE_SQUAD: "機動隊",
+	CardDeck.Card.FULL_HAND: "全到齊",
+	CardDeck.Card.CLEANUP: "第四棒",
+	CardDeck.Card.BIG_RALLY: "大局",
+	CardDeck.Card.LAST_STAND: "背水戰",
 }
 const EFFECTS: Dictionary[CardDeck.Card, String] = {
 	CardDeck.Card.SOLO: "壘上沒人的全壘打\n+15 分\n每位投手 1 次",
 	CardDeck.Card.GRAND_SLAM: "滿壘的全壘打\n+40 分\n每位投手 1 次",
 	CardDeck.Card.LEADOFF: "第一支安打\n+15 分\n每位投手 1 次",
 	CardDeck.Card.NEMESIS: "特殊球打成安打\n+15 分\n每位投手 1 次",
-	CardDeck.Card.COUNTER: "漏球後的下支安打\n+20 分\n每位投手 2 次",
+	CardDeck.Card.COUNTER: "漏球後的下支安打\n+30 分\n每位投手 2 次",
 	CardDeck.Card.EXTRA_BASE: "二壘安打\n+15 分\n每位投手 1 次",
 	CardDeck.Card.FAST_LEGS: "一壘安打時\n壘上的人\n多跑一個壘",
 	CardDeck.Card.TRIPLE: "二壘安打時\n打者上三壘\n壘上的人全部回來",
@@ -46,8 +51,13 @@ const EFFECTS: Dictionary[CardDeck.Card, String] = {
 	CardDeck.Card.STEAL: "漏球時壘上的人\n各前進一個壘\n每位投手 4 次",
 	CardDeck.Card.GAMBLE: "每位投手少投 2 球\n全壘打 +20 分\n每位投手 4 次",
 	CardDeck.Card.FINALE: "最後一球打成安打\n+15 分\n每位投手 1 次",
+	CardDeck.Card.MOBILE_SQUAD: "開打時每張跑壘卡\n+5 分，這張也算\n每位投手 1 次",
+	CardDeck.Card.FULL_HAND: "手上滿 5 張卡時\n每位投手\n+1 球",
+	CardDeck.Card.CLEANUP: "第一支全壘打\n這球的分數 ×2\n每位投手 1 次",
+	CardDeck.Card.BIG_RALLY: "壘上 2 人以上安打\n這球的分數 ×1.5\n每位投手 2 次",
+	CardDeck.Card.LAST_STAND: "每位投手少投 2 球\n每一支安打\n分數都 ×1.25",
 }
-# 不會多得分的卡，卡面大字寫這張幫了什麼。會多得分的寫「+幾」，數字直接看 CardDeck.SCORE_BONUSES。
+# 不會多得分的卡，卡面大字寫這張幫了什麼。會多得分的寫「+幾」，數字直接看 CardTable.SCORE_BONUSES。
 const BADGES: Dictionary[CardDeck.Card, String] = {
 	CardDeck.Card.FAST_LEGS: "+1 壘",
 	CardDeck.Card.TRIPLE: "上三壘",
@@ -58,4 +68,8 @@ const BADGES: Dictionary[CardDeck.Card, String] = {
 	CardDeck.Card.SCORING_POSITION: "二壘",
 	CardDeck.Card.KEEP_RUNNERS: "留人",
 	CardDeck.Card.STEAL: "+1 壘",
+	CardDeck.Card.FULL_HAND: "+1 球",
+	CardDeck.Card.CLEANUP: "×2",
+	CardDeck.Card.BIG_RALLY: "×1.5",
+	CardDeck.Card.LAST_STAND: "×1.25",
 }

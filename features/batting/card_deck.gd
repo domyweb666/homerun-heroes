@@ -1,11 +1,13 @@
 class_name CardDeck
 extends RefCounted
 ## 手上的戰術卡（規格在 .vibe/計畫覆誦-比分制.md 第四段，多米 2026-12-24 同意）。
-## 三條規則：只加減整數，沒有倍率；會多得分的卡，一位投手最多發動幾次寫在 PITCHER_LIMITS；不准加寬判定。
-## 只做計算：打得怎樣由 GameFlow 傳進來，抽牌的亂數由畫面先洗好，壘包、得分、錢、球數由 GameFlow 管。卡片上的字在 CardText。
+## 三條規則：會多得分或有倍率的卡，一位投手最多發動幾次寫在 CardTable.PITCHER_LIMITS，或拿球數來換；
+## 倍率只乘這一球打出來的分，好幾張一起發動用加的不連乘（多米 2026-12-28 放寬）；不准加寬判定。
+## 只做計算：打得怎樣由 GameFlow 傳進來，抽牌的亂數由畫面先洗好，壘包、得分、錢、球數由 GameFlow 管。
+## 每張卡多少錢、多幾分、乘幾倍、最多幾次在 CardTable，卡片上的字在 CardText。
 
 # 卡片做哪一種事，畫面照這個上色。
-enum Kind { SCORE, RUNNER, PITCH, MONEY }
+enum Kind { SCORE, RUNNER, PITCH, MONEY, MULTIPLIER }
 enum Card {
 	SOLO,
 	GRAND_SLAM,
@@ -27,110 +29,20 @@ enum Card {
 	STEAL,
 	GAMBLE,
 	FINALE,
+	MOBILE_SQUAD,
+	FULL_HAND,
+	CLEANUP,
+	BIG_RALLY,
+	LAST_STAND,
 }
 
 const SLOT_COUNT: int = 5
 const OFFER_COUNT: int = 3
 const NO_SLOT: int = -1
-const CARD_KINDS: Dictionary[Card, Kind] = {
-	Card.SOLO: Kind.SCORE,
-	Card.GRAND_SLAM: Kind.SCORE,
-	Card.LEADOFF: Kind.SCORE,
-	Card.NEMESIS: Kind.SCORE,
-	Card.COUNTER: Kind.SCORE,
-	Card.EXTRA_BASE: Kind.SCORE,
-	Card.FAST_LEGS: Kind.RUNNER,
-	Card.TRIPLE: Kind.RUNNER,
-	Card.PINCH_RUNNER: Kind.RUNNER,
-	Card.OVERTIME: Kind.PITCH,
-	Card.GOOD_EYE: Kind.PITCH,
-	Card.PIGGY_BANK: Kind.MONEY,
-	Card.VETERAN: Kind.SCORE,
-	Card.BATTERY: Kind.SCORE,
-	Card.SCORING_POSITION: Kind.RUNNER,
-	Card.KEEP_RUNNERS: Kind.RUNNER,
-	Card.STREAK: Kind.SCORE,
-	Card.STEAL: Kind.RUNNER,
-	Card.GAMBLE: Kind.PITCH,
-	Card.FINALE: Kind.SCORE,
-}
-# 用 art/arena/tools/score_rate.gd 調的（2026-12-24 晚，分數制）：剩幾球領幾元之後錢變多，價錢跟著漲，守住平均買得起一兩張。
-# 快腿、三壘手、盜壘幫得少，便宜才有人買。最低 2 元，賣掉才拿得回 1 元。
-const CARD_PRICES: Dictionary[Card, int] = {
-	Card.SOLO: 7,
-	Card.GRAND_SLAM: 3,
-	Card.LEADOFF: 8,
-	Card.NEMESIS: 9,
-	Card.COUNTER: 10,
-	Card.EXTRA_BASE: 8,
-	Card.FAST_LEGS: 2,
-	Card.TRIPLE: 2,
-	Card.PINCH_RUNNER: 8,
-	Card.OVERTIME: 12,
-	Card.GOOD_EYE: 10,
-	Card.PIGGY_BANK: 6,
-	Card.VETERAN: 9,
-	Card.BATTERY: 7,
-	Card.SCORING_POSITION: 8,
-	Card.KEEP_RUNNERS: 4,
-	Card.STREAK: 8,
-	Card.STEAL: 2,
-	Card.GAMBLE: 4,
-	Card.FINALE: 7,
-}
-# 發動一次多幾分。大多是 15 分，跟跑回本壘一個人一樣多。老將是每打贏一位王牌多幾分。
-# 下面三張是 2026-12-24 晚用模擬改的。反擊給 20 分，常漏球的人靠它追。豪賭少投 2 球，要 20 分才補得回來。
-# 滿貫很少遇得到，所以一次給很多，但超過 40 分，跟留壘、豪賭一起拿就有機會一球過關（守 1% 以下）。
-const SCORE_BONUSES: Dictionary[Card, int] = {
-	Card.SOLO: 15,
-	Card.GRAND_SLAM: 40,
-	Card.LEADOFF: 15,
-	Card.NEMESIS: 15,
-	Card.COUNTER: 20,
-	Card.EXTRA_BASE: 15,
-	Card.VETERAN: 15,
-	Card.BATTERY: 15,
-	Card.STREAK: 15,
-	Card.GAMBLE: 20,
-	Card.FINALE: 15,
-}
-# 對同一位投手最多發動幾次。會多得分的卡一定要列在這裡，不然高手會越疊越多；沒列的不限次數。
-# 護欄：高手五張疊滿，一位投手靠卡片平均不多拿超過 120 分（2026-12-24 晚量到 108 分）。
-# 老將一開打就算完，這裡是最多算幾位王牌。得分的卡大多只給 1 次：給 2 次的話，高手約八成都抱著同樣那幾張。
-const PITCHER_LIMITS: Dictionary[Card, int] = {
-	Card.SOLO: 1,
-	Card.GRAND_SLAM: 1,
-	Card.LEADOFF: 1,
-	Card.NEMESIS: 1,
-	Card.COUNTER: 2,
-	Card.EXTRA_BASE: 1,
-	Card.GOOD_EYE: 2,
-	Card.VETERAN: 1,
-	Card.BATTERY: 1,
-	Card.STREAK: 1,
-	Card.STEAL: 4,
-	Card.GAMBLE: 4,
-	Card.FINALE: 1,
-}
-# 每位投手多投幾球，負的是少投。
-const PITCH_BONUSES: Dictionary[Card, int] = {
-	Card.OVERTIME: 1,
-	Card.GAMBLE: -2,
-}
-# 發動時，壘上的人多跑幾個壘。
-const RUNNER_STEPS: Dictionary[Card, int] = {
-	Card.FAST_LEGS: 1,
-	Card.TRIPLE: 1,
-	Card.STEAL: 1,
-}
-# 每位投手開打時哪個壘有人，0 是一壘。
-const OPENING_BASES: Dictionary[Card, int] = {
-	Card.PINCH_RUNNER: 0,
-	Card.SCORING_POSITION: 1,
-}
 const PIGGY_BANK_MONEY: int = 1
 const BATTERY_HOME_RUN_COUNT: int = 3
 const STREAK_HIT_COUNT: int = 3
+const BIG_RALLY_RUNNER_COUNT: int = 2
 
 var held_cards: Array[Card] = []
 # 對現在這位投手，每張卡發動過幾次。
@@ -156,20 +68,30 @@ class SwingState:
 
 
 static func get_sell_price(card: Card) -> int:
-	return CARD_PRICES[card] / 2
+	return CardTable.CARD_PRICES[card] / 2
 
 
-static func calc_bonus_score(fired_cards: Array[Card]) -> int:
-	var bonus_score := 0
+# 這一球卡片多給幾分。ball_score 是沒算卡片之前打出來的分，倍率只乘它，不乘卡片加的分，乘完無條件捨去。
+static func calc_bonus_score(fired_cards: Array[Card], ball_score: int) -> int:
+	var bonus_score := ball_score * calc_extra_percent(fired_cards) / CardTable.FULL_PERCENT
 	for card in fired_cards:
-		bonus_score += SCORE_BONUSES.get(card, 0)
+		bonus_score += CardTable.SCORE_BONUSES.get(card, 0)
 	return bonus_score
+
+
+# 倍率比原本多百分之幾。好幾張一起發動，多出來的加起來：×2 和 ×1.5 是多 100 + 50，也就是 ×2.5。
+static func calc_extra_percent(fired_cards: Array[Card]) -> int:
+	var extra_percent := 0
+	for card in fired_cards:
+		if CardTable.MULTIPLIER_PERCENTS.has(card):
+			extra_percent += CardTable.MULTIPLIER_PERCENTS[card] - CardTable.FULL_PERCENT
+	return extra_percent
 
 
 static func calc_extra_runner_steps(fired_cards: Array[Card]) -> int:
 	var extra_steps := 0
 	for card in fired_cards:
-		extra_steps += RUNNER_STEPS.get(card, 0)
+		extra_steps += CardTable.RUNNER_STEPS.get(card, 0)
 	return extra_steps
 
 
@@ -222,7 +144,9 @@ func fire_cards(state: SwingState) -> Array[Card]:
 	var ready_cards := _calc_ready_cards(state)
 	for card in held_cards:
 		var used_count: int = _used_counts.get(card, 0)
-		var is_used_up := PITCHER_LIMITS.has(card) and used_count >= PITCHER_LIMITS[card]
+		var is_used_up := (
+			CardTable.PITCHER_LIMITS.has(card) and used_count >= CardTable.PITCHER_LIMITS[card]
+		)
 		if is_used_up or not is_working(card, state.sealed_slot):
 			continue
 		if ready_cards.get(card, false):
@@ -233,25 +157,33 @@ func fire_cards(state: SwingState) -> Array[Card]:
 
 # 開打就先拿幾分。
 func calc_opening_score(beaten_boss_count: int, sealed_slot: int) -> int:
-	if not is_working(Card.VETERAN, sealed_slot):
-		return 0
-	return SCORE_BONUSES[Card.VETERAN] * mini(beaten_boss_count, PITCHER_LIMITS[Card.VETERAN])
+	var opening_score := 0
+	if is_working(Card.VETERAN, sealed_slot):
+		var counted_boss_count := mini(beaten_boss_count, CardTable.PITCHER_LIMITS[Card.VETERAN])
+		opening_score += CardTable.SCORE_BONUSES[Card.VETERAN] * counted_boss_count
+	if is_working(Card.MOBILE_SQUAD, sealed_slot):
+		var runner_card_count := _count_working_cards(Kind.RUNNER, sealed_slot)
+		opening_score += CardTable.SCORE_BONUSES[Card.MOBILE_SQUAD] * runner_card_count
+	return opening_score
 
 
 func find_opening_bases(sealed_slot: int) -> Array[int]:
 	var opening_bases: Array[int] = []
-	for card: Card in OPENING_BASES:
+	for card: Card in CardTable.OPENING_BASES:
 		if is_working(card, sealed_slot):
-			opening_bases.append(OPENING_BASES[card])
+			opening_bases.append(CardTable.OPENING_BASES[card])
 	return opening_bases
 
 
 # 這位投手多投幾球，負的是少投。
 func calc_bonus_pitch_count(sealed_slot: int) -> int:
 	var bonus_count := 0
-	for card: Card in PITCH_BONUSES:
+	for card: Card in CardTable.PITCH_BONUSES:
+		# 全到齊要手上滿了才算。別張被封住的卡還佔著格子，照樣算到齊。
+		if card == Card.FULL_HAND and held_cards.size() < SLOT_COUNT:
+			continue
 		if is_working(card, sealed_slot):
-			bonus_count += PITCH_BONUSES[card]
+			bonus_count += CardTable.PITCH_BONUSES[card]
 	return bonus_count
 
 
@@ -280,4 +212,15 @@ func _calc_ready_cards(state: SwingState) -> Dictionary[Card, bool]:
 		Card.STREAK: state.hit_streak >= STREAK_HIT_COUNT,
 		Card.GAMBLE: is_home_run,
 		Card.FINALE: state.pitches_left == 1,
+		Card.CLEANUP: is_home_run and state.home_run_count == 1,
+		Card.BIG_RALLY: state.runner_count >= BIG_RALLY_RUNNER_COUNT,
+		Card.LAST_STAND: true,
 	}
+
+
+# 手上有幾張這一種的卡，被封住的不算。
+func _count_working_cards(kind: Kind, sealed_slot: int) -> int:
+	var card_count := 0
+	for card in held_cards:
+		card_count += int(CardTable.CARD_KINDS[card] == kind and is_working(card, sealed_slot))
+	return card_count

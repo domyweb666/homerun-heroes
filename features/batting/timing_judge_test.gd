@@ -21,22 +21,19 @@ const HOME_RUN_HALF_PROGRESS: float = TimingJudge.HOME_RUN_WIDTH_PROGRESS * 0.5
 # 快速球算起來約 0.034 秒，剛好 2 拍；再快就只剩 1 拍，幾乎按不到。
 # 滑球 0.66 秒，全壘打窗口約 0.038 秒，60Hz 落在 2 拍上。
 const EXPECTED_HOME_RUN_TICK_COUNTS: Array[int] = [2, 3, 3, 2]
+# 飛一秒，平常的全壘打範圍就超過兩格，不會放寬。
+const SLOW_FLIGHT_SEC: float = 1.0
 # 掃打中範圍看距離是不是越準越遠，切成幾段。
 const DISTANCE_SCAN_STEP_COUNT: int = 200
 # 下面是多米核准的數字，測試自己寫一份，不借用被測模組的常數來對答案。
 const EXPECTED_HIT_WIDTH_PROGRESS: float = 0.14
 const EXPECTED_HOME_RUN_WIDTH_PROGRESS: float = 0.172 / 3.0
-const EXPECTED_METERS_PER_COIN: float = 10.0
 const EXPECTED_HOME_RUN_DISTANCE_M: int = 120
-const EXPECTED_HOME_RUN_COIN_COUNT: int = 12
 const EXPECTED_MIN_HIT_DISTANCE_M: int = 40
-const EXPECTED_MIN_HIT_COIN_COUNT: int = 4
 const EXPECTED_MAX_HIT_DISTANCE_M: int = 100
-const EXPECTED_MAX_HIT_COIN_COUNT: int = 10
 # 差窗口半寬的八成：準度 0.2，安打佔窗口 0.5905，走了 0.2 ÷ 0.5905 = 0.339，40 + 60 × 0.339 = 60 公尺。
 const SAMPLE_OFFSET_TO_HALF_WIDTH: float = 0.8
 const SAMPLE_DISTANCE_M: int = 60
-const SAMPLE_COIN_COUNT: int = 6
 # 用秒數算邊界時，浮點誤差不算越界。
 const FLOAT_TOLERANCE_SEC: float = 0.000000001
 # 掃一整球會看到太早、界外、一壘安打、二壘安打、全壘打、太晚六種。
@@ -53,7 +50,7 @@ var _failure_count: int = 0
 func _initialize() -> void:
 	_test_each_result()
 	_test_edges()
-	_test_distance_and_coins()
+	_test_distance()
 	_test_distance_grows_with_accuracy()
 	_test_invalid_input()
 	_test_foul()
@@ -74,20 +71,25 @@ func _check(is_passed: bool, description: String) -> void:
 	printerr("沒過：", description)
 
 
+# 這個檔測平常的寬度，球都飛得夠久。快的球怎麼放寬在 home_run_floor_test.gd。
+func _judge(progress: float) -> TimingJudge.SwingOutcome:
+	return TimingJudge.judge_swing(progress, SLOW_FLIGHT_SEC)
+
+
 func _expect(progress: float, expected: TimingJudge.SwingResult, description: String) -> void:
-	_check(TimingJudge.judge_swing(progress).result == expected, description)
+	_check(_judge(progress).result == expected, description)
 
 
-func _expect_payout(
-	outcome: TimingJudge.SwingOutcome, distance_m: int, coin_count: int, description: String
+func _expect_distance(
+	outcome: TimingJudge.SwingOutcome, distance_m: int, description: String
 ) -> void:
-	var is_matched := outcome.distance_m == distance_m and outcome.coin_count == coin_count
-	_check(is_matched, "%s（%d 公尺、%d 枚）" % [description, outcome.distance_m, outcome.coin_count])
+	var is_matched := outcome.distance_m == distance_m
+	_check(is_matched, "%s（%d 公尺）" % [description, outcome.distance_m])
 
 
 func _expect_empty_no_swing(outcome: TimingJudge.SwingOutcome, description: String) -> void:
 	_check(outcome.result == TimingJudge.SwingResult.NO_SWING, description)
-	_expect_payout(outcome, 0, 0, description + "，沒有距離和金幣")
+	_expect_distance(outcome, 0, description + "，沒有距離")
 
 
 func _test_each_result() -> void:
@@ -97,16 +99,16 @@ func _test_each_result() -> void:
 	_expect(hit_progress, TimingJudge.SwingResult.DOUBLE, "窗口邊緣和全壘打邊緣的正中間剛好 70 公尺：二壘安打")
 	_expect(0.0, TimingJudge.SwingResult.TOO_EARLY, "球才剛出手：太早")
 	_expect(1.0, TimingJudge.SwingResult.TOO_LATE, "球已經飛到面前：太晚")
-	_expect_payout(TimingJudge.judge_swing(0.0), 0, 0, "太早沒有距離和金幣")
-	_expect_payout(TimingJudge.judge_swing(1.0), 0, 0, "太晚沒有距離和金幣")
-	_check(TimingJudge.judge_swing(0.0).sweet_spot_offset_progress < 0.0, "太早時差多少是負的（早）")
-	_check(TimingJudge.judge_swing(1.0).sweet_spot_offset_progress > 0.0, "太晚時差多少是正的（晚）")
-	_check(TimingJudge.judge_swing(sweet).has_swung, "揮了棒的答案記著有揮")
+	_expect_distance(_judge(0.0), 0, "太早沒有距離")
+	_expect_distance(_judge(1.0), 0, "太晚沒有距離")
+	_check(_judge(0.0).sweet_spot_offset_progress < 0.0, "太早時差多少是負的（早）")
+	_check(_judge(1.0).sweet_spot_offset_progress > 0.0, "太晚時差多少是正的（晚）")
+	_check(_judge(sweet).has_swung, "揮了棒的答案記著有揮")
 	var no_swing := TimingJudge.judge_no_swing()
 	_expect_empty_no_swing(no_swing, "整球沒揮：沒揮")
 	_check(not no_swing.has_swung, "整球沒揮的答案記著沒揮")
-	var first := TimingJudge.judge_swing(hit_progress)
-	var second := TimingJudge.judge_swing(hit_progress)
+	var first := _judge(hit_progress)
+	var second := _judge(hit_progress)
 	var is_same := first.result == second.result and first.accuracy == second.accuracy
 	_check(is_same and first.distance_m == second.distance_m, "同樣的揮棒問兩次，答案一模一樣")
 
@@ -130,37 +132,31 @@ func _test_edges() -> void:
 	_expect(home_run_end + margin, TimingJudge.SwingResult.DOUBLE, "全壘打後緣外：二壘安打")
 
 
-func _test_distance_and_coins() -> void:
+func _test_distance() -> void:
 	var sweet := TimingJudge.SWEET_SPOT_PROGRESS
 	var margin := DISTANCE_EDGE_MARGIN_PROGRESS
-	var home_run := TimingJudge.judge_swing(sweet)
-	_expect_payout(
-		home_run, EXPECTED_HOME_RUN_DISTANCE_M, EXPECTED_HOME_RUN_COIN_COUNT, "全壘打固定 120 公尺 12 枚"
-	)
+	var home_run := _judge(sweet)
+	_expect_distance(home_run, EXPECTED_HOME_RUN_DISTANCE_M, "全壘打固定 120 公尺")
 	_check(is_equal_approx(home_run.accuracy, 1.0), "剛好在最佳揮擊點準度是 1")
-	var window_edge := TimingJudge.judge_swing(WINDOW_START_PROGRESS + margin)
-	_expect_payout(
-		window_edge, EXPECTED_MIN_HIT_DISTANCE_M, EXPECTED_MIN_HIT_COIN_COUNT, "剛進窗口 40 公尺 4 枚"
-	)
-	var home_run_edge := TimingJudge.judge_swing(sweet - HOME_RUN_HALF_PROGRESS - margin)
+	var window_edge := _judge(WINDOW_START_PROGRESS + margin)
+	_expect_distance(window_edge, EXPECTED_MIN_HIT_DISTANCE_M, "剛進窗口 40 公尺")
+	var home_run_edge := _judge(sweet - HOME_RUN_HALF_PROGRESS - margin)
 	_check(home_run_edge.result == TimingJudge.SwingResult.DOUBLE, "全壘打前緣外一點點是二壘安打")
-	_expect_payout(
-		home_run_edge, EXPECTED_MAX_HIT_DISTANCE_M, EXPECTED_MAX_HIT_COIN_COUNT, "差一點全壘打 100 公尺"
-	)
+	_expect_distance(home_run_edge, EXPECTED_MAX_HIT_DISTANCE_M, "差一點全壘打 100 公尺")
 	var sample_offset := TimingJudge.HIT_WIDTH_PROGRESS * 0.5 * SAMPLE_OFFSET_TO_HALF_WIDTH
-	var early_hit := TimingJudge.judge_swing(sweet - sample_offset)
-	_expect_payout(early_hit, SAMPLE_DISTANCE_M, SAMPLE_COIN_COUNT, "早了半寬的八成，金幣取整數")
-	var late_hit := TimingJudge.judge_swing(sweet + sample_offset)
-	_expect_payout(late_hit, SAMPLE_DISTANCE_M, SAMPLE_COIN_COUNT, "晚了同樣多也一樣遠")
+	var early_hit := _judge(sweet - sample_offset)
+	_expect_distance(early_hit, SAMPLE_DISTANCE_M, "早了半寬的八成")
+	var late_hit := _judge(sweet + sample_offset)
+	_expect_distance(late_hit, SAMPLE_DISTANCE_M, "晚了同樣多也一樣遠")
 
 
-# 從窗口前緣一路掃到最佳揮擊點：距離不會變近、金幣不會變少，打中都落在 40 到 100。
+# 從窗口前緣一路掃到最佳揮擊點：距離不會變近，打中都落在 40 到 100。
 func _test_distance_grows_with_accuracy() -> void:
-	var previous := TimingJudge.judge_swing(WINDOW_START_PROGRESS)
+	var previous := _judge(WINDOW_START_PROGRESS)
 	var bad_step_count := 0
 	for step_index in range(DISTANCE_SCAN_STEP_COUNT + 1):
 		var step_fraction := float(step_index) / DISTANCE_SCAN_STEP_COUNT
-		var outcome := TimingJudge.judge_swing(
+		var outcome := _judge(
 			lerpf(WINDOW_START_PROGRESS, TimingJudge.SWEET_SPOT_PROGRESS, step_fraction)
 		)
 		var is_hit := (
@@ -168,21 +164,19 @@ func _test_distance_grows_with_accuracy() -> void:
 		)
 		var is_bad := (
 			outcome.distance_m < previous.distance_m
-			or outcome.coin_count < previous.coin_count
-			or outcome.coin_count != floori(outcome.distance_m / EXPECTED_METERS_PER_COIN)
 			or (is_hit and outcome.distance_m < EXPECTED_MIN_HIT_DISTANCE_M)
 			or (is_hit and outcome.distance_m > EXPECTED_MAX_HIT_DISTANCE_M)
 		)
 		if is_bad:
 			bad_step_count += 1
 		previous = outcome
-	_check(bad_step_count == 0, "越準距離金幣只增不減、打中在 40 到 100 公尺、金幣是公尺除以 10")
+	_check(bad_step_count == 0, "越準距離只增不減、打中在 40 到 100 公尺")
 
 
 func _test_invalid_input() -> void:
 	print("（接下來 3 行 ERROR 是故意餵壞的進度，屬於預期）")
 	for progress: float in [INVALID_NEGATIVE_PROGRESS, INVALID_OVER_PROGRESS, NAN]:
-		var outcome := TimingJudge.judge_swing(progress)
+		var outcome := _judge(progress)
 		_expect_empty_no_swing(outcome, "不合法的進度（%s）：當成沒揮" % progress)
 		_check(is_zero_approx(outcome.accuracy), "不合法的進度（%s）：準度是 0" % progress)
 
@@ -197,8 +191,8 @@ func _test_foul() -> void:
 	_expect(foul_start + margin, foul, "剛進早的那側界外範圍：界外球")
 	_expect(foul_end - margin, foul, "快離開晚的那側界外範圍：界外球")
 	_expect(foul_end + margin, TimingJudge.SwingResult.TOO_LATE, "離開界外範圍：太晚")
-	var early_foul := TimingJudge.judge_swing(foul_start + margin)
-	_expect_payout(early_foul, 0, 0, "界外球沒有距離和金幣")
+	var early_foul := _judge(foul_start + margin)
+	_expect_distance(early_foul, 0, "界外球沒有距離")
 	_check(early_foul.has_swung and is_zero_approx(early_foul.accuracy), "界外球記著有揮、準度 0")
 	_check(not TimingJudge.is_in_hit_window(foul_start + margin), "界外範圍圓圈不會變綠")
 
@@ -209,12 +203,8 @@ func _test_single_and_double() -> void:
 	var boundary_offset := half_width * EXPECTED_DOUBLE_EDGE_TO_HALF_WIDTH
 	var step := half_width * DOUBLE_EDGE_MARGIN_TO_HALF_WIDTH
 	for side: float in [-1.0, 1.0]:
-		var outer := TimingJudge.judge_swing(
-			TimingJudge.SWEET_SPOT_PROGRESS + side * (boundary_offset + step)
-		)
-		var inner := TimingJudge.judge_swing(
-			TimingJudge.SWEET_SPOT_PROGRESS + side * (boundary_offset - step)
-		)
+		var outer := _judge(TimingJudge.SWEET_SPOT_PROGRESS + side * (boundary_offset + step))
+		var inner := _judge(TimingJudge.SWEET_SPOT_PROGRESS + side * (boundary_offset - step))
 		_check(outer.result == TimingJudge.SwingResult.SINGLE, "比 70 公尺近一點：一壘安打")
 		_check(inner.result == TimingJudge.SwingResult.DOUBLE, "比 70 公尺遠一點：二壘安打")
 		_check(
@@ -272,7 +262,7 @@ func _test_tick_scan(pitch_type: PitchPath.PitchType) -> void:
 		var elapsed_sec := tick_index * tick_sec
 		var offset_sec := minf(elapsed_sec, duration_sec) - sweet_sec
 		var progress := PitchPath.calc_pitch_progress(elapsed_sec, pitch_type)
-		var result := TimingJudge.judge_swing(progress).result
+		var result := _judge(progress).result
 		tick_counts[result] = tick_counts.get(result, 0) + 1
 		if result != _calc_expected_result(offset_sec, duration_sec):
 			mismatch_count += 1

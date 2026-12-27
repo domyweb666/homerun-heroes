@@ -8,6 +8,9 @@ const BATTING_SCRIPT: GDScript = preload("res://features/batting/batting.gd")
 const FRAMES_PER_SEC: float = 60.0
 # 打中窗口裡從最早到最晚，一壘、二壘、全壘打都有。
 const OFFSETS: Array[float] = [-0.069, -0.05, -0.03, -0.02, 0.0, 0.02, 0.03, 0.05, 0.069]
+# 飛一秒是平常的全壘打範圍；0.3 秒是最快的快速球，全壘打放得最寬，早晚差很多的球也會飛成全壘打。
+const SLOW_FLIGHT_SEC: float = 1.0
+const FASTEST_FLIGHT_SEC: float = 0.3
 const CONTACTS_M: Array[Vector3] = [
 	Vector3(-0.2, 0.84, 0.0), Vector3(0.0, 0.64, 0.0), Vector3(0.2, 0.44, 0.0)
 ]
@@ -24,7 +27,8 @@ var _fail_count: int = 0
 func _initialize() -> void:
 	for contact_m in CONTACTS_M:
 		for offset_progress in OFFSETS:
-			_test_fair_ball(contact_m, offset_progress)
+			_test_fair_ball(contact_m, offset_progress, SLOW_FLIGHT_SEC)
+			_test_fair_ball(contact_m, offset_progress, FASTEST_FLIGHT_SEC)
 		_test_foul(contact_m)
 	_test_farther_is_higher()
 	_test_timing()
@@ -40,6 +44,10 @@ func _check(is_passed: bool, description: String) -> void:
 	print("沒過：%s" % description)
 
 
+func _judge(offset_progress: float, flight_sec: float) -> TimingJudge.SwingOutcome:
+	return TimingJudge.judge_swing(TimingJudge.SWEET_SPOT_PROGRESS + offset_progress, flight_sec)
+
+
 # 每一格球在畫面上的位置，單位是度：往右、往上是正的。
 func _calc_seen_deg(fly_path: HitFlight.FlyPath) -> PackedVector2Array:
 	var seen_deg := PackedVector2Array()
@@ -52,8 +60,8 @@ func _calc_seen_deg(fly_path: HitFlight.FlyPath) -> PackedVector2Array:
 	return seen_deg
 
 
-func _test_fair_ball(contact_m: Vector3, offset_progress: float) -> void:
-	var outcome := TimingJudge.judge_swing(TimingJudge.SWEET_SPOT_PROGRESS + offset_progress)
+func _test_fair_ball(contact_m: Vector3, offset_progress: float, flight_sec: float) -> void:
+	var outcome := _judge(offset_progress, flight_sec)
 	var label := "擊球點 %s 偏 %.3f 飛 %d 公尺" % [contact_m, offset_progress, outcome.distance_m]
 	var fly_path := HitFlight.calc_fair_path(contact_m, outcome)
 	var seen_deg := _calc_seen_deg(fly_path)
@@ -138,7 +146,7 @@ func _test_foul(contact_m: Vector3) -> void:
 func _test_farther_is_higher() -> void:
 	var last_top_deg := 0.0
 	for offset_progress: float in [0.069, 0.05, 0.03]:
-		var outcome := TimingJudge.judge_swing(TimingJudge.SWEET_SPOT_PROGRESS + offset_progress)
+		var outcome := _judge(offset_progress, SLOW_FLIGHT_SEC)
 		var top_deg := 0.0
 		for seen in _calc_seen_deg(HitFlight.calc_fair_path(CONTACTS_M[1], outcome)):
 			top_deg = maxf(top_deg, seen.y)

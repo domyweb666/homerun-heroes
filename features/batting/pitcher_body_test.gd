@@ -26,6 +26,8 @@ func _initialize() -> void:
 	var scene := (load("res://features/batting/batting.tscn") as PackedScene).instantiate()
 	root.add_child(scene)
 	await physics_frame
+	# 一開遊戲第一位就在演進場，先收掉：人還在放大縮小，出手點會量不準。
+	(scene.get_node("%EntranceShow") as EntranceShow).stop_show()
 	_test_every_order(scene)
 	await _test_swap(scene)
 	_test_missing_body(scene)

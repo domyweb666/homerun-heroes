@@ -12,7 +12,7 @@ extends SceneTree
 ## 「得分」是劇本裡每一球的回傳值，用空白隔開。
 
 # 下面是多米定的規則，測試自己寫一份，不借用被測模組的常數來對答案。
-const TARGETS: Array[int] = [155, 175, 270, 190, 200, 240, 215, 215, 285, 240, 260, 450]
+const TARGETS: Array[int] = [135, 175, 280, 215, 230, 250, 235, 235, 280, 260, 280, 555]
 const START_MONEY: int = 12
 const STEP_NAMES: Array[String] = ["打擊", "結束", "過關", "通關"]
 const BOSS_NAMES: Array[String] = ["無", "鐵壁", "快手", "魔術師", "封印師", "冠軍", "牽制王"]
@@ -172,15 +172,15 @@ func _test_next_pitcher() -> void:
 	var flow := GameFlow.new()
 	flow.start_next_pitcher()
 	_check(flow.pitcher_order == 0, "還沒過關不能換投手")
-	flow.buy_card(CardDeck.Card.LEADOFF)
-	_check(_run(flow, "特二 特二 二 二 二") == "35 35 35 35 35", "開路 15 分，後面四支各回來一人")
-	_check(_snapshot(flow).begins_with("過關 壘010"), "拿滿 155 分過關，二壘還有人")
+	flow.card_deck.held_cards = [CardDeck.Card.LEADOFF]
+	_check(_run(flow, "特二 特二 二 二") == "35 35 35 35", "開路 15 分，後面三支各回來一人")
+	_check(_snapshot(flow).begins_with("過關 壘010"), "拿滿 135 分過關，二壘還有人")
 	flow.start_next_pitcher()
 	var is_fresh := flow.pitcher_score == 0 and flow.get_pitches_left() == 10
 	_check(flow.pitcher_order == 1 and is_fresh, "下一位從 0 分、10 球開始")
-	_check(_snapshot(flow) == "打擊 壘000 分175 點4 球5 安5 全0 連全0 連安5 漏0", "壘包清空，整輪的帳帶走")
-	_check(flow.special_hit_count == 2 and flow.money == 10, "特殊球總數和錢帶走")
-	_check(_run(flow, "全") == "70" and flow.hit_streak == 6, "卡片、連續安打帶走，開路的次數重來")
+	_check(_snapshot(flow) == "打擊 壘000 分140 點3 球4 安4 全0 連全0 連安4 漏0", "壘包清空，整輪的帳帶走")
+	_check(flow.special_hit_count == 2 and flow.money == 20, "特殊球總數和錢帶走")
+	_check(_run(flow, "全") == "70" and flow.hit_streak == 5, "卡片、連續安打帶走，開路的次數重來")
 	flow = _make_flow(11, "冠軍")
 	flow.pitcher_score = TARGETS[11] - 1
 	_run(flow, "全")
@@ -191,6 +191,8 @@ func _test_next_pitcher() -> void:
 # 每一種買不了、賣不了的原因各測一次，錢和卡都不能動。
 func _test_shop_trades() -> void:
 	var flow := GameFlow.new()
+	_check_trade(flow, "買", CardDeck.Card.SOLO, 12, 0, "還沒打贏第一位，商店沒開，不能買")
+	flow.round_step = GameFlow.RoundStep.PITCHER_BEATEN
 	flow.money = 7
 	_check_trade(flow, "買", CardDeck.Card.STREAK, 7, 0, "差 1 元買不了")
 	flow.money = 8
@@ -206,8 +208,8 @@ func _test_shop_trades() -> void:
 	_check_trade(flow, "賣", CardDeck.Card.SOLO, 82, 4, "7 元的卡賣 3 元")
 	_check_trade(flow, "買", CardDeck.Card.FINALE, 75, 5, "賣掉一張就空出一格")
 	flow = GameFlow.new()
-	flow.money = 50
-	flow.buy_card(CardDeck.Card.LEADOFF)
+	flow.money = 42
+	flow.card_deck.held_cards = [CardDeck.Card.LEADOFF]
 	_run(flow, "晚")
 	_check_trade(flow, "買", CardDeck.Card.SOLO, 42, 1, "開打之後不能買")
 	_check_trade(flow, "賣", CardDeck.Card.LEADOFF, 42, 1, "開打之後不能賣")
@@ -270,7 +272,9 @@ func _test_iron_wall() -> void:
 func _test_start_new_game() -> void:
 	var first := GameFlow.start_new_game(1)
 	_check(first != null and GameFlow.current_game == first, "開一輪新的，放進 current_game")
-	first.buy_card(CardDeck.Card.LEADOFF)
+	_check(_snapshot(first) == NEW_ROUND and first.get_pitches_left() == 10, "第一位直接開打：0 分、10 球")
+	_check(not first.is_shop_open() and first.pitcher_score == 0, "開局商店沒開")
+	first.card_deck.held_cards = [CardDeck.Card.LEADOFF]
 	_run(first, "特一 晚")
 	var second := GameFlow.start_new_game(2)
 	_check(second != first and GameFlow.current_game == second, "再來一次拿到的是另一本帳")

@@ -25,6 +25,8 @@
 [ext_resource type="PackedScene" path="res://features/batting/entrance_show.tscn" id="30_entrance_show"]
 [ext_resource type="PackedScene" path="res://features/batting/night_backdrop.glb" id="31_backdrop"]
 [ext_resource type="Material" path="res://features/batting/night_backdrop.tres" id="32_backdrop"]
+[ext_resource type="PackedScene" path="res://features/batting/swing_hint.tscn" id="33_swing_hint"]
+[ext_resource type="PackedScene" path="res://features/batting/fps_badge.tscn" id="34_fps_badge"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tap_area"]
 
@@ -317,6 +319,10 @@ layout_mode = 1
 [node name="ComboShow" parent="." instance=ExtResource("20_combo_show")]
 layout_mode = 1
 
+[node name="SwingHint" parent="." instance=ExtResource("33_swing_hint")]
+unique_name_in_owner = true
+layout_mode = 1
+
 [node name="TapArea" type="Button" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
@@ -340,6 +346,9 @@ layout_mode = 1
 [node name="Shop" parent="." instance=ExtResource("26_shop")]
 unique_name_in_owner = true
 visible = false
+layout_mode = 1
+
+[node name="FpsBadge" parent="." instance=ExtResource("34_fps_badge")]
 layout_mode = 1
 
 [node name="Sound" parent="." instance=ExtResource("17_sound")]

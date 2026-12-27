@@ -1,6 +1,6 @@
 extends SceneTree
 ## 分數制規則的測試：卡片清單、五種王牌、錢、商店、過關、通關和無盡。不開視窗就能跑。
-## 跑壘和沒有卡的得分在 game_flow_test.gd，每張卡的效果在 card_effect_test.gd。
+## 跑壘和沒有卡的得分在 game_flow_test.gd，每張卡的效果在 card_effect_test.gd，連動和倍率在 card_combo_test.gd。
 ##
 ## 執行：Godot --headless --path . --script res://features/batting/card_deck_test.gd
 ## 有任何一條沒過，結束碼是 1。
@@ -15,19 +15,19 @@ const SWING_RESULTS: Dictionary[String, TimingJudge.SwingResult] = {
 	"漏": TimingJudge.SwingResult.TOO_LATE,
 }
 # 規格表的種類和價錢，自己寫一份，不借用被測模組的常數來對答案。
-const KIND_NAMES: Array[String] = ["得分", "跑壘", "球數", "錢"]
+const KIND_NAMES: Array[String] = ["得分", "跑壘", "球數", "錢", "倍率"]
 const CARD_LIST: Array[Array] = [
 	["陽春砲", "得分", 7],
 	["滿貫", "得分", 3],
 	["開路", "得分", 8],
 	["剋星", "得分", 9],
-	["反擊", "得分", 10],
+	["反擊", "得分", 8],
 	["長打", "得分", 8],
 	["快腿", "跑壘", 2],
 	["三壘手", "跑壘", 2],
 	["代跑", "跑壘", 8],
-	["加班", "球數", 12],
-	["好眼力", "球數", 10],
+	["加班", "球數", 20],
+	["好眼力", "球數", 8],
 	["存錢筒", "錢", 6],
 	["老將", "得分", 9],
 	["砲台", "得分", 7],
@@ -37,8 +37,13 @@ const CARD_LIST: Array[Array] = [
 	["盜壘", "跑壘", 2],
 	["豪賭", "球數", 4],
 	["壓軸", "得分", 7],
+	["機動隊", "跑壘", 6],
+	["全到齊", "球數", 18],
+	["第四棒", "倍率", 22],
+	["大局", "倍率", 10],
+	["背水戰", "倍率", 10],
 ]
-const TARGETS: Array[int] = [155, 175, 270, 190, 200, 240, 215, 215, 285, 240, 260, 450]
+const TARGETS: Array[int] = [135, 175, 280, 215, 230, 250, 235, 235, 280, 260, 280, 555]
 
 var _pass_count: int = 0
 var _failure_count: int = 0
@@ -46,7 +51,7 @@ var _failure_count: int = 0
 
 func _initialize() -> void:
 	_test_card_list()
-	_test_first_pitcher()
+	_test_first_shop()
 	_test_bosses()
 	_test_sealer()
 	_test_champion()
@@ -105,37 +110,50 @@ func _make_boss_flow(boss: BossRules.Boss, card_names: String) -> GameFlow:
 
 # 種類、價錢照規格表；會多得分的卡，卡面要寫多幾分、每位投手最多幾次。
 func _test_card_list() -> void:
-	_check(CardDeck.Card.size() == CARD_LIST.size(), "一共 20 張")
+	_check(CardDeck.Card.size() == CARD_LIST.size(), "一共 25 張")
 	for card: CardDeck.Card in CardDeck.Card.values():
 		var card_name := CardText.NAMES[card]
-		var kind_name := KIND_NAMES[CardDeck.CARD_KINDS[card]]
-		var row := [card_name, kind_name, CardDeck.CARD_PRICES[card]]
+		var kind_name := KIND_NAMES[CardTable.CARD_KINDS[card]]
+		var row := [card_name, kind_name, CardTable.CARD_PRICES[card]]
 		_check(row == CARD_LIST[card], "名字、種類、價錢照表：%s" % [row])
-		_check(CardDeck.get_sell_price(card) < CardDeck.CARD_PRICES[card], "%s賣掉會虧" % card_name)
-	for card: CardDeck.Card in CardDeck.SCORE_BONUSES:
-		var bonus_text := "+%d" % CardDeck.SCORE_BONUSES[card]
+		_check(CardDeck.get_sell_price(card) < CardTable.CARD_PRICES[card], "%s賣掉會虧" % card_name)
+	for card: CardDeck.Card in CardTable.SCORE_BONUSES:
+		var bonus_text := "+%d" % CardTable.SCORE_BONUSES[card]
 		var card_name := CardText.NAMES[card]
 		_check(CardFace.get_badge_text(card) == bonus_text, "%s寫 %s 分" % [card_name, bonus_text])
 		_check(CardText.EFFECTS[card].contains(bonus_text + " 分"), "%s的效果寫對幾分" % card_name)
-		_check(CardDeck.PITCHER_LIMITS.has(card), "%s有次數上限" % card_name)
-	for card: CardDeck.Card in CardDeck.PITCHER_LIMITS:
-		var limit_text := "每位投手 %d 次" % CardDeck.PITCHER_LIMITS[card]
+		_check(CardTable.PITCHER_LIMITS.has(card), "%s有次數上限" % card_name)
+	for card: CardDeck.Card in CardTable.PITCHER_LIMITS:
+		var limit_text := "每位投手 %d 次" % CardTable.PITCHER_LIMITS[card]
 		if card == CardDeck.Card.GOOD_EYE:
-			limit_text = "前 %d 次漏球" % CardDeck.PITCHER_LIMITS[card]
+			limit_text = "前 %d 次漏球" % CardTable.PITCHER_LIMITS[card]
 		_check(CardText.EFFECTS[card].contains(limit_text), "%s寫了上限" % CardText.NAMES[card])
 
 
-# 開局逛商店時第一位已經上場，買賣完壘包和球數要跟著手上的卡。
-func _test_first_pitcher() -> void:
-	var flow := GameFlow.new()
+# 打贏第一位才買得到卡，買賣完，第二位開打時壘包和球數照手上的卡。
+func _test_first_shop() -> void:
+	var flow := _make_shop_flow()
 	flow.money = 100
 	flow.buy_card(CardDeck.Card.PINCH_RUNNER)
 	flow.buy_card(CardDeck.Card.OVERTIME)
 	flow.buy_card(CardDeck.Card.KEEP_RUNNERS)
-	_check(_get_bases(flow) == "100" and flow.get_pitches_left() == 11, "買了馬上算給第一位")
+	flow.start_next_pitcher()
+	_check(_get_bases(flow) == "100" and flow.get_pitches_left() == 11, "買了算給第二位")
+	flow = _make_shop_flow()
+	flow.money = 100
+	flow.buy_card(CardDeck.Card.PINCH_RUNNER)
+	flow.buy_card(CardDeck.Card.OVERTIME)
 	flow.sell_card(CardDeck.Card.PINCH_RUNNER)
 	flow.sell_card(CardDeck.Card.OVERTIME)
-	_check(_get_bases(flow) == "000" and flow.get_pitches_left() == 10, "賣掉就收回")
+	flow.start_next_pitcher()
+	_check(_get_bases(flow) == "000" and flow.get_pitches_left() == 10, "上場前賣掉就沒有")
+
+
+# 剛打贏第一位、站在商店裡的一輪。
+func _make_shop_flow() -> GameFlow:
+	var flow := GameFlow.new()
+	flow.round_step = GameFlow.RoundStep.PITCHER_BEATEN
+	return flow
 
 
 func _test_bosses() -> void:
@@ -192,18 +210,18 @@ func _test_endless() -> void:
 	flow.start_endless()
 	_check(flow.round_step == GameFlow.RoundStep.BATTING, "還沒通關不能打無盡")
 	flow.pitcher_order = 11
-	flow.pitcher_score = 450
+	flow.pitcher_score = 555
 	_play(flow, "全")
 	_check(flow.start_endless() == flow and flow.is_shop_open(), "通關後選繼續打，先進商店")
 	_check(flow.last_earned_money == 13 and flow.money == 25, "這時才領第 12 位的錢，剩 9 球領 9 元")
-	# 無盡從 350 分重新往上爬，比冠軍的 450 分低。
-	var old_target := 340
+	# 無盡從 440 分重新往上爬，比冠軍的 555 分低。
+	var old_target := 430
 	for pitcher_order in range(12, 40):
 		flow.start_next_pitcher()
 		_check(flow.pitcher_order == pitcher_order, "無盡第 %d 位上場" % (pitcher_order + 1))
 		_check(flow.get_target_score() > old_target, "目標分一位比一位高")
 		old_target = flow.get_target_score()
-		_check(old_target == 350 + (pitcher_order - 12) * 25, "第 13 位 350 分，之後一位多 25 分")
+		_check(old_target == 440 + (pitcher_order - 12) * 30, "第 13 位 440 分，之後一位多 30 分")
 		flow.pitcher_score = old_target
 		_play(flow, "漏")
 		_check(flow.round_step == GameFlow.RoundStep.PITCHER_BEATEN, "無盡過關照樣進商店，不會再通關")
@@ -225,7 +243,8 @@ func _test_interest() -> void:
 
 func _test_shop() -> void:
 	var flow := GameFlow.new()
-	_check(flow.is_shop_open() and flow.money == 12, "開局有 12 元可以買卡")
+	_check(not flow.is_shop_open() and flow.money == 12, "開局有 12 元，但商店還沒開")
+	flow = _make_shop_flow()
 	flow.buy_card(CardDeck.Card.LEADOFF)
 	_check(flow.money == 4 and flow.card_deck.held_cards.size() == 1, "買卡扣錢")
 	_check(not flow.can_buy(CardDeck.Card.COUNTER), "錢不夠不能買")
@@ -238,9 +257,9 @@ func _test_shop() -> void:
 	_check(not flow.can_buy(CardDeck.Card.FINALE), "滿了不能買")
 	var old_money := flow.money
 	flow.sell_card(CardDeck.Card.COUNTER)
-	_check(flow.money == old_money + 5, "10 元的卡賣掉拿回 5 元")
+	_check(flow.money == old_money + 4, "8 元的卡賣掉拿回 4 元")
 	_check(flow.can_buy(CardDeck.Card.FINALE), "賣掉一張就能再買")
-	_play(flow, "漏")
+	flow.start_next_pitcher()
 	_check(not flow.can_buy(CardDeck.Card.FINALE), "開打之後不能買")
 	print("（接下來 1 行 ERROR 是開打後硬賣，屬於預期）")
 	flow.sell_card(CardDeck.Card.LEADOFF)
@@ -274,6 +293,6 @@ func _test_steps() -> void:
 	_check(flow.last_earned_money == 7, "打贏王牌多 2 元，剩 3 球領 3 元，21 元也只有 1 元利息")
 	flow = GameFlow.new()
 	flow.pitcher_order = 11
-	flow.pitcher_score = 450
+	flow.pitcher_score = 555
 	_play(flow, "全")
 	_check(flow.round_step == GameFlow.RoundStep.CLEARED and flow.is_finished(), "打贏第 12 位就通關")

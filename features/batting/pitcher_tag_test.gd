@@ -53,7 +53,7 @@ func _check(is_passed: bool, description: String) -> void:
 
 
 func _test_pitchers(arena: Arena, tag: PitcherTag) -> void:
-	_check(not tag.visible, "第一位上場前先藏著")
+	_check(tag.visible, "一開遊戲第一位就上場，小名牌亮著")
 	var signature_label := tag.get_node("%TagSignatureLabel") as Label
 	var signature_box := tag.get_node("%SignatureBox") as Control
 	var rule_label := tag.get_node("%TagRuleLabel") as Label

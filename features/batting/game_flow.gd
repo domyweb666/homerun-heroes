@@ -15,7 +15,7 @@ const STRIKE_RESULTS: Array[TimingJudge.SwingResult] = [
 ]
 # 連續第幾支全壘打開始算連轟，畫面的大字和語音看這個。
 const COMBO_START_STREAK: int = 2
-# 開局剛好買得起任何一張卡（最貴 12 元），三張裡通常只買得起一兩張，才要挑。
+# 開局就有，打贏第一位、第一次進商店時才用得到。
 const START_MONEY: int = 12
 
 # 現在這一輪的帳。以前換版面會重載打擊畫面，放 static 才不會不見；現在不重載了，先照舊留著。
@@ -26,7 +26,8 @@ var score: int = 0
 var money: int = START_MONEY
 # 上一次過關領了多少錢，商店要寫。
 var last_earned_money: int = 0
-var is_shop_refreshed: bool = false
+# 這次進店換過幾批卡，越換越貴。中途存檔記的是剛進店那一刻，一定是 0，所以不用存。
+var shop_refresh_count: int = 0
 var card_deck: CardDeck = CardDeck.new()
 var pitch_brain: PitchBrain = PitchBrain.new()
 # 決定四局的王牌是誰，畫面開局時抽。接著是第幾位投手（0 是第一位），和對這一位拿了幾分、他投了幾球（界外球不算）、卡片讓他多投幾球（負的是少投）、被打幾支全壘打。
@@ -36,7 +37,7 @@ var pitcher_score: int = 0
 var pitcher_pitch_count: int = 0
 var pitcher_bonus_pitch_count: int = 0
 var pitcher_home_run_count: int = 0
-# 上一球跑回本壘幾人、卡片多給幾分、發動了哪幾張卡、有沒有人被牽制王抓走，畫面要秀。
+# 上一球跑回本壘幾人、卡片多給幾分（加的和乘出來的）、發動了哪幾張卡、有沒有人被牽制王抓走，畫面要秀。
 var last_run_count: int = 0
 var last_bonus_score: int = 0
 var last_fired_cards: Array[CardDeck.Card] = []
@@ -99,29 +100,26 @@ func is_finished() -> bool:
 	return round_step == RoundStep.ROUND_OVER or round_step == RoundStep.CLEARED
 
 
-# 商店接下來要招呼的是第幾位投手。開局還沒打就是第一位。
+# 商店要招呼的是第幾位投手。還沒過關就是現在這一位。
 func get_next_pitcher_order() -> int:
 	return pitcher_order + 1 if round_step == RoundStep.PITCHER_BEATEN else pitcher_order
 
 
-# 開局還沒投球，或剛過關，才買得了、賣得了。
+# 剛過關才買得了、賣得了。
 func is_shop_open() -> bool:
-	return round_step == RoundStep.PITCHER_BEATEN or pitch_count == 0
+	return round_step == RoundStep.PITCHER_BEATEN
 
 
 func can_buy(card: CardDeck.Card) -> bool:
-	return is_shop_open() and money >= CardDeck.CARD_PRICES[card] and card_deck.can_add(card)
+	return is_shop_open() and money >= CardTable.CARD_PRICES[card] and card_deck.can_add(card)
 
 
 func buy_card(card: CardDeck.Card) -> void:
 	if not can_buy(card):
 		push_error("GameFlow.buy_card：現在買不了這張卡（%d），不算" % card)
 		return
-	money -= CardDeck.CARD_PRICES[card]
+	money -= CardTable.CARD_PRICES[card]
 	card_deck.held_cards.append(card)
-	# 開局逛商店時第一位已經上場了，買賣完要照手上的卡重新開打一次。
-	if pitch_count == 0:
-		_open_pitcher()
 
 
 func sell_card(card: CardDeck.Card) -> void:
@@ -130,21 +128,23 @@ func sell_card(card: CardDeck.Card) -> void:
 		return
 	card_deck.held_cards.erase(card)
 	money += CardDeck.get_sell_price(card)
-	if pitch_count == 0:
-		_open_pitcher()
+
+
+func get_refresh_money() -> int:
+	return PitcherTargets.calc_refresh_money(shop_refresh_count)
 
 
 func can_refresh_shop() -> bool:
-	return is_shop_open() and not is_shop_refreshed and money >= PitcherTargets.REFRESH_MONEY
+	return is_shop_open() and money >= get_refresh_money()
 
 
-# 只管扣錢和記下換過了，換成哪三張由商店畫面抽。
+# 只管扣錢和記下換過幾次，換成哪三張由商店畫面抽。
 func refresh_shop() -> void:
 	if not can_refresh_shop():
 		push_error("GameFlow.refresh_shop：現在不能換一批卡，不算")
 		return
-	money -= PitcherTargets.REFRESH_MONEY
-	is_shop_refreshed = true
+	money -= get_refresh_money()
+	shop_refresh_count += 1
 
 
 # 壘包清空，連續安打留著帶去打下一位。
@@ -223,13 +223,13 @@ func _update_round_step() -> void:
 
 func _beat_pitcher() -> void:
 	round_step = RoundStep.PITCHER_BEATEN
-	is_shop_refreshed = false
+	shop_refresh_count = 0
 	last_earned_money = PitcherTargets.calc_win_money(get_pitches_left(), pitcher_order, money)
 	last_earned_money += card_deck.calc_bonus_money(get_sealed_slot())
 	money += last_earned_money
 
 
-# 一位投手開打那一刻的帳。這時被封住的卡，開打的效果整位都沒有；開打之後才輪到封它，也不收回。
+# 第二位起，一位投手開打那一刻的帳。第一位手上還沒有卡，照最上面的起始值開打。這時被封住的卡，開打的效果整位都沒有；開打之後才輪到封它，也不收回。
 func _open_pitcher() -> void:
 	pitcher_pitch_count = 0
 	pitcher_home_run_count = 0
@@ -238,7 +238,7 @@ func _open_pitcher() -> void:
 	pitcher_bonus_pitch_count = card_deck.calc_bonus_pitch_count(sealed_slot)
 	pitcher_score = card_deck.calc_opening_score(BossRules.calc_inning(pitcher_order), sealed_slot)
 	score += pitcher_score
-	if pitch_count == 0 or not card_deck.is_working(CardDeck.Card.KEEP_RUNNERS, sealed_slot):
+	if not card_deck.is_working(CardDeck.Card.KEEP_RUNNERS, sealed_slot):
 		is_base_occupied.fill(false)
 	for base_index in card_deck.find_opening_bases(sealed_slot):
 		is_base_occupied[base_index] = true
@@ -262,10 +262,11 @@ func _play_ball(result: TimingJudge.SwingResult, is_special_pitch: bool) -> int:
 	state.hit_streak = hit_streak
 	state.home_run_count = pitcher_home_run_count
 	last_fired_cards = card_deck.fire_cards(state)
-	last_bonus_score = CardDeck.calc_bonus_score(last_fired_cards)
 	last_run_count = _advance_runners(PitcherTargets.HIT_BASE_COUNTS.get(result, 0))
 	run_count += last_run_count
-	return PitcherTargets.calc_swing_score(result, last_run_count) + last_bonus_score
+	var ball_score := PitcherTargets.calc_swing_score(result, last_run_count)
+	last_bonus_score = CardDeck.calc_bonus_score(last_fired_cards, ball_score)
+	return ball_score + last_bonus_score
 
 
 func _count_hit(state: CardDeck.SwingState) -> void:

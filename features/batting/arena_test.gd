@@ -143,10 +143,11 @@ func _test_tables() -> void:
 func _test_card_faces() -> void:
 	var icon_count := CardFace.PATTERN_ROW * CardFace.ICON_COLUMNS
 	_check(icon_count == CardDeck.Card.size(), "圖集剛好一張卡一格")
+	_check(CardFace.ICON_COLUMNS >= CardDeck.Kind.size(), "每一種卡都有底紋")
 	var sheet_px := Vector2(CardFace.ICON_COLUMNS, CardFace.PATTERN_ROW + 1) * CardFace.CELL_PX
 	_check(CardFace.ICONS.get_size() == sheet_px, "圖集的大小跟格數對得上")
 	for card: CardDeck.Card in CardDeck.Card.values():
-		_check(CardText.BADGES.has(card) != CardDeck.SCORE_BONUSES.has(card), "大字只有一種寫法")
+		_check(CardText.BADGES.has(card) != CardTable.SCORE_BONUSES.has(card), "大字只有一種寫法")
 		_check_poster_text(CardFace.get_badge_text(card))
 		var line_count := CardText.EFFECTS[card].split("\n").size()
 		_check(line_count <= EFFECT_LINE_MAX, "「%s」的效果最多三行" % CardText.NAMES[card])
@@ -264,6 +265,8 @@ func _open_batting_scene() -> Node:
 	var scene := (load("res://features/batting/batting.tscn") as PackedScene).instantiate()
 	root.add_child(scene)
 	await physics_frame
+	# 一開遊戲第一位就在演進場，先收掉：人還在放大縮小，出手點會量不準。
+	(scene.get_node("%EntranceShow") as EntranceShow).stop_show()
 	return scene
 
 

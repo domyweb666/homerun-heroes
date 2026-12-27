@@ -41,6 +41,7 @@ var _failure_count: int = 0
 
 func _initialize() -> void:
 	_test_round_trip()
+	_test_combo_cards()
 	_test_bad_files()
 	_test_finished_run()
 	_test_write_failure()
@@ -81,6 +82,7 @@ func _find_count_names() -> Array[StringName]:
 	var skipped_names: Array[String] = ["boss_roll", "round_step", "pitcher_score"]
 	skipped_names += ["pitcher_pitch_count", "pitcher_bonus_pitch_count", "pitcher_home_run_count"]
 	skipped_names += ["last_earned_money", "last_run_count", "last_bonus_score"]
+	skipped_names += ["shop_refresh_count"]
 	for property in GameFlow.new().get_property_list():
 		var is_own: bool = property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE
 		if is_own and property["type"] == TYPE_INT and not skipped_names.has(property["name"]):
@@ -110,9 +112,33 @@ func _test_round_trip() -> void:
 	_check(loaded.card_deck.held_cards == flow.card_deck.held_cards, "手上的卡和順序一樣")
 	var is_same_brain := loaded.pitch_brain.copy_records() == flow.pitch_brain.copy_records()
 	_check(is_same_brain, "投手記得你打過什麼")
+	_check(loaded.get_refresh_money() == 2, "接回商店，換一批從 2 元算起")
 	loaded.start_next_pitcher()
 	_check(loaded.pitcher_order == flow.pitcher_order + 1, "可以接著打下一位")
 	_check(loaded.is_base_occupied == ([true, false, true] as Array[bool]), "留壘的人還在")
+
+
+# 連動卡和倍率卡讀回來之後，下一位開打效果都要在。
+func _test_combo_cards() -> void:
+	var flow := _make_beaten_run()
+	flow.card_deck.held_cards = [
+		CardDeck.Card.MOBILE_SQUAD,
+		CardDeck.Card.FAST_LEGS,
+		CardDeck.Card.FULL_HAND,
+		CardDeck.Card.CLEANUP,
+		CardDeck.Card.LAST_STAND
+	]
+	flow.pitcher_order = 0
+	var saver := RunSave.new(TEST_PATH)
+	saver.keep_run(flow)
+	var loaded := saver.take_run(NEW_ROLL)
+	_check(loaded.card_deck.held_cards == flow.card_deck.held_cards, "新卡讀回來一樣")
+	loaded.start_next_pitcher()
+	_check(loaded.pitcher_score == 10, "讀回來機動隊有算兩張跑壘卡")
+	_check(loaded.get_pitches_left() == 9, "讀回來全到齊多 1 球、背水戰少 2 球")
+	var outcome := TimingJudge.SwingOutcome.new()
+	outcome.result = TimingJudge.SwingResult.HOME_RUN
+	_check(loaded.record_swing(outcome) == 123, "讀回來倍率有乘，55 分的 2.25 倍")
 
 
 func _test_bad_files() -> void:

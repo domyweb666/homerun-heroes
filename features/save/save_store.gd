@@ -1,6 +1,6 @@
 class_name SaveStore
 extends RefCounted
-## 玩家進度的存檔與讀檔：擂台最高分、最遠打到第幾位、拿過哪些成就。讀寫檔案的動作在 JsonFile。打到一半的那一輪在 RunSave。
+## 玩家進度的存檔與讀檔：擂台最高分、最遠打到第幾位、拿過哪些成就。讀寫檔案的動作在 JsonFile，生涯累計的數字在 CareerRecord。打到一半的那一輪在 RunSave。
 ## 存檔的時機只有結算頁：通關，還有一輪結束，都呼叫 submit_round()。
 ## 檔案壞掉、被改成奇怪的數字、讀不到，進度一律回到起始值；寫不進去也不當機。兩種都把要給玩家看的字放在結算單上。
 
@@ -38,6 +38,12 @@ enum Achievement {
 	THOUSAND_HIT,
 	FIVE_THOUSAND_HIT,
 	SAVER,
+	CAREER_ROUNDS,
+	CAREER_HOME_RUNS,
+	CAREER_MORE_HOME_RUNS,
+	CAREER_HITS,
+	CAREER_PITCHERS,
+	CAREER_MORE_PITCHERS,
 }
 
 const SAVE_PATH: String = "user://progress.json"
@@ -86,6 +92,12 @@ const ACHIEVEMENT_KEYS: Dictionary[Achievement, String] = {
 	Achievement.THOUSAND_HIT: "thousand_hit",
 	Achievement.FIVE_THOUSAND_HIT: "five_thousand_hit",
 	Achievement.SAVER: "saver",
+	Achievement.CAREER_ROUNDS: "career_rounds",
+	Achievement.CAREER_HOME_RUNS: "career_home_runs",
+	Achievement.CAREER_MORE_HOME_RUNS: "career_more_home_runs",
+	Achievement.CAREER_HITS: "career_hits",
+	Achievement.CAREER_PITCHERS: "career_pitchers",
+	Achievement.CAREER_MORE_PITCHERS: "career_more_pitchers",
 }
 # 超過這些數字只可能是檔案被改過。無限模式一球最多 4 分；乘倍率的高手一輪大約五萬分；
 # 比分制一位投手幾十分，打到二十位上下，一輪幾百分。
@@ -102,6 +114,7 @@ var _old_arena_best_score: int = 0
 var _best_score: int = 0
 var _farthest_pitcher: int = 0
 var _achievements: Array[Achievement] = []
+var _career: CareerRecord = CareerRecord.new()
 var _is_broken: bool = false
 # 讀到壞檔、或上次寫失敗：就算這一輪沒有新東西，也要再寫一份好的。
 var _needs_write: bool = false
@@ -139,9 +152,15 @@ func get_best_score() -> int:
 	return _best_score
 
 
+func get_career() -> CareerRecord:
+	return _career
+
+
 # 寫不進去時，這次開著的期間還是記得新的紀錄，畫面才不會一邊說新紀錄、一邊顯示舊分數。
-# reached_pitcher 是這一輪打到第幾位，1 是第一位。
-func submit_round(score: int, reached_pitcher: int, reached: Array[Achievement]) -> RoundReport:
+# reached_pitcher 是這一輪打到第幾位，1 是第一位。career 是加上這一輪之後的生涯數字，不給就是沒變。
+func submit_round(
+	score: int, reached_pitcher: int, reached: Array[Achievement], career: CareerRecord = _career
+) -> RoundReport:
 	var report := RoundReport.new()
 	report.previous_best = _best_score
 	report.best_score = _best_score
@@ -162,10 +181,12 @@ func submit_round(score: int, reached_pitcher: int, reached: Array[Achievement])
 		if ACHIEVEMENT_KEYS.has(achievement) and not _achievements.has(achievement):
 			_achievements.append(achievement)
 			report.new_achievements.append(achievement)
+	var has_career_news := career != _career
+	_career = career
 	if _is_broken:
 		report.problem = PROBLEM_BROKEN
 	var has_news := report.is_new_best or is_farther or not report.new_achievements.is_empty()
-	if has_news or _needs_write:
+	if has_news or has_career_news or _needs_write:
 		_needs_write = not _write_progress()
 		if _needs_write:
 			report.problem = PROBLEM_WRITE
@@ -185,6 +206,7 @@ func _load_progress() -> void:
 	_old_arena_best_score = int(saved.get(KEY_ARENA_BEST, 0.0))
 	_best_score = int(saved.get(KEY_RUNS_BEST, 0.0))
 	_farthest_pitcher = int(saved.get(KEY_FARTHEST, 0.0))
+	_career = CareerRecord.new(saved)
 	for achievement: Achievement in ACHIEVEMENT_KEYS:
 		if saved[KEY_ACHIEVEMENTS].has(ACHIEVEMENT_KEYS[achievement]):
 			_achievements.append(achievement)
@@ -201,6 +223,7 @@ func _is_valid_progress(saved: Dictionary) -> bool:
 		and _is_optional_count(saved, KEY_ARENA_BEST, ARENA_BEST_MAX)
 		and _is_optional_count(saved, KEY_RUNS_BEST, RUNS_BEST_MAX)
 		and _is_optional_count(saved, KEY_FARTHEST, FARTHEST_MAX)
+		and CareerRecord.is_valid(saved)
 	)
 
 
@@ -231,4 +254,5 @@ func _write_progress() -> bool:
 		KEY_FARTHEST: _farthest_pitcher,
 		KEY_ACHIEVEMENTS: achievement_keys,
 	}
+	saved.merge(_career.pack())
 	return JsonFile.write_dictionary(_save_path, saved)

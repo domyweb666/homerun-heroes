@@ -2,7 +2,7 @@ class_name RunSave
 extends RefCounted
 ## 打到一半的那一輪：每打贏一位投手、進商店時記一次，遊戲被關掉後從那間商店接著打（多米 2026-12-25 同意）。
 ## 跟最高分、成就分開放，這份壞掉不會連累 SaveStore。一輪結束就刪掉，輸了不能讀回來重打。
-## 檔案壞掉、被改成奇怪的數字，這一輪就不要了，從新的一輪開始，並留一句話給商店顯示。
+## 檔案壞掉、被改成奇怪的數字，這一輪就不要了，從新的一輪開始，並留一句話給畫面顯示。
 
 const SAVE_PATH: String = "user://run.json"
 const FORMAT_VERSION: int = 1
@@ -22,7 +22,7 @@ const NOTICE_RESUMED: String = "接著上次打"
 const NOTICE_BROKEN: String = "上一局壞了，從頭開始"
 const NOTICE_WRITE: String = "這一局存不進去"
 
-# 給商店標題用的一句話，空字串代表沒事。
+# 要跟玩家說的一句話，商店寫在標題，開新的一輪寫在第一球前的提示。空字串代表沒事。
 var notice: String = ""
 var _save_path: String = SAVE_PATH
 
@@ -49,8 +49,7 @@ func take_run(new_boss_roll: int) -> GameFlow:
 	return game_flow
 
 
-# 每次開商店叫一次，回傳同一本帳。剛過關才有東西好記，開新的一輪就把舊的刪掉。
-# 開新的一輪不清 notice：剛開遊戲那次要拿來說上一局怎麼了。
+# 每次開商店叫一次，回傳同一本帳。不是剛過關就沒有東西好記，把舊的刪掉。
 func keep_run(game_flow: GameFlow) -> GameFlow:
 	if game_flow.round_step != GameFlow.RoundStep.PITCHER_BEATEN:
 		clear_run()
@@ -68,7 +67,7 @@ func clear_run() -> void:
 		push_error("中途存檔：刪不掉（錯誤碼 %d）" % remove_error)
 
 
-# 商店拿走就清掉，下一次開店才不會又說一遍。
+# 拿走就清掉，才不會又說一遍。
 func take_notice() -> String:
 	var taken_notice := notice
 	notice = ""
@@ -166,7 +165,7 @@ func _is_valid_run(saved: Dictionary) -> bool:
 	return (
 		JsonFile.has_count(saved, KEY_BOSS_ROLL, BOSS_ROLL_MAX)
 		and saved["pitcher_order"] <= PITCHER_ORDER_MAX
-		# 沒投過球的一輪不會存，讀到 0 商店會以為還沒開打。
+		# 沒投過球的一輪不會存，讀到 0 只可能是檔案被改過。
 		and saved[KEY_PITCH_COUNT] >= 1.0
 		and _has_valid_cards(saved)
 		and _has_valid_bases(saved)

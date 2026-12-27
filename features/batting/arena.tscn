@@ -180,6 +180,16 @@ mouse_filter = 2
 script = ExtResource("face")
 layout = 2
 
+[node name="NameWarmUp" parent="." instance=ExtResource("word")]
+unique_name_in_owner = true
+visible = false
+modulate = Color(1, 1, 1, 0.01)
+scale = Vector2(0.01, 0.01)
+offset_left = 540.0
+offset_top = 960.0
+offset_right = 540.0
+offset_bottom = 960.0
+
 [node name="Intro" type="Button" parent="."]
 unique_name_in_owner = true
 visible = false

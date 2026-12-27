@@ -61,6 +61,7 @@ var _pitcher: Node3D = null
 @onready var _intro_card: Control = %IntroCard
 @onready var _order_label: Label = %OrderLabel
 @onready var _name_word: BigWord = %NameWord
+@onready var _name_warm_up: BigWord = %NameWarmUp
 @onready var _signature_label: Label = %SignatureLabel
 @onready var _target_label: Label = %TargetLabel
 @onready var _boss_shade: ColorRect = %BossShade
@@ -80,6 +81,7 @@ func _ready() -> void:
 	)
 	_progress_board.position.y += board_drop_px
 	_intro.button_down.connect(_on_intro_pressed)
+	_warm_up_names()
 
 
 func is_scene_complete() -> bool:
@@ -87,7 +89,7 @@ func is_scene_complete() -> bool:
 	required_nodes.append_array([_goal_label, _card_row, _pitcher_tag, _intro, _intro_card])
 	required_nodes.append_array([_order_label, _name_word, _signature_label, _target_label])
 	required_nodes.append_array([_board_back, _boss_shade, _boss_stamp, _band_face, _band_rim])
-	required_nodes.append_array([_band_floor_rim, _pitcher_face])
+	required_nodes.append_array([_band_floor_rim, _pitcher_face, _name_warm_up])
 	if required_nodes.any(func(node: Node) -> bool: return node == null):
 		push_error("投手擂台：場景裡少了節點（null 的那個）：%s" % [required_nodes])
 		return false
@@ -129,7 +131,7 @@ func take_over_pitcher(pitcher: Node3D) -> void:
 	_pitcher = pitcher
 
 
-# 從商店出來叫一次。開局那次是第一位上場，不用換人。
+# 開局直接叫一次，第一位上場，不用換人；之後每次從商店出來叫一次。
 func call_next_pitcher(game_flow: GameFlow) -> void:
 	if game_flow.round_step == GameFlow.RoundStep.PITCHER_BEATEN:
 		game_flow.start_next_pitcher()
@@ -176,8 +178,24 @@ func _dress_intro(is_boss: bool, pitcher_name: String) -> void:
 	_band_face.color = BOSS_BAND_COLOR if is_boss else BAND_COLOR
 	_band_rim.color = BOSS_BAND_RIM_COLOR if is_boss else BAND_RIM_COLOR
 	_band_floor_rim.color = _band_rim.color
+	_dress_name(_name_word, is_boss, pitcher_name)
+
+
+func _dress_name(word: BigWord, is_boss: bool, pitcher_name: String) -> void:
 	var size_px := BOSS_NAME_SIZE_PX if is_boss else NAME_SIZE_PX
-	_name_word.show_word(pitcher_name, size_px, BOSS_NAME_COLOR if is_boss else NAME_COLOR, 0)
+	word.show_word(pitcher_name, size_px, BOSS_NAME_COLOR if is_boss else NAME_COLOR, 0)
+
+
+# 做法和原因同 BattingHud 的 _warm_up_words：開場先用看不見的字把每個名字畫過一遍，換投手時才不會頓一下。
+func _warm_up_names() -> void:
+	_name_warm_up.visible = true
+	for pitcher_name in BossRules.PITCHER_NAMES:
+		_dress_name(_name_warm_up, false, pitcher_name)
+		await get_tree().physics_frame
+	for boss in BossRules.NAMES:
+		_dress_name(_name_warm_up, true, BossRules.NAMES[boss])
+		await get_tree().physics_frame
+	_name_warm_up.visible = false
 
 
 # 每打一球叫一次。

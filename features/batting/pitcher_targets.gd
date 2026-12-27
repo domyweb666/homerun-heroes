@@ -3,7 +3,7 @@ extends RefCounted
 ## 打出什麼有幾分、推幾個壘、第幾位投手要拿幾分才過關、打贏領多少錢（規格在 .vibe/計畫覆誦-比分制.md，分數看第十段）。
 ## 從 GameFlow 拆出來的，只做計算。
 
-# 每一支安打馬上有分，多米才看得懂（2026-12-24 從比分制改回來）。全部用加的，沒有倍率，連續安打也不加成。
+# 每一支安打馬上有分，多米才看得懂（2026-12-24 從比分制改回來）。全部用加的，連續安打也不加成，倍率只有卡片才有。
 const HIT_SCORES: Dictionary[TimingJudge.SwingResult, int] = {
 	TimingJudge.SwingResult.SINGLE: 10,
 	TimingJudge.SwingResult.DOUBLE: 20,
@@ -24,12 +24,16 @@ const RUN_SCORE: int = 15
 # 第 3 位比第 4 位高、冠軍一口氣跳上去，是故意讓王牌難過。
 # 2026-12-25 第 6、9 位王牌調高、冠軍調低一點：原本第 4 到 11 位幾乎不會輸，到冠軍才一次卡死。
 # 第 6 位再高的話，抽到只投 7 球的快手會太看手氣。
-const TARGETS: Array[int] = [155, 175, 270, 190, 200, 240, 215, 215, 285, 240, 260, 450]
+# 2026-12-28 大改造後用同一支模擬重訂：全壘打變多、有了倍率卡，照舊的分數高手每輪都通關、一般玩家四成通關。
+# 第 1 位少 20 分：開局沒有商店，他那一關手上一定沒有卡，新手打贏他的比例才跟改造前一樣。
+# 後面的不能太低，不然湊齊倍率卡一球就過關：第 5 位時代跑、留壘、機動隊、第四棒、大局的第一球全壘打是 227 分，
+# 第 7、8 位時代跑、得點圈、第四棒、大局、背水戰是 233 分，目標都要比它高。
+const TARGETS: Array[int] = [135, 175, 280, 215, 230, 250, 235, 235, 280, 260, 280, 555]
 # 通關後的無盡：從這個分數開始，每多一位再多一點。沒有終點，打到過不了為止。
 # 起點比冠軍低：冠軍是整輪最難的一關，從他再往上加，通關的高手大多下一位就倒。
-# 模擬的高手通關後，中間是再打贏 5 位。
-const ENDLESS_FIRST_TARGET: int = 350
-const ENDLESS_TARGET_STEP: int = 25
+# 2026-12-28 跟著上面一起重訂：模擬的高手通關後，中間是再打贏 5 位。照舊的 350 分、每位加 25 分會多打贏 13 位。
+const ENDLESS_FIRST_TARGET: int = 440
+const ENDLESS_TARGET_STEP: int = 30
 # 過關時剩幾球就再領幾元，不設上限（多米 2026-12-24 選的），早點過關才有獎賞。
 # 固定領的這份因此降成 1 元：多米 2026-12-23 嫌錢太多，要守住每次進店平均只買得起一兩張。
 const WIN_MONEY: int = 1
@@ -38,8 +42,10 @@ const BOSS_MONEY: int = 2
 # 要有上限，不然不買卡一直存就變成唯一的打法。剩球的錢不設上限之後高手會存一堆，上限從 2 元降成 1 元。
 const INTEREST_STEP_MONEY: int = 5
 const INTEREST_MAX: int = 1
-# 商店花錢換一批卡的價錢。模擬裡會挑卡的一般玩家和高手，每四次進店大約換一次，有取捨，所以不動。
+# 商店花錢換一批卡：同一次進店可以一直換，第一次這麼多，之後每換一次再貴一點，下一次進店從頭算（多米 2026-12-28 同意）。
+# 卡滿五張之後錢才有地方花。2026-12-28 跑過模擬，照起始值沒改：高手平均每兩次進店按一次，打完剩的錢從 30 元降到 5 元左右。
 const REFRESH_MONEY: int = 2
+const REFRESH_STEP_MONEY: int = 1
 
 
 # 一球得幾分，卡片多給的另外加。漏球沒有底分，盜壘回來的人照算。
@@ -60,6 +66,11 @@ static func is_endless(order: int) -> bool:
 
 static func calc_interest(held_money: int) -> int:
 	return mini(floori(float(held_money) / INTEREST_STEP_MONEY), INTEREST_MAX)
+
+
+# refresh_count 是這次進店已經換過幾次。
+static func calc_refresh_money(refresh_count: int) -> int:
+	return REFRESH_MONEY + refresh_count * REFRESH_STEP_MONEY
 
 
 # held_money 是領錢之前手上有多少。

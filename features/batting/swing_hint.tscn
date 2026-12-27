@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/batting/swing_hint.gd" id="script"]
+[ext_resource type="Theme" path="res://features/batting/arcade_theme.tres" id="theme"]
+
+[node name="SwingHint" type="Label"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -500.0
+offset_top = 459.0
+offset_right = 500.0
+offset_bottom = 609.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("theme")
+theme_type_variation = &"PosterLabel"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 30
+theme_override_constants/shadow_outline_size = 30
+theme_override_font_sizes/font_size = 88
+custom_minimum_size = Vector2(1000, 0)
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("script")

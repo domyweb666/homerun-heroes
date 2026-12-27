@@ -1,25 +1,10 @@
 class_name RoundGoals
 extends RefCounted
-## 結算頁的成就：每個成就各看這一輪的哪個數字、要做到多少、叫什麼名字。拿過沒有問 SaveStore。
-## FIRST_SKY_HIT（打下天上的東西）2026-12-24 退役：天上不再飛東西，拿不到了，所以下面的表都不列。舊存檔裡有它，SaveStore 要留著。
+## 結算頁的成就：這一輪和生涯累計各做到多少、哪些剛達標、獎牌上寫什麼字。門檻和名字在 GoalTable，拿過沒有問 SaveStore。
 
-# 成就看這一輪的哪一個數字。RUNS 是打點，這一輪跑回本壘幾個人，不是結算頁上的分數。
-enum GoalStat {
-	HITS,
-	HOME_RUNS,
-	RUNS,
-	PITCHES,
-	HOME_RUN_STREAK,
-	GRAND_SLAMS,
-	SPECIAL_HITS,
-	HIT_STREAK,
-	BOSSES,
-	CLEARS,
-	REACHED,
-	BEST_HIT,
-	MONEY,
-}
-
+# 這一輪的成就做到過半才算「差一點」，沒過半就把圈讓給有進度的生涯成就。
+# 開局的 12 元會讓「守財奴」一直停在 48%，不讓的話，第一位就輸的人每次都看到同一個不會動的。
+const NEAR_SHARE: float = 0.5
 const PROGRESS_FORMAT: String = "%d / %d"
 const EARNED_TEXT: String = "達成"
 const CARD_EARNED_FORMAT: String = "得到%s"
@@ -39,125 +24,8 @@ const LIGHT_ALL_MAX_SEC: float = 1.5
 # 從開始亮算起，過這麼久捲回第一個新的。要比 LIGHT_ALL_MAX_SEC 長，最後一個才來得及看清楚。
 const SCROLL_BACK_SEC: float = 2.3
 
-const GOAL_STATS: Dictionary[SaveStore.Achievement, GoalStat] = {
-	SaveStore.Achievement.FIRST_HIT: GoalStat.HITS,
-	SaveStore.Achievement.FIRST_HOME_RUN: GoalStat.HOME_RUNS,
-	SaveStore.Achievement.THREE_HOME_RUNS: GoalStat.HOME_RUNS,
-	SaveStore.Achievement.EIGHT_HOME_RUNS: GoalStat.HOME_RUNS,
-	SaveStore.Achievement.TEN_HITS: GoalStat.HITS,
-	SaveStore.Achievement.TWENTY_RUNS: GoalStat.RUNS,
-	SaveStore.Achievement.THIRTY_RUNS: GoalStat.RUNS,
-	SaveStore.Achievement.THIRTY_PITCHES: GoalStat.PITCHES,
-	SaveStore.Achievement.TWO_HOME_RUN_STREAK: GoalStat.HOME_RUN_STREAK,
-	SaveStore.Achievement.THREE_HOME_RUN_STREAK: GoalStat.HOME_RUN_STREAK,
-	SaveStore.Achievement.FOUR_HOME_RUN_STREAK: GoalStat.HOME_RUN_STREAK,
-	SaveStore.Achievement.FIVE_HOME_RUN_STREAK: GoalStat.HOME_RUN_STREAK,
-	SaveStore.Achievement.GRAND_SLAM: GoalStat.GRAND_SLAMS,
-	SaveStore.Achievement.FIFTEEN_HOME_RUNS: GoalStat.HOME_RUNS,
-	SaveStore.Achievement.TWENTY_FIVE_HITS: GoalStat.HITS,
-	SaveStore.Achievement.FIFTY_HITS: GoalStat.HITS,
-	SaveStore.Achievement.SIXTY_RUNS: GoalStat.RUNS,
-	SaveStore.Achievement.HUNDRED_RUNS: GoalStat.RUNS,
-	SaveStore.Achievement.TWO_HUNDRED_RUNS: GoalStat.RUNS,
-	SaveStore.Achievement.SIXTY_PITCHES: GoalStat.PITCHES,
-	SaveStore.Achievement.HUNDRED_PITCHES: GoalStat.PITCHES,
-	SaveStore.Achievement.FIVE_SPECIAL_HITS: GoalStat.SPECIAL_HITS,
-	SaveStore.Achievement.TEN_HIT_STREAK: GoalStat.HIT_STREAK,
-	SaveStore.Achievement.BEAT_BOSS: GoalStat.BOSSES,
-	SaveStore.Achievement.BEAT_THREE_BOSSES: GoalStat.BOSSES,
-	SaveStore.Achievement.CLEAR_ARENA: GoalStat.CLEARS,
-	SaveStore.Achievement.REACH_FIFTEEN: GoalStat.REACHED,
-	SaveStore.Achievement.REACH_TWENTY: GoalStat.REACHED,
-	SaveStore.Achievement.THOUSAND_HIT: GoalStat.BEST_HIT,
-	SaveStore.Achievement.FIVE_THOUSAND_HIT: GoalStat.BEST_HIT,
-	SaveStore.Achievement.SAVER: GoalStat.MONEY,
-}
-# 都是一輪之內要做到，不累計。
-# THOUSAND_HIT、FIVE_THOUSAND_HIT 是分數乘倍率時代取的代號，存檔在用不能改名。
-# 滿貫砲不靠卡片是 100 分，115 分要一張卡幫忙，130 分要兩張（或滿貫那張）。改了門檻，名字要一起改。
-const GOAL_TARGETS: Dictionary[SaveStore.Achievement, int] = {
-	SaveStore.Achievement.FIRST_HIT: 1,
-	SaveStore.Achievement.FIRST_HOME_RUN: 1,
-	SaveStore.Achievement.THREE_HOME_RUNS: 3,
-	SaveStore.Achievement.EIGHT_HOME_RUNS: 8,
-	SaveStore.Achievement.TEN_HITS: 10,
-	SaveStore.Achievement.TWENTY_RUNS: 20,
-	SaveStore.Achievement.THIRTY_RUNS: 30,
-	SaveStore.Achievement.THIRTY_PITCHES: 30,
-	SaveStore.Achievement.TWO_HOME_RUN_STREAK: 2,
-	SaveStore.Achievement.THREE_HOME_RUN_STREAK: 3,
-	SaveStore.Achievement.FOUR_HOME_RUN_STREAK: 4,
-	SaveStore.Achievement.FIVE_HOME_RUN_STREAK: 5,
-	SaveStore.Achievement.GRAND_SLAM: 1,
-	SaveStore.Achievement.FIFTEEN_HOME_RUNS: 15,
-	SaveStore.Achievement.TWENTY_FIVE_HITS: 25,
-	SaveStore.Achievement.FIFTY_HITS: 50,
-	SaveStore.Achievement.SIXTY_RUNS: 60,
-	SaveStore.Achievement.HUNDRED_RUNS: 100,
-	SaveStore.Achievement.TWO_HUNDRED_RUNS: 200,
-	SaveStore.Achievement.SIXTY_PITCHES: 60,
-	SaveStore.Achievement.HUNDRED_PITCHES: 100,
-	SaveStore.Achievement.FIVE_SPECIAL_HITS: 5,
-	SaveStore.Achievement.TEN_HIT_STREAK: 10,
-	SaveStore.Achievement.BEAT_BOSS: 1,
-	SaveStore.Achievement.BEAT_THREE_BOSSES: 3,
-	SaveStore.Achievement.CLEAR_ARENA: 1,
-	SaveStore.Achievement.REACH_FIFTEEN: 15,
-	SaveStore.Achievement.REACH_TWENTY: 20,
-	SaveStore.Achievement.THOUSAND_HIT: 115,
-	SaveStore.Achievement.FIVE_THOUSAND_HIT: 130,
-	SaveStore.Achievement.SAVER: 25,
-}
-const GOAL_NAMES: Dictionary[SaveStore.Achievement, String] = {
-	SaveStore.Achievement.FIRST_HIT: "開張",
-	SaveStore.Achievement.FIRST_HOME_RUN: "開轟",
-	SaveStore.Achievement.THREE_HOME_RUNS: "三響砲",
-	SaveStore.Achievement.EIGHT_HOME_RUNS: "重砲手",
-	SaveStore.Achievement.TEN_HITS: "安打製造機",
-	SaveStore.Achievement.TWENTY_RUNS: "大局",
-	SaveStore.Achievement.THIRTY_RUNS: "火力全開",
-	SaveStore.Achievement.THIRTY_PITCHES: "鐵人",
-	SaveStore.Achievement.TWO_HOME_RUN_STREAK: "背靠背",
-	SaveStore.Achievement.THREE_HOME_RUN_STREAK: "轟不停",
-	SaveStore.Achievement.FOUR_HOME_RUN_STREAK: "打爆牛棚",
-	SaveStore.Achievement.FIVE_HOME_RUN_STREAK: "全場起立",
-	SaveStore.Achievement.GRAND_SLAM: "清空壘包",
-	SaveStore.Achievement.FIFTEEN_HOME_RUNS: "全壘打王",
-	SaveStore.Achievement.TWENTY_FIVE_HITS: "手感火燙",
-	SaveStore.Achievement.FIFTY_HITS: "打擊王",
-	SaveStore.Achievement.SIXTY_RUNS: "扣倒對手",
-	SaveStore.Achievement.HUNDRED_RUNS: "破百俱樂部",
-	SaveStore.Achievement.TWO_HUNDRED_RUNS: "計分板爆表",
-	SaveStore.Achievement.SIXTY_PITCHES: "老神在在",
-	SaveStore.Achievement.HUNDRED_PITCHES: "百球不倒",
-	SaveStore.Achievement.FIVE_SPECIAL_HITS: "怪球剋星",
-	SaveStore.Achievement.TEN_HIT_STREAK: "棒棒安打",
-	SaveStore.Achievement.BEAT_BOSS: "踢館成功",
-	SaveStore.Achievement.BEAT_THREE_BOSSES: "踢館達人",
-	SaveStore.Achievement.CLEAR_ARENA: "冠軍終結者",
-	SaveStore.Achievement.REACH_FIFTEEN: "停不下來",
-	SaveStore.Achievement.REACH_TWENTY: "無盡傳說",
-	SaveStore.Achievement.THOUSAND_HIT: "一棒 115 分",
-	SaveStore.Achievement.FIVE_THOUSAND_HIT: "一棒 130 分",
-	SaveStore.Achievement.SAVER: "守財奴",
-}
-const GOAL_UNITS: Dictionary[GoalStat, String] = {
-	GoalStat.HITS: "安打",
-	GoalStat.HOME_RUNS: "全壘打",
-	GoalStat.RUNS: "打點",
-	GoalStat.PITCHES: "球",
-	GoalStat.HOME_RUN_STREAK: "連轟",
-	GoalStat.GRAND_SLAMS: "滿貫砲",
-	GoalStat.SPECIAL_HITS: "怪球",
-	GoalStat.HIT_STREAK: "連安",
-	GoalStat.BOSSES: "王牌",
-	GoalStat.CLEARS: "通關",
-	GoalStat.REACHED: "位",
-	GoalStat.BEST_HIT: "單球",
-	GoalStat.MONEY: "元",
-}
-
 # 這幾張卡要拿到成就，商店才會擺，打完一輪才有東西帶到下一輪（多米 2026-12-23：「直接往下做」）。
+# 三張倍率卡掛在生涯累計上，打不好的那幾輪也在往新卡前進（多米 2026-12-28 同意）。
 # 沒列在這裡的卡一開始就有。解鎖沒有另外存，看拿過的成就就知道，所以存檔格式不用改。
 const CARD_GOALS: Dictionary[CardDeck.Card, SaveStore.Achievement] = {
 	CardDeck.Card.VETERAN: SaveStore.Achievement.BEAT_BOSS,
@@ -168,6 +36,9 @@ const CARD_GOALS: Dictionary[CardDeck.Card, SaveStore.Achievement] = {
 	CardDeck.Card.STEAL: SaveStore.Achievement.BEAT_THREE_BOSSES,
 	CardDeck.Card.GAMBLE: SaveStore.Achievement.SAVER,
 	CardDeck.Card.FINALE: SaveStore.Achievement.CLEAR_ARENA,
+	CardDeck.Card.CLEANUP: SaveStore.Achievement.CAREER_HOME_RUNS,
+	CardDeck.Card.BIG_RALLY: SaveStore.Achievement.CAREER_PITCHERS,
+	CardDeck.Card.LAST_STAND: SaveStore.Achievement.CAREER_ROUNDS,
 }
 
 
@@ -188,70 +59,104 @@ static func get_new_medal_text(report: SaveStore.RoundReport) -> String:
 	return NEW_CARD_FORMAT % [new_goals.size(), card_count]
 
 
-static func calc_goal_value(achievement: SaveStore.Achievement, game_flow: GameFlow) -> int:
-	var is_cleared := game_flow.round_step == GameFlow.RoundStep.CLEARED
-	var beaten_count := game_flow.pitcher_order + int(is_cleared)
-	var stat_values: Dictionary[GoalStat, int] = {
-		GoalStat.HITS: game_flow.hit_count,
-		GoalStat.HOME_RUNS: game_flow.home_run_count,
-		GoalStat.RUNS: game_flow.run_count,
-		GoalStat.PITCHES: game_flow.pitch_count,
-		GoalStat.HOME_RUN_STREAK: game_flow.best_home_run_streak,
-		GoalStat.GRAND_SLAMS: game_flow.grand_slam_count,
-		GoalStat.SPECIAL_HITS: game_flow.special_hit_count,
-		GoalStat.HIT_STREAK: game_flow.best_hit_streak,
-		GoalStat.BOSSES: BossRules.calc_inning(beaten_count),
-		GoalStat.CLEARS: int(PitcherTargets.is_endless(beaten_count)),
-		GoalStat.REACHED: game_flow.pitcher_order + 1,
-		GoalStat.BEST_HIT: game_flow.best_hit_score,
-		GoalStat.MONEY: game_flow.money,
+# 這一輪打贏幾位投手。通關那一刻最後一位也打贏了，但是還沒換人。
+static func calc_beaten_count(game_flow: GameFlow) -> int:
+	return game_flow.pitcher_order + int(game_flow.round_step == GameFlow.RoundStep.CLEARED)
+
+
+# 這一輪要加進生涯的數字，從這一輪開頭算到現在。
+static func count_round(game_flow: GameFlow) -> Dictionary[CareerRecord.Stat, int]:
+	return {
+		CareerRecord.Stat.HOME_RUNS: game_flow.home_run_count,
+		CareerRecord.Stat.HITS: game_flow.hit_count,
+		CareerRecord.Stat.BEATEN_PITCHERS: calc_beaten_count(game_flow),
+		CareerRecord.Stat.ROUNDS: 1,
 	}
-	return stat_values[GOAL_STATS[achievement]]
 
 
-# 這一輪做到幾成，1 是剛好做到。
-static func calc_goal_share(achievement: SaveStore.Achievement, game_flow: GameFlow) -> float:
-	return float(calc_goal_value(achievement, game_flow)) / GOAL_TARGETS[achievement]
+# career 是已經加上這一輪的生涯數字。
+static func calc_goal_value(
+	achievement: SaveStore.Achievement, game_flow: GameFlow, career: CareerRecord
+) -> int:
+	var beaten_count := calc_beaten_count(game_flow)
+	var stat_values: Dictionary[GoalTable.GoalStat, int] = {
+		GoalTable.GoalStat.HITS: game_flow.hit_count,
+		GoalTable.GoalStat.HOME_RUNS: game_flow.home_run_count,
+		GoalTable.GoalStat.RUNS: game_flow.run_count,
+		GoalTable.GoalStat.PITCHES: game_flow.pitch_count,
+		GoalTable.GoalStat.HOME_RUN_STREAK: game_flow.best_home_run_streak,
+		GoalTable.GoalStat.GRAND_SLAMS: game_flow.grand_slam_count,
+		GoalTable.GoalStat.SPECIAL_HITS: game_flow.special_hit_count,
+		GoalTable.GoalStat.HIT_STREAK: game_flow.best_hit_streak,
+		GoalTable.GoalStat.BOSSES: BossRules.calc_inning(beaten_count),
+		GoalTable.GoalStat.CLEARS: int(PitcherTargets.is_endless(beaten_count)),
+		GoalTable.GoalStat.REACHED: game_flow.pitcher_order + 1,
+		GoalTable.GoalStat.BEST_HIT: game_flow.best_hit_score,
+		GoalTable.GoalStat.MONEY: game_flow.money,
+		GoalTable.GoalStat.CAREER_HOME_RUNS: career.get_total(CareerRecord.Stat.HOME_RUNS),
+		GoalTable.GoalStat.CAREER_HITS: career.get_total(CareerRecord.Stat.HITS),
+		GoalTable.GoalStat.CAREER_BEATEN_PITCHERS:
+		career.get_total(CareerRecord.Stat.BEATEN_PITCHERS),
+		GoalTable.GoalStat.CAREER_ROUNDS: career.get_total(CareerRecord.Stat.ROUNDS),
+	}
+	return stat_values[GoalTable.GOAL_STATS[achievement]]
 
 
-static func find_reached_goals(game_flow: GameFlow) -> Array[SaveStore.Achievement]:
+# 做到幾成，1 是剛好做到。
+static func calc_goal_share(
+	achievement: SaveStore.Achievement, game_flow: GameFlow, career: CareerRecord
+) -> float:
+	return (
+		float(calc_goal_value(achievement, game_flow, career)) / GoalTable.GOAL_TARGETS[achievement]
+	)
+
+
+static func find_reached_goals(
+	game_flow: GameFlow, career: CareerRecord
+) -> Array[SaveStore.Achievement]:
 	var reached: Array[SaveStore.Achievement] = []
-	for achievement: SaveStore.Achievement in GOAL_TARGETS:
-		if calc_goal_value(achievement, game_flow) >= GOAL_TARGETS[achievement]:
+	for achievement: SaveStore.Achievement in GoalTable.GOAL_TARGETS:
+		if calc_goal_value(achievement, game_flow, career) >= GoalTable.GOAL_TARGETS[achievement]:
 			reached.append(achievement)
 	return reached
 
 
 # 成就牆上拿過幾個。不能直接數存檔：以前拿過退役成就的人會變成 32 / 31。has_earned 給一個成就、回答拿過沒有。
 static func count_earned_goals(has_earned: Callable) -> int:
-	return GOAL_TARGETS.keys().filter(has_earned).size()
+	return GoalTable.GOAL_TARGETS.keys().filter(has_earned).size()
 
 
 # 這個成就掛在成就牆上第幾格，0 是第一格。中間少了退役的，不能拿 Achievement 的號碼當位置。
 static func get_wall_slot(achievement: SaveStore.Achievement) -> int:
-	return GOAL_TARGETS.keys().find(achievement)
+	return GoalTable.GOAL_TARGETS.keys().find(achievement)
 
 
-# 還沒拿到的裡面，這一輪做到最多成的那一個。has_earned 給一個成就、回答拿過沒有。全拿到了就回第一個。
-static func find_nearest_goal(game_flow: GameFlow, has_earned: Callable) -> SaveStore.Achievement:
+# 還沒拿到的裡面最接近的那一個。has_earned 給一個成就、回答拿過沒有。全拿到了就回第一個。
+static func find_nearest_goal(
+	game_flow: GameFlow, career: CareerRecord, has_earned: Callable
+) -> SaveStore.Achievement:
 	var nearest_goal := SaveStore.Achievement.FIRST_HIT
-	var best_share := -1.0
-	for achievement: SaveStore.Achievement in GOAL_TARGETS:
+	var best_rank := -1.0
+	for achievement: SaveStore.Achievement in GoalTable.GOAL_TARGETS:
 		if has_earned.call(achievement):
 			continue
-		var reached_share := calc_goal_share(achievement, game_flow)
-		if reached_share > best_share:
-			best_share = reached_share
+		var goal_rank := calc_goal_share(achievement, game_flow, career)
+		var is_career := GoalTable.GOAL_STATS[achievement] >= GoalTable.GoalStat.CAREER_HOME_RUNS
+		# 夠格的加 1，一定排在不夠格的前面，同一組裡面再比誰做得多。
+		if goal_rank > NEAR_SHARE or (is_career and goal_rank > 0.0):
+			goal_rank += 1.0
+		if goal_rank > best_rank:
+			best_rank = goal_rank
 			nearest_goal = achievement
 	return nearest_goal
 
 
 # 一個獎牌要寫的字，鍵是場景裡那個 Label 的名字。
 static func get_medal_texts(
-	achievement: SaveStore.Achievement, game_flow: GameFlow, is_lit: bool
+	achievement: SaveStore.Achievement, game_flow: GameFlow, career: CareerRecord, is_lit: bool
 ) -> Dictionary[String, String]:
-	var target := GOAL_TARGETS[achievement]
-	var goal_value := calc_goal_value(achievement, game_flow)
+	var target := GoalTable.GOAL_TARGETS[achievement]
+	var goal_value := calc_goal_value(achievement, game_flow, career)
 	var progress_text := PROGRESS_FORMAT % [goal_value, target]
 	if is_lit:
 		progress_text = EARNED_TEXT
@@ -266,8 +171,8 @@ static func get_medal_texts(
 		)
 	return {
 		"Number": str(target),
-		"Unit": GOAL_UNITS[GOAL_STATS[achievement]],
-		"Name": GOAL_NAMES[achievement],
+		"Unit": GoalTable.GOAL_UNITS[GoalTable.GOAL_STATS[achievement]],
+		"Name": GoalTable.GOAL_NAMES[achievement],
 		"Progress": progress_text,
 	}
 

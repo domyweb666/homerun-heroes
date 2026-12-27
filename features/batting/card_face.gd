@@ -1,7 +1,7 @@
 class_name CardFace
 extends Control
 ## 一張卡的樣子：種類顏色的外框和底紋、圖示、特別大的數字、名字、效果。商店、手上、打擊中三種大小都畫這一份。
-## 只管畫。名字、效果、大字從 CardText 讀，多幾分從 CardDeck 讀，改了數值不用回來改這裡。
+## 只管畫。名字、效果、大字從 CardText 讀，多幾分從 CardTable 讀，改了數值不用回來改這裡。
 
 # FULL 是商店架上的大卡，MINI 是商店裡手上的卡，CHIP 是打擊時上方的小牌。
 enum Layout { FULL, MINI, CHIP }
@@ -10,13 +10,14 @@ const ICONS: Texture2D = preload("res://features/batting/card_icons.svg")
 const SKIN: Texture2D = preload("res://features/batting/ui_skin.svg")
 # 圖集一格多大、一列幾格。前五列是圖示，照 CardDeck.Card 的順序排；最後一列是底紋，照 CardDeck.Kind 排。
 const CELL_PX: float = 256.0
-const ICON_COLUMNS: int = 4
+const ICON_COLUMNS: int = 5
 const PATTERN_ROW: int = 5
 const KIND_COLORS: Dictionary[CardDeck.Kind, Color] = {
 	CardDeck.Kind.SCORE: Color("3d8bff"),
 	CardDeck.Kind.RUNNER: Color("ff9412"),
 	CardDeck.Kind.PITCH: Color("33c93a"),
 	CardDeck.Kind.MONEY: Color("ff4fa3"),
+	CardDeck.Kind.MULTIPLIER: Color("9a5cff"),
 }
 const FRAME_REGION: Rect2 = Rect2(388, 260, 120, 120)
 const PLATE_REGION: Rect2 = Rect2(516, 388, 120, 120)
@@ -90,8 +91,8 @@ func show_sealed(is_sealed: bool) -> void:
 
 # 卡片上最大的那幾個字：會多得分的寫「+幾」，其他的寫幫了什麼。
 static func get_badge_text(card: CardDeck.Card) -> String:
-	if CardDeck.SCORE_BONUSES.has(card):
-		return SCORE_BADGE_FORMAT % CardDeck.SCORE_BONUSES[card]
+	if CardTable.SCORE_BONUSES.has(card):
+		return SCORE_BADGE_FORMAT % CardTable.SCORE_BONUSES[card]
 	return CardText.BADGES[card]
 
 
@@ -126,7 +127,7 @@ func _draw_full() -> void:
 	_draw_piece(PAPER_REGION, FULL_PAPER, Color.WHITE)
 	_draw_line(poster, get_badge_text(_card), FULL_NUMBER, NUMBER_SIZE_PX, NUMBER_COLOR)
 	_draw_effect()
-	var kind_name := Shop.KIND_NAMES[CardDeck.CARD_KINDS[_card]]
+	var kind_name := Shop.KIND_NAMES[CardTable.CARD_KINDS[_card]]
 	_draw_line(poster, kind_name, FULL_KIND, KIND_SIZE_PX, _get_kind_color())
 
 
@@ -210,7 +211,7 @@ func _draw_piece(region: Rect2, box: Rect2, tint: Color) -> void:
 func _draw_pattern(box: Rect2) -> void:
 	var share := box.size / maxf(box.size.x, box.size.y)
 	var region_size := share * CELL_PX
-	var cell_start := Vector2(CardDeck.CARD_KINDS[_card], PATTERN_ROW) * CELL_PX
+	var cell_start := Vector2(CardTable.CARD_KINDS[_card], PATTERN_ROW) * CELL_PX
 	var region := Rect2(cell_start + (Vector2.ONE * CELL_PX - region_size) * 0.5, region_size)
 	draw_texture_rect_region(ICONS, box, region, _get_kind_color())
 
@@ -221,7 +222,7 @@ func _draw_icon(box: Rect2) -> void:
 
 
 func _get_kind_color() -> Color:
-	return KIND_COLORS[CardDeck.CARD_KINDS[_card]]
+	return KIND_COLORS[CardTable.CARD_KINDS[_card]]
 
 
 func _get_poster_font() -> Font:

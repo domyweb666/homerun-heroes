@@ -1,0 +1,323 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/credits/credits_page.gd" id="script"]
+[ext_resource type="Theme" path="res://features/batting/arcade_theme.tres" id="theme"]
+[ext_resource type="FontFile" path="res://features/credits/license_font.ttf" id="license_font"]
+
+[sub_resource type="StyleBoxFlat" id="Box_track"]
+content_margin_left = 5.0
+content_margin_top = 5.0
+content_margin_right = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.0196, 0.0157, 0.0588, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="Box_grab"]
+content_margin_left = 5.0
+content_margin_top = 5.0
+content_margin_right = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(1, 0.85, 0.1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="Theme" id="Theme_scroll"]
+VScrollBar/styles/grabber = SubResource("Box_grab")
+VScrollBar/styles/grabber_highlight = SubResource("Box_grab")
+VScrollBar/styles/grabber_pressed = SubResource("Box_grab")
+VScrollBar/styles/scroll = SubResource("Box_track")
+
+[node name="CreditsPage" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.071, 0.063, 0.18, 1)
+
+[node name="Frame" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 50.0
+offset_right = -50.0
+offset_bottom = -96.0
+theme_override_constants/separation = 28
+
+[node name="TitleLabel" type="Label" parent="Frame"]
+layout_mode = 2
+theme_type_variation = &"PosterLabel"
+theme_override_colors/font_color = Color(1, 0.85, 0.1, 1)
+theme_override_constants/outline_size = 30
+theme_override_constants/shadow_outline_size = 30
+theme_override_font_sizes/font_size = 96
+text = "製作名單"
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="Frame"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme = SubResource("Theme_scroll")
+horizontal_scroll_mode = 0
+scroll_deadzone = 12
+
+[node name="Margin" type="MarginContainer" parent="Frame/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_right = 36
+
+[node name="Entries" type="VBoxContainer" parent="Frame/Scroll/Margin"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="Heading1" type="Label" parent="Frame/Scroll/Margin/Entries"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.1, 1)
+theme_override_font_sizes/font_size = 54
+theme_type_variation = &"SmallPosterLabel"
+text = "人物和球場"
+autowrap_mode = 3
+
+[node name="Text1" type="Label" parent="Frame/Scroll/Margin/Entries"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 40
+text = "人物、球場的 3D 模型和圖：AI 生成"
+autowrap_mode = 3
+
+[node name="Gap1" type="Control" parent="Frame/Scroll/Margin/Entries"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Heading2" type="Label" parent="Frame/Scroll/Margin/Entries"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.1, 1)
+theme_override_font_sizes/font_size = 54
+theme_type_variation = &"SmallPosterLabel"
+text = "人物的動作"
+autowrap_mode = 3
+
+[node name="Text2" type="Label" parent="Frame/Scroll/Margin/Entries"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 40
+text = "打者揮棒、投手投球：Adobe Mixamo"
+autowrap_mode = 3
+
+[node name="Gap2" type="Control" parent="Frame/Scroll/Margin/Entries"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Heading3" type="Label" parent="Frame/Scroll/Margin/Entries"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.1, 1)
+theme_override_font_sizes/font_size = 54
+theme_type_variation = &"SmallPosterLabel"
+text = "聲音"
+autowrap_mode = 3
+
+[node name="Text3" type="Label" parent="Frame/Scroll/Margin/Entries"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 40
+text = "打擊時的搖滾音樂：ElevenLabs Music，AI 生成
+投手進場、最後五球的音效：ElevenLabs Sound Effects，AI 生成
+其他音樂和音效：用電腦程式做的"
+autowrap_mode = 3
+
+[node name="Gap3" type="Control" parent="Frame/Scroll/Margin/Entries"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Heading4" type="Label" parent="Frame/Scroll/Margin/Entries"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.1, 1)
+theme_override_font_sizes/font_size = 54
+theme_type_variation = &"SmallPosterLabel"
+text = "字型"
+autowrap_mode = 3
+
+[node name="Text4" type="Label" parent="Frame/Scroll/Margin/Entries"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 40
+text = "思源黑體（Noto Sans TC）：Adobe
+Dela Gothic One：The Dela Gothic Project Authors
+照 SIL OFL 1.1 授權使用，只留用得到的字"
+autowrap_mode = 3
+
+[node name="Gap4" type="Control" parent="Frame/Scroll/Margin/Entries"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Heading5" type="Label" parent="Frame/Scroll/Margin/Entries"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.1, 1)
+theme_override_font_sizes/font_size = 54
+theme_type_variation = &"SmallPosterLabel"
+text = "遊戲引擎"
+autowrap_mode = 3
+
+[node name="Text5" type="Label" parent="Frame/Scroll/Margin/Entries"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 40
+text = "Godot Engine，MIT 授權
+godotengine.org"
+autowrap_mode = 3
+
+[node name="Gap5" type="Control" parent="Frame/Scroll/Margin/Entries"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Heading6" type="Label" parent="Frame/Scroll/Margin/Entries"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.1, 1)
+theme_override_font_sizes/font_size = 54
+theme_type_variation = &"SmallPosterLabel"
+text = "廣告"
+autowrap_mode = 3
+
+[node name="Text6" type="Label" parent="Frame/Scroll/Margin/Entries"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 40
+text = "廣告外掛：Poing Studios，MIT 授權
+廣告服務：Google Mobile Ads SDK"
+autowrap_mode = 3
+
+[node name="Gap6" type="Control" parent="Frame/Scroll/Margin/Entries"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Heading7" type="Label" parent="Frame/Scroll/Margin/Entries"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.1, 1)
+theme_override_font_sizes/font_size = 54
+theme_type_variation = &"SmallPosterLabel"
+text = "授權原文"
+autowrap_mode = 3
+
+[node name="Text7" type="Label" parent="Frame/Scroll/Margin/Entries"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 40
+text = "用別人做的東西，要附上對方的授權。下面照原文放，是英文的。"
+autowrap_mode = 3
+
+[node name="FontLicense" type="Label" parent="Frame/Scroll/Margin/Entries"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.8, 0.95, 1)
+theme_override_fonts/font = ExtResource("license_font")
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 28
+text = "
+Fonts (Noto Sans TC, Dela Gothic One)
+
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+
+Copyright 2020 The Dela Gothic Project Authors (https://github.com/syakuzen/DelaGothic)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: https://openfontlicense.org
+
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+
+PREAMBLE The goals of the Open Font License (OFL) are to stimulate worldwide development of collaborative font projects, to support the font creation efforts of academic and linguistic communities, and to provide a free and open framework in which fonts may be shared and improved in partnership with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and redistributed freely as long as they are not sold by themselves. The fonts, including any derivative works, can be bundled, embedded, redistributed and/or sold with any software provided that any reserved names are not used by derivative works. The fonts and derivatives, however, cannot be released under any other type of license. The requirement for fonts to remain under this license does not apply to any document created using the fonts or their derivatives.
+
+DEFINITIONS \"Font Software\" refers to the set of files released by the Copyright Holder(s) under this license and clearly marked as such. This may include source files, build scripts and documentation.
+
+\"Reserved Font Name\" refers to any names specified as such after the copyright statement(s).
+
+\"Original Version\" refers to the collection of Font Software components as distributed by the Copyright Holder(s).
+
+\"Modified Version\" refers to any derivative made by adding to, deleting, or substituting -- in part or in whole -- any of the components of the Original Version, by changing formats or by porting the Font Software to a new environment.
+
+\"Author\" refers to any designer, engineer, programmer, technical writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS Permission is hereby granted, free of charge, to any person obtaining a copy of the Font Software, to use, study, copy, merge, embed, modify, redistribute, and sell modified and unmodified copies of the Font Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components, in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled, redistributed and/or sold with any software, provided that each copy contains the above copyright notice and this license. These can be included either as stand-alone text files, human-readable headers or in the appropriate machine-readable metadata fields within text or binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font Name(s) unless explicit written permission is granted by the corresponding Copyright Holder. This restriction only applies to the primary font name as presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font Software shall not be used to promote, endorse or advertise any Modified Version, except to acknowledge the contribution(s) of the Copyright Holder(s) and the Author(s) or with their explicit written permission.
+
+5) The Font Software, modified or unmodified, in part or in whole, must be distributed entirely under this license, and must not be distributed under any other license. The requirement for fonts to remain under this license does not apply to any document created using the Font Software.
+
+TERMINATION This license becomes null and void if any of the above conditions are not met.
+
+DISCLAIMER THE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE."
+autowrap_mode = 3
+
+[node name="AdLicense" type="Label" parent="Frame/Scroll/Margin/Entries"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.8, 0.95, 1)
+theme_override_fonts/font = ExtResource("license_font")
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 28
+text = "
+AdMob plugin (Poing Studios)
+
+MIT License
+
+Copyright (c) 2020-present Poing Studios
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+autowrap_mode = 3
+
+[node name="EngineLicense" type="Label" parent="Frame/Scroll/Margin/Entries"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.8, 0.95, 1)
+theme_override_fonts/font = ExtResource("license_font")
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 28
+text = ""
+autowrap_mode = 3
+
+[node name="CloseButton" type="Button" parent="Frame"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"GoldButton"
+theme_override_font_sizes/font_size = 76
+text = "關閉"

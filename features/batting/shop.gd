@@ -1,6 +1,6 @@
 class_name Shop
 extends Panel
-## 商店：開局和每次過關打開。上面寫這一局的王牌和下一位要幾分，中間三張卡點一下就買，下面是手上的卡，選了才能賣。
+## 商店：每次過關打開。上面寫這一局的王牌和下一位要幾分，中間三張卡點一下就買，下面是手上的卡，選了才能賣。
 ## 錢夠不夠、放不放得下、賣多少都由 GameFlow 決定，這裡只抽要擺哪三張、把玩家點的交回去。卡面由 CardFace 畫。
 ## 要動腦的事都在這裡，打擊的時候沒有別的東西要按（規格在 .vibe/玩法規劃-小丑牌式.md）。
 
@@ -13,8 +13,8 @@ const KIND_NAMES: Dictionary[CardDeck.Kind, String] = {
 	CardDeck.Kind.RUNNER: "跑壘",
 	CardDeck.Kind.PITCH: "球數",
 	CardDeck.Kind.MONEY: "錢",
+	CardDeck.Kind.MULTIPLIER: "倍率",
 }
-const OPENING_TITLE: String = "先買張卡"
 const BEATEN_FORMAT: String = "過關！領 %d 元"
 const MONEY_FORMAT: String = "%d 元"
 const MONEY_SIZE_PX: int = 58
@@ -136,8 +136,7 @@ func _draw_offers(old_offers: Array[CardDeck.Card]) -> void:
 
 # 標題、這一局的王牌、下一位要幾分，開著的時候不會變。
 func _show_next_pitcher(notice: String) -> void:
-	var is_beaten := _game_flow.round_step == GameFlow.RoundStep.PITCHER_BEATEN
-	var title := BEATEN_FORMAT % _game_flow.last_earned_money if is_beaten else OPENING_TITLE
+	var title := BEATEN_FORMAT % _game_flow.last_earned_money
 	BattingHud.fit_text(_title_label, notice if notice else title, TITLE_SIZE_PX)
 	var next_order := _game_flow.get_next_pitcher_order()
 	var boss := BossRules.calc_inning_boss(next_order, _game_flow.boss_roll)
@@ -160,7 +159,7 @@ func _show_stock() -> void:
 			_dress_offer(offer, _offered_cards[offer_index])
 		sold_mark.visible = not offer.visible and offer_index < _offered_cards.size()
 	var has_other_card := not _find_drawable_cards().all(_offered_cards.has)
-	_refresh_button.text = REFRESH_FORMAT % PitcherTargets.REFRESH_MONEY
+	_refresh_button.text = REFRESH_FORMAT % _game_flow.get_refresh_money()
 	_refresh_button.disabled = not (has_other_card and _game_flow.can_refresh_shop())
 	for slot_index in _slots.get_child_count():
 		_dress_slot(_slots.get_child(slot_index) as Button, slot_index)
@@ -185,7 +184,7 @@ func _dress_offer(offer: Button, card: CardDeck.Card) -> void:
 	var face := offer.get_node("Face") as CardFace
 	face.show_card(card)
 	face.modulate = DIMMED_COLOR if offer.disabled else Color.WHITE
-	var price := CardDeck.CARD_PRICES[card]
+	var price := CardTable.CARD_PRICES[card]
 	var price_label := offer.get_node("PricePlate/Price") as Label
 	price_label.text = MONEY_FORMAT % price
 	price_label.modulate = PRICE_COLOR if price <= _game_flow.money else TOO_EXPENSIVE_COLOR
@@ -218,7 +217,7 @@ func _show_detail() -> void:
 		return
 	var card := held_cards[_picked_slot]
 	_detail_name.text = CardText.NAMES[card]
-	_detail_name.modulate = CardFace.KIND_COLORS[CardDeck.CARD_KINDS[card]]
+	_detail_name.modulate = CardFace.KIND_COLORS[CardTable.CARD_KINDS[card]]
 	_detail_label.text = CardText.EFFECTS[card]
 	_sell_button.text = SELL_FORMAT % CardDeck.get_sell_price(card)
 
@@ -260,6 +259,8 @@ func _on_sell_pressed() -> void:
 func _on_go_pressed() -> void:
 	if _is_guarding or not visible:
 		return
+	# 先開回來再收，投手進場的第一格才不會是黑的。
+	get_viewport().disable_3d = false
 	visible = false
 	tapped.emit()
 	closed.emit()
@@ -286,6 +287,8 @@ func _pop_in() -> void:
 	_content.pivot_offset = _content.size * 0.5
 	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_parallel()
 	_tween.tween_callback(func() -> void: _is_guarding = false).set_delay(TAP_GUARD_SEC)
+	# 商店的底不透明、蓋滿畫面，自己也沒有 3D 的東西，彈完就不用畫後面的球場，手機比較不燙。
+	_tween.tween_callback(func() -> void: get_viewport().disable_3d = true).set_delay(POP_SEC)
 	var pop_tween := _tween.tween_property(_content, "scale", Vector2.ONE, POP_SEC)
 	pop_tween.from(Vector2.ONE * POP_START_SCALE)
 	pop_tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
