@@ -4,7 +4,7 @@ extends Node3D
 ## 只管演。打出什麼、幾分、最高分都由外面傳進來，這裡不判定、不記帳。
 
 # 全壘打連起來的那一刻發出去，大字、升級音效接這個。
-signal combo_hit(combo_count: int)
+signal combo_hit(combo_count: int, streak_score: int)
 
 # 從球飛出去那一刻算起的秒數。安打的慶祝要在投手動之前演完，所以要比 batting.gd 的 PREPARE_SEC 短。
 # 全壘打原本 2.1 秒，多米 2026-12-21：「節奏還是很拖」，縮到這麼短。
@@ -169,8 +169,8 @@ func show_pickoff(game_flow: GameFlow) -> void:
 		_message_label.offset.y = PICKOFF_RAISE_PX
 
 
-# combo_count 是全壘打連到第幾支（GameFlow.get_combo_count），沒連起來是 0。
-func play(result: TimingJudge.SwingResult, combo_count: int) -> void:
+# combo_count 是全壘打連到第幾支（GameFlow.get_combo_count），沒連起來是 0。streak_score 是這一支因為連轟多拿幾分。
+func play(result: TimingJudge.SwingResult, combo_count: int, streak_score: int = 0) -> void:
 	if not BOARD_MESSAGES.has(result):
 		return
 	stop()
@@ -191,7 +191,7 @@ func play(result: TimingJudge.SwingResult, combo_count: int) -> void:
 		return
 	_fireworks.play(combo_count)
 	if combo_count >= GameFlow.COMBO_START_STREAK:
-		combo_hit.emit(combo_count)
+		combo_hit.emit(combo_count, streak_score)
 
 
 # 全部停掉，看板換回分數。演完了再呼叫也沒關係。

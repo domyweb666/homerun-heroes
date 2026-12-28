@@ -60,6 +60,7 @@ func _open_batting_scene() -> Node:
 	var scene := BATTING_SCENE.instantiate()
 	root.add_child(scene)
 	await physics_frame
+	(scene.get_node("%StartScreen/%StartButton") as Button).pressed.emit()
 	return scene
 
 

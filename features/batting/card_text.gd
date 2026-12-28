@@ -27,7 +27,7 @@ const NAMES: Dictionary[CardDeck.Card, String] = {
 	CardDeck.Card.MOBILE_SQUAD: "機動隊",
 	CardDeck.Card.FULL_HAND: "全到齊",
 	CardDeck.Card.CLEANUP: "第四棒",
-	CardDeck.Card.BIG_RALLY: "大局",
+	CardDeck.Card.BIG_RALLY: "趁勝追擊",
 	CardDeck.Card.LAST_STAND: "背水戰",
 }
 const EFFECTS: Dictionary[CardDeck.Card, String] = {

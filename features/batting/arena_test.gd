@@ -11,7 +11,7 @@ const BOSS_SIGNATURES: Dictionary[String, String] = {
 }
 const BOSS_INTRO_ORDERS: Array[int] = [2, 5, 11]
 # 五張卡的名字要排得進一行。
-const CARD_NAME_LENGTH_MAX: int = 3
+const CARD_NAME_LENGTH_MAX: int = 4
 # 卡面的紙放得下幾行。
 const EFFECT_LINE_MAX: int = 3
 const BATTING_SCRIPT: GDScript = preload("res://features/batting/batting.gd")
@@ -136,7 +136,7 @@ func _test_tables() -> void:
 		_check(CardFace.KIND_COLORS.has(kind) and Shop.KIND_NAMES.has(kind), "第 %d 種卡有顏色和名字" % kind)
 	for card: CardDeck.Card in CardDeck.Card.values():
 		var card_name := CardText.NAMES[card]
-		_check(card_name.length() <= CARD_NAME_LENGTH_MAX, "「%s」要在三個字以內" % card_name)
+		_check(card_name.length() <= CARD_NAME_LENGTH_MAX, "「%s」的名字太長" % card_name)
 
 
 # 圖示照 Card 的順序排在圖集裡，加新卡就要補一格。海報字型是子集，新的名字用到沒收的字會變細體。
@@ -265,7 +265,8 @@ func _open_batting_scene() -> Node:
 	var scene := (load("res://features/batting/batting.tscn") as PackedScene).instantiate()
 	root.add_child(scene)
 	await physics_frame
-	# 一開遊戲第一位就在演進場，先收掉：人還在放大縮小，出手點會量不準。
+	(scene.get_node("%StartScreen/%StartButton") as Button).pressed.emit()
+	# 按了開始第一位就在演進場，先收掉：人還在放大縮小，出手點會量不準。
 	(scene.get_node("%EntranceShow") as EntranceShow).stop_show()
 	return scene
 

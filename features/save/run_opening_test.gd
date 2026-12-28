@@ -34,12 +34,13 @@ func _check(is_passed: bool, description: String) -> void:
 	print("沒過：" + description)
 
 
-# 存檔換成測試自己的，不碰真的那一份。
+# 存檔換成測試自己的，不碰真的那一份。開始畫面自己的測試在 start_screen_test.gd，這裡直接按開始。
 func _open_scene() -> Node:
 	var scene := BATTING_SCENE.instantiate()
 	scene._run_save = RunSave.new(TEST_PATH)
 	root.add_child(scene)
 	await physics_frame
+	(scene.get_node("%StartScreen/%StartButton") as Button).pressed.emit()
 	return scene
 
 
@@ -61,7 +62,7 @@ func _test_new_round() -> void:
 	var shop := scene.get_node("%Shop") as Shop
 	var hint := scene.get_node("%SwingHint") as SwingHint
 	var flow: GameFlow = scene._game_flow
-	_check(not shop.visible and _get_intro(scene).visible, "一開遊戲就是第一位投手亮卡，不是商店")
+	_check(not shop.visible and _get_intro(scene).visible, "按了開始就是第一位投手亮卡，不是商店")
 	_check(flow.pitcher_order == 0 and flow.get_pitches_left() == 10, "第一位、10 球")
 	_check(flow.money == GameFlow.START_MONEY and flow.pitcher_score == 0, "開局的錢還在，0 分")
 	_check(not hint.visible, "亮卡的時候還沒有提示")

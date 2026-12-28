@@ -13,7 +13,7 @@ const STRIKE_RESULTS: Array[TimingJudge.SwingResult] = [
 	TimingJudge.SwingResult.TOO_EARLY,
 	TimingJudge.SwingResult.TOO_LATE,
 ]
-# 連續第幾支全壘打開始算連轟，畫面的大字和語音看這個。
+# 連續第幾支全壘打開始算連轟，加分、畫面的大字和語音看這個。
 const COMBO_START_STREAK: int = 2
 # 開局就有，打贏第一位、第一次進商店時才用得到。
 const START_MONEY: int = 12
@@ -30,16 +30,18 @@ var last_earned_money: int = 0
 var shop_refresh_count: int = 0
 var card_deck: CardDeck = CardDeck.new()
 var pitch_brain: PitchBrain = PitchBrain.new()
-# 決定四局的王牌是誰，畫面開局時抽。接著是第幾位投手（0 是第一位），和對這一位拿了幾分、他投了幾球（界外球不算）、卡片讓他多投幾球（負的是少投）、被打幾支全壘打。
+# 決定四局的王牌是誰，畫面開局時抽。接著是第幾位投手（0 是第一位），和對這一位拿了幾分、他投了幾球（界外球不算）、卡片讓他多投幾球（負的是少投）、被打幾支全壘打、現在連續幾支（換投手就從頭算）。
 var boss_roll: int = 0
 var pitcher_order: int = 0
 var pitcher_score: int = 0
 var pitcher_pitch_count: int = 0
 var pitcher_bonus_pitch_count: int = 0
 var pitcher_home_run_count: int = 0
-# 上一球跑回本壘幾人、卡片多給幾分（加的和乘出來的）、發動了哪幾張卡、有沒有人被牽制王抓走，畫面要秀。
+var pitcher_home_run_streak: int = 0
+# 上一球跑回本壘幾人、卡片多給幾分（加的和乘出來的）、連轟多給幾分、發動了哪幾張卡、有沒有人被牽制王抓走，畫面要秀。
 var last_run_count: int = 0
 var last_bonus_score: int = 0
+var last_streak_score: int = 0
 var last_fired_cards: Array[CardDeck.Card] = []
 var has_picked_off: bool = false
 # 上一支安打之後漏了幾球，和這一輪打完幾球。球要多快看後面這個（PitchSpeed.calc_speed_scale）。
@@ -67,9 +69,9 @@ static func start_new_game(new_boss_roll: int = 0) -> GameFlow:
 	return current_game
 
 
-# 連轟到第幾支。還沒連起來（不到 2 支）回 0。
+# 對這位投手連轟到第幾支，跟加分看同一個數字。還沒連起來（不到 2 支）回 0。
 func get_combo_count() -> int:
-	return home_run_streak if home_run_streak >= COMBO_START_STREAK else 0
+	return pitcher_home_run_streak if pitcher_home_run_streak >= COMBO_START_STREAK else 0
 
 
 func get_target_score() -> int:
@@ -172,6 +174,7 @@ func record_swing(outcome: TimingJudge.SwingOutcome, is_special_pitch: bool = fa
 		return 0
 	last_run_count = 0
 	last_bonus_score = 0
+	last_streak_score = 0
 	last_fired_cards = []
 	has_picked_off = false
 	if outcome.result == TimingJudge.SwingResult.FOUL:
@@ -233,6 +236,7 @@ func _beat_pitcher() -> void:
 func _open_pitcher() -> void:
 	pitcher_pitch_count = 0
 	pitcher_home_run_count = 0
+	pitcher_home_run_streak = 0
 	card_deck.reset_used_counts()
 	var sealed_slot := get_sealed_slot()
 	pitcher_bonus_pitch_count = card_deck.calc_bonus_pitch_count(sealed_slot)
@@ -255,6 +259,7 @@ func _play_ball(result: TimingJudge.SwingResult, is_special_pitch: bool) -> int:
 	state.sealed_slot = get_sealed_slot()
 	if result in STRIKE_RESULTS:
 		home_run_streak = 0
+		pitcher_home_run_streak = 0
 		hit_streak = 0
 		miss_count += 1
 	else:
@@ -266,7 +271,8 @@ func _play_ball(result: TimingJudge.SwingResult, is_special_pitch: bool) -> int:
 	run_count += last_run_count
 	var ball_score := PitcherTargets.calc_swing_score(result, last_run_count)
 	last_bonus_score = CardDeck.calc_bonus_score(last_fired_cards, ball_score)
-	return ball_score + last_bonus_score
+	last_streak_score = PitcherTargets.calc_streak_score(pitcher_home_run_streak)
+	return ball_score + last_bonus_score + last_streak_score
 
 
 func _count_hit(state: CardDeck.SwingState) -> void:
@@ -279,6 +285,7 @@ func _count_hit(state: CardDeck.SwingState) -> void:
 	home_run_count += int(is_home_run)
 	pitcher_home_run_count += int(is_home_run)
 	home_run_streak = home_run_streak + 1 if is_home_run else 0
+	pitcher_home_run_streak = pitcher_home_run_streak + 1 if is_home_run else 0
 	best_home_run_streak = maxi(best_home_run_streak, home_run_streak)
 	grand_slam_count += int(is_home_run and state.runner_count == BASE_COUNT)
 

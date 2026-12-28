@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cej2n8v2sisb"
-path="res://.godot/imported/pickoff_rig_basecolor.png-bceec76c72c9d3ffcb2db857d2d48246.ctex"
+path.bptc="res://.godot/imported/pickoff_rig_basecolor.png-bceec76c72c9d3ffcb2db857d2d48246.bptc.ctex"
+path.astc="res://.godot/imported/pickoff_rig_basecolor.png-bceec76c72c9d3ffcb2db857d2d48246.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "183b0b69b68c783d190313144da6c50f"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://features/batting/pickoff_rig_basecolor.png"
-dest_files=["res://.godot/imported/pickoff_rig_basecolor.png-bceec76c72c9d3ffcb2db857d2d48246.ctex"]
+dest_files=["res://.godot/imported/pickoff_rig_basecolor.png-bceec76c72c9d3ffcb2db857d2d48246.bptc.ctex", "res://.godot/imported/pickoff_rig_basecolor.png-bceec76c72c9d3ffcb2db857d2d48246.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

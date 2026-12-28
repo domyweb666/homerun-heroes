@@ -65,7 +65,7 @@ const GOAL_STATS: Dictionary[SaveStore.Achievement, GoalStat] = {
 }
 # CAREER_ 開頭的一輪一輪加上去，再爛的一輪也會往前。其他的都是一輪之內要做到，不累計。
 # THOUSAND_HIT、FIVE_THOUSAND_HIT 是分數乘倍率時代取的代號，存檔在用不能改名。
-# 滿貫砲不靠卡片是 100 分，配大局剛好 150 分，配第四棒剛好 200 分。改了門檻，名字要一起改。
+# 滿貫砲不靠卡片是 100 分，配趁勝追擊剛好 150 分，配第四棒剛好 200 分。改了門檻，名字要一起改。
 # 2026-12-28 從 115、130 分改上來：有了倍率卡，模擬的一般玩家一輪裡有六成打得出 115 分，太容易。
 const GOAL_TARGETS: Dictionary[SaveStore.Achievement, int] = {
 	SaveStore.Achievement.FIRST_HIT: 1,

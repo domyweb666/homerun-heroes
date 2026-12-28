@@ -34,6 +34,7 @@ func _test_glove_colors() -> void:
 	var scene := (load("res://features/batting/batting.tscn") as PackedScene).instantiate()
 	root.add_child(scene)
 	await physics_frame
+	(scene.get_node("%StartScreen/%StartButton") as Button).pressed.emit()
 	var arena := scene.get_node("%Arena") as Arena
 	var pitcher := scene.get_node("%Pitcher") as Node3D
 	var flow := GameFlow.new()

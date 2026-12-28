@@ -81,6 +81,7 @@ func _find_count_names() -> Array[StringName]:
 	var names: Array[StringName] = []
 	var skipped_names: Array[String] = ["boss_roll", "round_step", "pitcher_score"]
 	skipped_names += ["pitcher_pitch_count", "pitcher_bonus_pitch_count", "pitcher_home_run_count"]
+	skipped_names += ["pitcher_home_run_streak", "last_streak_score"]
 	skipped_names += ["last_earned_money", "last_run_count", "last_bonus_score"]
 	skipped_names += ["shop_refresh_count"]
 	for property in GameFlow.new().get_property_list():

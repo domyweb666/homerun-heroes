@@ -27,6 +27,7 @@
 [ext_resource type="Material" path="res://features/batting/night_backdrop.tres" id="32_backdrop"]
 [ext_resource type="PackedScene" path="res://features/batting/swing_hint.tscn" id="33_swing_hint"]
 [ext_resource type="PackedScene" path="res://features/batting/fps_badge.tscn" id="34_fps_badge"]
+[ext_resource type="PackedScene" path="res://features/batting/start_screen.tscn" id="35_start_screen"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tap_area"]
 
@@ -348,6 +349,11 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
+[node name="StartScreen" parent="." instance=ExtResource("35_start_screen")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
 [node name="FpsBadge" parent="." instance=ExtResource("34_fps_badge")]
 layout_mode = 1
 
@@ -368,6 +374,7 @@ one_shot = true
 [connection signal="combo_hit" from="FieldView/Celebration" to="Sound" method="play_combo_voice"]
 [connection signal="round_over_opened" from="Hud" to="Sound" method="fade_music_out"]
 [connection signal="tapped" from="Shop" to="Sound" method="play" binds= [14]]
+[connection signal="start_pressed" from="StartScreen" to="Sound" method="play" binds= [14]]
 
 [editable path="FieldView/NightBackdrop"]
 [editable path="FieldView/Stadium"]

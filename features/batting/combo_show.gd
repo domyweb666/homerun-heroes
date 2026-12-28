@@ -2,7 +2,7 @@ class_name ComboShow
 extends Control
 ## 連轟演出：全壘打連到第 2 支開始，大字從很大砸下來，落地震一下、閃光、噴放射線，手機跟著震。
 ## 連越多字越大、越亮、光越多，顏色一級一級變，8 支以上是金色。字長什麼樣子在 BigWord。
-## 只管演。連到第幾支由慶祝動畫的 combo_hit 傳進來，這裡不判定、不記帳，也不吃點擊。
+## 只管演。連到第幾支、多拿幾分由慶祝動畫的 combo_hit 傳進來，這裡不判定、不記帳，也不吃點擊。
 ## 大字擺在手上的卡底下，位置在場景的 Spot。瀏海把卡往下推的手機，大字跟著往下。
 
 # 這幾張表都照「連到第幾支」查，多米 2026-12-21 定的字。
@@ -15,6 +15,8 @@ const MESSAGES: Dictionary[int, String] = {
 	7: "接管比賽！",
 	8: "全壘打之神！",
 }
+# 大字底下那一行，跟著大字一起來、一起走。
+const STREAK_SCORE_FORMAT: String = "連轟 +%d 分"
 # 最後一級，再多支也是這一句。
 const MAX_COMBO: int = 8
 const COLORS: Dictionary[int, Color] = {
@@ -68,6 +70,7 @@ var _is_top: bool = false
 @onready var _center: Control = %Center
 @onready var _rays: Node2D = %Rays
 @onready var _word: BigWord = %Word
+@onready var _streak_score_label: Label = %StreakScoreLabel
 
 
 func _ready() -> void:
@@ -88,7 +91,7 @@ static func calc_power(combo_count: int) -> float:
 	return clampf(inverse_lerp(GameFlow.COMBO_START_STREAK, MAX_COMBO, level), 0.0, 1.0)
 
 
-func play(combo_count: int) -> void:
+func play(combo_count: int, streak_score: int) -> void:
 	stop()
 	var level := calc_level(combo_count)
 	if level == 0:
@@ -96,6 +99,7 @@ func play(combo_count: int) -> void:
 	var power := calc_power(combo_count)
 	_is_top = level == MAX_COMBO
 	dress_word(_word, level)
+	_streak_score_label.text = STREAK_SCORE_FORMAT % streak_score
 	_ray_count = roundi(lerpf(RAY_COUNTS.x, RAY_COUNTS.y, power))
 	_ray_length_px = lerpf(RAY_LENGTHS_PX.x, RAY_LENGTHS_PX.y, power)
 	_ray_color = Color(COLORS[level], lerpf(RAY_ALPHAS.x, RAY_ALPHAS.y, power))

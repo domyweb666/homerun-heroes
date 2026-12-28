@@ -13,16 +13,16 @@ const SWING_RESULTS: Dictionary[String, TimingJudge.SwingResult] = {
 	"漏": TimingJudge.SwingResult.TOO_LATE,
 }
 # 規格的倍率，自己寫一份，不借用被測模組的常數來對答案。
-const MULTIPLIER_TEXTS: Dictionary[String, String] = {"第四棒": "×2", "大局": "×1.5", "背水戰": "×1.25"}
+const MULTIPLIER_TEXTS: Dictionary[String, String] = {"第四棒": "×2", "趁勝追擊": "×1.5", "背水戰": "×1.25"}
 # [手上的卡, 劇本, 每一球得幾分, 說明]
 const SCORE_CASES: Array[Array] = [
-	["第四棒 大局", "一 一 全", "10 10 212", "85 分：多 100% 加多 50% 是 2.5 倍，不是 3 倍"],
+	["第四棒 趁勝追擊", "一 一 全", "10 10 212", "85 分：多 100% 加多 50% 是 2.5 倍，不是 3 倍"],
 	["第四棒 背水戰", "全", "123", "55 分的 2.25 倍，123.75 捨去"],
-	["第四棒 大局 背水戰", "一 一 一 全", "12 12 17 275", "三張一起是 2.75 倍"],
-	["大局 背水戰", "一 一 一", "12 12 17", "第三支 10 分的 1.75 倍，17.5 捨去"],
+	["第四棒 趁勝追擊 背水戰", "一 一 一 全", "12 12 17 275", "三張一起是 2.75 倍"],
+	["趁勝追擊 背水戰", "一 一 一", "12 12 17", "第三支 10 分的 1.75 倍，17.5 捨去"],
 	["第四棒 開路", "全", "125", "55 分兩倍，開路的 15 分不乘"],
-	["大局 滿貫", "一 一 一 全", "10 10 15 190", "滿貫砲 100 分的 1.5 倍，滿貫的 40 分不乘"],
-	["第四棒 陽春砲 豪賭", "全 全", "145 75", "兩張加分的都不乘，第二支只剩豪賭"],
+	["趁勝追擊 滿貫", "一 一 一 全", "10 10 15 190", "滿貫砲 100 分的 1.5 倍，滿貫的 40 分不乘"],
+	["第四棒 陽春砲 豪賭", "全 全", "145 85", "兩張加分的都不乘，第二支剩豪賭和連轟"],
 	["背水戰 盜壘", "二 漏 漏", "25 0 15", "漏球盜回來的分不乘"],
 ]
 # [手上的卡, 開打先得幾分]
@@ -144,9 +144,9 @@ func _test_bonus_account() -> void:
 	_check(flow.last_fired_cards.is_empty() and flow.last_bonus_score == 0, "界外球沒有卡發動")
 
 
-# 被鐵壁擋掉的安打不問卡片，也不用掉大局的次數。
+# 被鐵壁擋掉的安打不問卡片，也不用掉趁勝追擊的次數。
 func _test_iron_wall() -> void:
-	var flow := _make_boss_flow(BossRules.Boss.IRON_WALL, "大局 背水戰")
+	var flow := _make_boss_flow(BossRules.Boss.IRON_WALL, "趁勝追擊 背水戰")
 	flow.is_base_occupied = [true, true, false]
 	_check(_play(flow, "一 一 全") == "0 0 148", "鐵壁擋掉的 0 分，全壘打 85 分的 1.75 倍")
 
@@ -184,6 +184,6 @@ func _test_full_hand() -> void:
 
 # 封印師先封第一張，投 3 球換封第二張。
 func _test_sealed_multiplier() -> void:
-	var flow := _make_boss_flow(BossRules.Boss.SEALER, "第四棒 大局")
-	_check(_play(flow, "一 一 全") == "10 10 127", "第四棒被封，只有大局的 1.5 倍")
-	_check(_play(flow, "一 一 全") == "10 10 85", "換封大局，第四棒只認第一支全壘打，那支已經過了")
+	var flow := _make_boss_flow(BossRules.Boss.SEALER, "第四棒 趁勝追擊")
+	_check(_play(flow, "一 一 全") == "10 10 127", "第四棒被封，只有趁勝追擊的 1.5 倍")
+	_check(_play(flow, "一 一 全") == "10 10 85", "換封趁勝追擊，第四棒只認第一支全壘打，那支已經過了")

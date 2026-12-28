@@ -2,7 +2,7 @@ extends Control
 ## 直向打擊畫面，投手擂台：投手一位一位上場，抓時機揮棒，沒達標或通關這一輪結束，原地再來一次。
 ## 球路問 PitchPath、揮棒的結果問 TimingJudge、分數和錢問 GameFlow。中間不切畫面、不暗場：安打的球還在飛，下一球就開始準備。
 
-# HALTED 不投球、按了沒反應：場景沒備齊、第一位投手正要上場，或這一輪已經結束。BALL_PASSING 是揮了沒打到，球照樣飛完，飛完才出結果字。
+# HALTED 不投球、按了沒反應：場景沒備齊、還沒按開始、第一位投手正要上場，或這一輪已經結束。BALL_PASSING 是揮了沒打到，球照樣飛完，飛完才出結果字。
 # HIT_STOP 是打到球的定格：打者停在擊球那一格，等定格演完球才飛出去。SHOWING_RESULT 是沒打到的結果字停著，或全壘打看球飛遠、看慶祝，等完才準備下一球或進商店。
 enum BattingPhase {HALTED, PREPARING, WINDING_UP, PITCHING, BALL_PASSING, SHOWING_RESULT, HIT_STOP}
 
@@ -44,6 +44,7 @@ var _run_save: RunSave = RunSave.new()
 @onready var _sound: BattingSound = %Sound
 @onready var _arena: Arena = %Arena
 @onready var _shop: Shop = %Shop
+@onready var _start_screen: StartScreen = %StartScreen
 @onready var _swing_hint: SwingHint = %SwingHint
 # 蓋滿整個畫面的透明按鈕，疊在最上面，點哪裡都算揮棒。
 @onready var _tap_area: Button = %TapArea
@@ -67,6 +68,7 @@ func _ready() -> void:
 	_arena.pitcher_ready.connect(_prepare_next_pitch)
 	_arena.pitcher_entered.connect(%EntranceShow.play.bind(_camera, _arena.pitcher_ready))
 	_shop.closed.connect(_call_pitcher)
+	_start_screen.start_pressed.connect(func() -> void: _start_round(_game_flow))
 	# 手指按下那一刻就算，時機才不會多吃一段放開的時間。動畫跟投球的秒數走同一個固定步調，60Hz 和 120Hz 的手機才會一樣。
 	_tap_area.button_down.connect(_on_swing_pressed)
 	for animation: AnimationPlayer in [_pitcher_animation, _batter_animation]:
@@ -80,7 +82,16 @@ func _ready() -> void:
 	_arena.take_over_pitcher(%Pitcher)
 	_arena.pitcher_set.connect(BatterSwitch.show_fielders.bind(%Fielders, %Pitcher))
 	BatterSwitch.show_fielders(%Fielders, %Pitcher)
-	_start_round(_run_save.take_run(randi()))
+	_open_start_screen()
+
+
+# 投手也先藏著，不然站在投手丘上的人按了開始又進場一次。藏的只有牌子，看不見的預畫字要留著畫。
+func _open_start_screen() -> void:
+	_game_flow = _run_save.take_run(randi())
+	_batter_animation.play(READY_ANIMATION)
+	var covered_parts: Array[Node] = [%Hud/%TopBoard, %Arena/%ProgressBoard, _strike_zone]
+	covered_parts.append_array([%Pitcher, %Celebration/Board])
+	_start_screen.open(_game_flow.round_step == GameFlow.RoundStep.PITCHER_BEATEN, covered_parts)
 
 
 func _physics_process(delta: float) -> void:
@@ -112,9 +123,10 @@ func _is_scene_complete() -> bool:
 	var parts: Array[Node] = [_pitcher_animation, _batter_animation, _hud, _shop]
 	parts += [_strike_zone, _field_view, _target_marker, _camera, _arena] as Array[Node]
 	parts += [_hit_effects, _hit_flight, _celebration, _tap_area, _sound] as Array[Node]
-	parts += [_prepare_timer, _result_timer, _swing_hint] as Array[Node]
+	parts += [_prepare_timer, _result_timer, _swing_hint, _start_screen] as Array[Node]
 	return (
 		BattingCheck.has_all_nodes(parts)
+		and _start_screen.is_scene_complete()
 		and BattingCheck.has_all_actions(_pitcher_animation, _batter_animation)
 	)
 

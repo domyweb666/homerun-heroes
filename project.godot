@@ -26,7 +26,6 @@ window/size/window_height_override=960
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
-window/ios/allow_high_refresh_rate=false
 
 [gui]
 

@@ -71,6 +71,7 @@ func _test_reactions() -> void:
 	var scene := BATTING_SCENE.instantiate()
 	root.add_child(scene)
 	await physics_frame
+	(scene.get_node("%StartScreen/%StartButton") as Button).pressed.emit()
 	var pitcher := scene.get_node("%Pitcher") as Node3D
 	var player := FieldView.find_animation_player(pitcher)
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
@@ -123,6 +124,7 @@ func _test_next_pitch() -> void:
 	var scene := BATTING_SCENE.instantiate()
 	root.add_child(scene)
 	await physics_frame
+	(scene.get_node("%StartScreen/%StartButton") as Button).pressed.emit()
 	var arena := scene.get_node("%Arena") as Arena
 	var player := FieldView.find_animation_player(scene.get_node("%Pitcher") as Node3D)
 	var ball := scene.get_node("%Ball") as Node3D

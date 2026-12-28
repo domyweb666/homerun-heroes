@@ -46,6 +46,7 @@ func _initialize() -> void:
 	_test_scene_animations(scene, flows.keys())
 	_pitcher_scale = (scene.get_node("%Pitcher") as Node3D).scale
 	await physics_frame
+	(scene.get_node("%StartScreen/%StartButton") as Button).pressed.emit()
 	for entrance: StringName in flows:
 		for skip_sec in SKIP_SECS:
 			await _test_entrance(scene, flows[entrance], entrance, skip_sec)

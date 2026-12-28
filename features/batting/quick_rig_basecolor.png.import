@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6ra4tf267i4g"
-path="res://.godot/imported/quick_rig_basecolor.png-dbf91ec1289584ec8ca2cdf85d6161f3.ctex"
+path.bptc="res://.godot/imported/quick_rig_basecolor.png-dbf91ec1289584ec8ca2cdf85d6161f3.bptc.ctex"
+path.astc="res://.godot/imported/quick_rig_basecolor.png-dbf91ec1289584ec8ca2cdf85d6161f3.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "3c74c99942743aa3a26a90e65a063dcc"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://features/batting/quick_rig_basecolor.png"
-dest_files=["res://.godot/imported/quick_rig_basecolor.png-dbf91ec1289584ec8ca2cdf85d6161f3.ctex"]
+dest_files=["res://.godot/imported/quick_rig_basecolor.png-dbf91ec1289584ec8ca2cdf85d6161f3.bptc.ctex", "res://.godot/imported/quick_rig_basecolor.png-dbf91ec1289584ec8ca2cdf85d6161f3.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

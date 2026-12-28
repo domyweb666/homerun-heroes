@@ -34,6 +34,7 @@ func _initialize() -> void:
 	var scene := (load("res://features/batting/batting.tscn") as PackedScene).instantiate()
 	root.add_child(scene)
 	await physics_frame
+	(scene.get_node("%StartScreen/%StartButton") as Button).pressed.emit()
 	var arena := scene.get_node("%Arena") as Arena
 	var tag := arena.get_node("%PitcherTag") as PitcherTag
 	_test_pitchers(arena, tag)
@@ -53,7 +54,7 @@ func _check(is_passed: bool, description: String) -> void:
 
 
 func _test_pitchers(arena: Arena, tag: PitcherTag) -> void:
-	_check(tag.visible, "一開遊戲第一位就上場，小名牌亮著")
+	_check(tag.visible, "按了開始第一位就上場，小名牌亮著")
 	var signature_label := tag.get_node("%TagSignatureLabel") as Label
 	var signature_box := tag.get_node("%SignatureBox") as Control
 	var rule_label := tag.get_node("%TagRuleLabel") as Label

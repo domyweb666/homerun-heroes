@@ -714,7 +714,7 @@ offset_right = 286.0
 offset_bottom = 148.0
 mouse_filter = 2
 theme_type_variation = &"PosterLabel"
-theme_override_font_sizes/font_size = 68
+theme_override_font_sizes/font_size = 60
 horizontal_alignment = 1
 vertical_alignment = 1
 

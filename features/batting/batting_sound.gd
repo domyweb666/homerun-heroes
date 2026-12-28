@@ -231,7 +231,7 @@ static func calc_combo_pitch_scale(combo_count: int) -> float:
 
 
 # 放連到第幾支的升級音效，音樂先讓開。只有正在放音樂的那一份壓得到音樂，所以接在打擊畫面自己的聲音上。
-func play_combo_voice(combo_count: int) -> void:
+func play_combo_voice(combo_count: int, _streak_score: int) -> void:
 	var voice: AudioStream = COMBO_VOICES.get(mini(combo_count, ComboShow.MAX_COMBO), null)
 	if voice == null or _voice_player == null:
 		return

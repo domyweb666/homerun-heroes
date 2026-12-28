@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://features/batting/last_pitches.gd" id="script"]
 [ext_resource type="PackedScene" path="res://features/batting/big_word.tscn" id="word"]
 [ext_resource type="AudioStream" path="res://features/batting/sfx_last_pitch_big.wav" id="big"]
-[ext_resource type="AudioStream" path="res://features/batting/sfx_last_pitch_small.wav" id="small"]
 
 [node name="LastPitches" type="Control"]
 visible = false
@@ -16,12 +15,7 @@ script = ExtResource("script")
 unique_name_in_owner = true
 layout_mode = 0
 
-[node name="BigSound" type="AudioStreamPlayer" parent="."]
+[node name="Sound" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
 stream = ExtResource("big")
 volume_db = -2.0
-
-[node name="SmallSound" type="AudioStreamPlayer" parent="."]
-unique_name_in_owner = true
-stream = ExtResource("small")
-volume_db = -4.0

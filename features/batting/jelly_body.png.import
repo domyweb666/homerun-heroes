@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://t1nnr7s14pin"
-path="res://.godot/imported/jelly_body.png-97bcc1b5237a8f2d26f225ba12bad808.ctex"
+path.bptc="res://.godot/imported/jelly_body.png-97bcc1b5237a8f2d26f225ba12bad808.bptc.ctex"
+path.astc="res://.godot/imported/jelly_body.png-97bcc1b5237a8f2d26f225ba12bad808.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://features/batting/jelly_body.png"
-dest_files=["res://.godot/imported/jelly_body.png-97bcc1b5237a8f2d26f225ba12bad808.ctex"]
+dest_files=["res://.godot/imported/jelly_body.png-97bcc1b5237a8f2d26f225ba12bad808.bptc.ctex", "res://.godot/imported/jelly_body.png-97bcc1b5237a8f2d26f225ba12bad808.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

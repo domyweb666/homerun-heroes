@@ -53,7 +53,8 @@ func play_fly_out(
 		BATTING_SCRIPT.CHEER_ANIMATION if is_home_run else BATTING_SCRIPT.SWING_ANIMATION
 	)
 	BatterSwitch.play_reaction(_pitcher_animation, outcome.result, game_flow.round_step)
-	_celebration.play(outcome.result, game_flow.get_combo_count() if is_home_run else 0)
+	var combo_count := game_flow.get_combo_count() if is_home_run else 0
+	_celebration.play(outcome.result, combo_count, game_flow.last_streak_score)
 	_celebration.show_pickoff(game_flow)
 	if outcome.result != TimingJudge.SwingResult.FOUL:
 		_hit_effects.play_follow_through(batter_position_m)

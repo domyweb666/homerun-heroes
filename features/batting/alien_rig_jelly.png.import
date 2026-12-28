@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bfbs4l4svsmhc"
-path="res://.godot/imported/alien_rig_jelly.png-93b4a48036a06cc6c829e2e5c276350a.ctex"
+path.bptc="res://.godot/imported/alien_rig_jelly.png-93b4a48036a06cc6c829e2e5c276350a.bptc.ctex"
+path.astc="res://.godot/imported/alien_rig_jelly.png-93b4a48036a06cc6c829e2e5c276350a.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "adc87f2cf79d5f5ef1711ed3602f470b"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://features/batting/alien_rig_jelly.png"
-dest_files=["res://.godot/imported/alien_rig_jelly.png-93b4a48036a06cc6c829e2e5c276350a.ctex"]
+dest_files=["res://.godot/imported/alien_rig_jelly.png-93b4a48036a06cc6c829e2e5c276350a.bptc.ctex", "res://.godot/imported/alien_rig_jelly.png-93b4a48036a06cc6c829e2e5c276350a.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

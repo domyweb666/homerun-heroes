@@ -152,6 +152,7 @@ func _test_in_game() -> void:
 		var scene := BATTING_SCENE.instantiate()
 		root.add_child(scene)
 		await physics_frame
+		(scene.get_node("%StartScreen/%StartButton") as Button).pressed.emit()
 		(scene.get_node("%Shop") as Shop).visible = false
 		(scene.get_node("%Arena") as Arena).introduce(GameFlow.start_new_game())
 		var player := FieldView.find_animation_player(scene.get_node("%Batter") as Node3D)

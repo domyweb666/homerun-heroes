@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxuqx6ilg4stq"
-path="res://.godot/imported/shell_body.png-2aad6ce79927f235325ac0d3e2f93624.ctex"
+path.bptc="res://.godot/imported/shell_body.png-2aad6ce79927f235325ac0d3e2f93624.bptc.ctex"
+path.astc="res://.godot/imported/shell_body.png-2aad6ce79927f235325ac0d3e2f93624.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://features/batting/shell_body.png"
-dest_files=["res://.godot/imported/shell_body.png-2aad6ce79927f235325ac0d3e2f93624.ctex"]
+dest_files=["res://.godot/imported/shell_body.png-2aad6ce79927f235325ac0d3e2f93624.bptc.ctex", "res://.godot/imported/shell_body.png-2aad6ce79927f235325ac0d3e2f93624.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

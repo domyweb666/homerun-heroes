@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://features/batting/combo_show.gd" id="1_combo_show"]
 [ext_resource type="PackedScene" path="res://features/batting/big_word.tscn" id="2_big_word"]
+[ext_resource type="Theme" path="res://features/batting/arcade_theme.tres" id="3_theme"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_rays"]
 blend_mode = 1
@@ -49,3 +50,22 @@ material = SubResource("CanvasItemMaterial_rays")
 [node name="Word" parent="Spot/Center" instance=ExtResource("2_big_word")]
 unique_name_in_owner = true
 rotation = -0.07
+
+[node name="StreakScoreLabel" type="Label" parent="Spot/Center"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = -500.0
+offset_top = 187.0
+offset_right = 500.0
+offset_bottom = 297.0
+rotation = -0.07
+pivot_offset = Vector2(500, 55)
+mouse_filter = 2
+theme = ExtResource("3_theme")
+theme_type_variation = &"PosterLabel"
+theme_override_font_sizes/font_size = 80
+theme_override_constants/outline_size = 26
+theme_override_constants/shadow_outline_size = 26
+theme_override_colors/font_color = Color(1, 0.851, 0.102, 1)
+horizontal_alignment = 1
+vertical_alignment = 1

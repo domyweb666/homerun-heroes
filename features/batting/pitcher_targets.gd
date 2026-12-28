@@ -3,7 +3,7 @@ extends RefCounted
 ## 打出什麼有幾分、推幾個壘、第幾位投手要拿幾分才過關、打贏領多少錢（規格在 .vibe/計畫覆誦-比分制.md，分數看第十段）。
 ## 從 GameFlow 拆出來的，只做計算。
 
-# 每一支安打馬上有分，多米才看得懂（2026-12-24 從比分制改回來）。全部用加的，連續安打也不加成，倍率只有卡片才有。
+# 每一支安打馬上有分，多米才看得懂（2026-12-24 從比分制改回來）。全部用加的，倍率只有卡片才有。連續安打不加成，對同一位投手連續全壘打才有（看下面的 STREAK_SCORE）。
 const HIT_SCORES: Dictionary[TimingJudge.SwingResult, int] = {
 	TimingJudge.SwingResult.SINGLE: 10,
 	TimingJudge.SwingResult.DOUBLE: 20,
@@ -17,6 +17,9 @@ const HIT_BASE_COUNTS: Dictionary[TimingJudge.SwingResult, int] = {
 }
 # 每跑回本壘一個人再加這麼多，全壘打的打者自己也算一個。
 const RUN_SCORE: int = 15
+# 對同一位投手連續全壘打，第 2 支起每支多給這麼多（多米 2026-12-28 說要有）。卡片的倍率不乘這一份，換投手就從頭算。
+# 試過越連越多的 10、20、30 分，模擬的高手通關從 77% 跳到 93%，太簡單，所以每支都一樣。
+const STREAK_SCORE: int = 10
 # 每位投手要拿幾分才過關，照上場順序。每三位最後一位是王牌。
 # 2026-12-24 晚用 art/arena/tools/score_rate.gd 重訂：會挑卡的一般玩家約一成通關、高手約七成五，
 # 一般玩家打贏第 3 位不超過八成。第 1、2 位再低，一般玩家平均不到 5 球就過關。
@@ -26,8 +29,8 @@ const RUN_SCORE: int = 15
 # 第 6 位再高的話，抽到只投 7 球的快手會太看手氣。
 # 2026-12-28 大改造後用同一支模擬重訂：全壘打變多、有了倍率卡，照舊的分數高手每輪都通關、一般玩家四成通關。
 # 第 1 位少 20 分：開局沒有商店，他那一關手上一定沒有卡，新手打贏他的比例才跟改造前一樣。
-# 後面的不能太低，不然湊齊倍率卡一球就過關：第 5 位時代跑、留壘、機動隊、第四棒、大局的第一球全壘打是 227 分，
-# 第 7、8 位時代跑、得點圈、第四棒、大局、背水戰是 233 分，目標都要比它高。
+# 後面的不能太低，不然湊齊倍率卡一球就過關：第 5 位時代跑、留壘、機動隊、第四棒、趁勝追擊的第一球全壘打是 227 分，
+# 第 7、8 位時代跑、得點圈、第四棒、趁勝追擊、背水戰是 233 分，目標都要比它高。
 const TARGETS: Array[int] = [135, 175, 280, 215, 230, 250, 235, 235, 280, 260, 280, 555]
 # 通關後的無盡：從這個分數開始，每多一位再多一點。沒有終點，打到過不了為止。
 # 起點比冠軍低：冠軍是整輪最難的一關，從他再往上加，通關的高手大多下一位就倒。
@@ -51,6 +54,11 @@ const REFRESH_STEP_MONEY: int = 1
 # 一球得幾分，卡片多給的另外加。漏球沒有底分，盜壘回來的人照算。
 static func calc_swing_score(result: TimingJudge.SwingResult, home_runner_count: int) -> int:
 	return HIT_SCORES.get(result, 0) + home_runner_count * RUN_SCORE
+
+
+# home_run_streak 是對這位投手連續第幾支全壘打。第 1 支和沒打全壘打都是 0 分。
+static func calc_streak_score(home_run_streak: int) -> int:
+	return STREAK_SCORE if home_run_streak >= GameFlow.COMBO_START_STREAK else 0
 
 
 static func calc_target_score(order: int) -> int:
