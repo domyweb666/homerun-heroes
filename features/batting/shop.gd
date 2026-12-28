@@ -1,6 +1,6 @@
 class_name Shop
 extends Panel
-## 商店：每次過關打開。上面寫這一局的王牌和下一位要幾分，中間三張卡點一下就買，下面是手上的卡，選了才能賣。
+## 商店：每次過關打開。上面寫下一位投手是誰、要幾分，還有王牌的規則，中間三張卡點一下就買，下面是手上的卡，選了才能賣。
 ## 錢夠不夠、放不放得下、賣多少都由 GameFlow 決定，這裡只抽要擺哪三張、把玩家點的交回去。卡面由 CardFace 畫。
 ## 要動腦的事都在這裡，打擊的時候沒有別的東西要按（規格在 .vibe/玩法規劃-小丑牌式.md）。
 
@@ -98,7 +98,7 @@ func is_scene_complete() -> bool:
 		push_error("商店：場景裡少了節點（null 的那個）：%s" % [required_nodes])
 		return false
 	if not _next_board.is_scene_complete():
-		push_error("商店：王牌那塊牌子少了節點")
+		push_error("商店：下一位投手那塊牌子少了節點")
 		return false
 	var sold_mark_count := _sold_marks.get_child_count()
 	if _offers.get_child_count() != CardDeck.OFFER_COUNT or sold_mark_count != CardDeck.OFFER_COUNT:
@@ -134,7 +134,7 @@ func _draw_offers(old_offers: Array[CardDeck.Card]) -> void:
 	_offered_cards = CardDeck.pick_offers(shuffled_cards, old_offers)
 
 
-# 標題、這一局的王牌、下一位要幾分，開著的時候不會變。
+# 標題和下一位投手，開著的時候不會變。
 func _show_next_pitcher(notice: String) -> void:
 	var title := BEATEN_FORMAT % _game_flow.last_earned_money
 	BattingHud.fit_text(_title_label, notice if notice else title, TITLE_SIZE_PX)

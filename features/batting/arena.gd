@@ -110,16 +110,24 @@ static func get_reached_text(game_flow: GameFlow) -> String:
 
 
 static func get_pitcher_name(game_flow: GameFlow) -> String:
-	var boss := game_flow.get_boss()
+	return find_pitcher_name(game_flow.get_boss(), game_flow.pitcher_order)
+
+
+# 商店要先說下一位是誰，那時他還沒上場，所以給的是第幾位，不是整本帳。
+static func find_pitcher_name(boss: BossRules.Boss, pitcher_order: int) -> String:
 	if boss != BossRules.Boss.NONE:
 		return BossRules.NAMES[boss]
-	return BossRules.PITCHER_NAMES[BossRules.calc_roster_pitcher(game_flow.pitcher_order)]
+	return BossRules.PITCHER_NAMES[BossRules.calc_roster_pitcher(pitcher_order)]
 
 
 # 第幾位外星人上場，從慢郎中數起。王牌和終結者不是外星人。
 static func get_alien_index(game_flow: GameFlow) -> int:
-	var roster_pitcher := BossRules.calc_roster_pitcher(game_flow.pitcher_order)
-	var is_boss := game_flow.get_boss() != BossRules.Boss.NONE
+	return find_alien_index(game_flow.get_boss(), game_flow.pitcher_order)
+
+
+static func find_alien_index(boss: BossRules.Boss, pitcher_order: int) -> int:
+	var roster_pitcher := BossRules.calc_roster_pitcher(pitcher_order)
+	var is_boss := boss != BossRules.Boss.NONE
 	if is_boss or roster_pitcher == BossRules.Pitcher.TERMINATOR:
 		return PitcherBody.NO_ALIEN_INDEX
 	var alien_index := roster_pitcher - BossRules.Pitcher.SLOWPOKE

@@ -166,8 +166,9 @@ func _test_next_pitcher_text() -> void:
 	await _open(flow)
 	var boss_name := BossRules.NAMES[BossRules.calc_inning_boss(2, flow.boss_roll)]
 	_check(_get_text("%TitleLabel") == "過關！領 6 元", "標題寫領了多少")
-	_check(_get_text("%BossLabel") == "第 1 局的王牌：%s" % boss_name, "先說這一局的王牌是誰")
-	_check(_get_text("%TargetLabel").begins_with("下一位就是王牌"), "下一位是王牌要講")
+	_check(_get_text("%TargetLabel").begins_with("第 3 位 王牌%s" % boss_name), "下一位是王牌要講")
+	_check(_get_text("%SkillLabel").begins_with("規則："), "下一位是王牌，寫他的規則")
+	_check(_get_text("%BossHintLabel").begins_with("王牌有特別規則"), "說王牌是什麼")
 	var target_label := _shop.get_node("%TargetLabel") as Label
 	_check(target_label.get_theme_font_size("font_size") == NextBoard.TARGET_SIZE_PX, "目標分不多時字不用縮")
 	flow.pitcher_order = 20
@@ -176,9 +177,9 @@ func _test_next_pitcher_text() -> void:
 	_check(small_size_px > READABLE_SIZE_PX, "無盡的目標分位數多，字縮了還看得清楚（%d）" % small_size_px)
 	flow.pitcher_order = 2
 	await _open(flow)
-	boss_name = BossRules.NAMES[BossRules.calc_inning_boss(3, flow.boss_roll)]
-	_check(_get_text("%BossLabel") == "第 2 局的王牌：%s" % boss_name, "打贏王牌後，換成下一局的王牌")
-	_check(_get_text("%TargetLabel").begins_with("第 4 位投手"), "下一位是第幾位")
+	var boss_rule := BossRules.EFFECTS[BossRules.calc_inning_boss(3, flow.boss_roll)]
+	_check(_get_text("%BossHintLabel") == "第 6 位王牌：%s" % boss_rule, "打贏王牌後，提醒下一位王牌")
+	_check(_get_text("%TargetLabel").begins_with("第 4 位 飄飄"), "下一位是第幾位、是誰")
 
 
 # 商店蓋滿畫面時不畫後面的球場，投手進場的第一格之前要開回來。

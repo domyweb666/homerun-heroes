@@ -123,7 +123,7 @@ offset_bottom = -387.6
 mouse_filter = 2
 theme_type_variation = &"RedPanel"
 
-[node name="BossFace" type="TextureRect" parent="Content/NextBoard"]
+[node name="NextFace" type="TextureRect" parent="Content/NextBoard"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 16.0
@@ -148,8 +148,9 @@ theme_override_font_sizes/font_size = 50
 theme_override_constants/outline_size = 0
 vertical_alignment = 1
 
-[node name="BossLabel" type="Label" parent="Content/NextBoard"]
+[node name="SkillLabel" type="Label" parent="Content/NextBoard"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(740, 0)
 layout_mode = 0
 offset_left = 226.0
 offset_top = 68.0
@@ -159,11 +160,11 @@ mouse_filter = 2
 theme_type_variation = &"SmallPosterLabel"
 theme_override_font_sizes/font_size = 42
 theme_override_constants/outline_size = 0
-theme_override_colors/font_color = Color(1, 0.6039, 0.549, 1)
 vertical_alignment = 1
 
-[node name="BossRuleLabel" type="Label" parent="Content/NextBoard"]
+[node name="BossHintLabel" type="Label" parent="Content/NextBoard"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(740, 0)
 layout_mode = 0
 offset_left = 226.0
 offset_top = 116.0
@@ -171,6 +172,7 @@ offset_right = 990.0
 offset_bottom = 166.0
 mouse_filter = 2
 theme_override_font_sizes/font_size = 42
+theme_override_colors/font_color = Color(1, 0.851, 0.102, 1)
 vertical_alignment = 1
 
 [node name="RefreshButton" type="Button" parent="Content"]

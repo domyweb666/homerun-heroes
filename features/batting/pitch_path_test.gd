@@ -52,9 +52,12 @@ const UNEVEN_PITCH_TYPES: Array[PitchPath.PitchType] = [
 const EXPECTED_SPEED_SCALES: Dictionary[int, float] = {
 	0: 1.3, 3: 1.415, 6: 1.53, 15: 1.7, 30: 1.83, 100: 1.95, 250: 1.98, 1000: 2.0, 9999: 2.0
 }
-# 前三位投手有球速折扣，第四位起照表。這裡是每一位的第一球（表上 1.3 倍）乘完折扣的倍率。
-const EXPECTED_EARLY_SCALES: Array[float] = [1.04, 0.975, 1.131, 1.3]
-const FULL_SPEED_ORDER: int = 3
+# 前七位投手有球速折扣，第八位起照表。這裡是每一位的第一球（表上 1.3 倍）乘完折扣的倍率。
+const EXPECTED_EARLY_SCALES: Array[float] = [1.04, 0.975, 1.131, 1.092, 1.131, 1.183, 1.235, 1.3]
+const FULL_SPEED_ORDER: int = 7
+# 一般玩家打到每一位時大約投完幾球（模擬量的）。第四位曾經一次快兩成，多米覺得突然變超難。
+const TYPICAL_PITCH_COUNTS: Array[int] = [2, 7, 13, 20, 26, 32, 38, 43]
+const LATE_STEP_MAX: float = 1.1  # 第四位起，每換一位最多快這麼多。
 # 掃全程時切成幾段：偏移是不是一路變大、幾成和秒數來回換是不是對得上。
 const OFFSET_SCAN_STEP_COUNT: int = 200
 
@@ -243,6 +246,17 @@ func _test_invalid_pitch_type() -> void:
 	_check(not PitchPath.is_pitch_finished(slow_sec * 0.5, INVALID_PITCH_TYPE), "壞掉的球種飛到一半還沒飛完")
 
 
+func _test_speed_ramp() -> void:
+	var last_scale := INF
+	for pitcher_order in TYPICAL_PITCH_COUNTS.size():
+		var pitch_count := TYPICAL_PITCH_COUNTS[pitcher_order]
+		var speed_scale := PitchSpeed.calc_speed_scale(pitch_count, 0.5, pitcher_order)
+		var step := speed_scale / last_scale
+		var is_smooth := step >= 1.0 and step <= LATE_STEP_MAX
+		_check(is_smooth or pitcher_order < 3, "第 %d 位比上一位快 %.2f 倍" % [pitcher_order + 1, step])
+		last_scale = speed_scale
+
+
 func _test_speed_scale() -> void:
 	for pitch_count in EXPECTED_SPEED_SCALES:
 		var expected := EXPECTED_SPEED_SCALES[pitch_count]
@@ -266,6 +280,7 @@ func _test_speed_scale() -> void:
 			is_equal_approx(early_scale, early_expected),
 			"第 %d 位的第一球是原速的 %.3f 倍" % [pitcher_order + 1, early_expected]
 		)
+	_test_speed_ramp()
 	for pitch_type in ALL_PITCH_TYPES:
 		var fastest_hit_sec := (
 			TimingJudge.HIT_WIDTH_PROGRESS * EXPECTED_DURATIONS_SEC[pitch_type] * 0.5

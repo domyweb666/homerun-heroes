@@ -194,8 +194,14 @@ func play(cue: Cue, pitch_scale: float = 1.0) -> void:
 	player.play()
 
 
-# 新的一輪開始：打擊音樂從頭放。
+# 開始畫面就放打擊音樂，按了開始接著放，不從頭來。輸了再來一次時音樂早就停了，才會從頭放。
 func play_round_start() -> void:
+	var is_playing := _music_player != null and _music_player.playing
+	if is_playing and _music_player.stream == BATTING_MUSIC:
+		# 可能正在淡掉或被連轟壓小聲，拉回原本的大小，不然會淡到沒聲音。
+		_kill_music_tween()
+		_music_player.volume_db = MUSIC_VOLUME_DB
+		return
 	_play_music(BATTING_MUSIC)
 
 

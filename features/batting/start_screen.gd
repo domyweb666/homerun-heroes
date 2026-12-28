@@ -15,6 +15,10 @@ const PULSE_SCALE: float = 1.06
 const PULSE_SEC: float = 0.7
 # 螢幕比海報矮的時候，裁掉的部分有幾成從上面裁。上面留給標題，裁多了標題會壓到後排的眼睛。
 const POSTER_TOP_CROP_RATIO: float = 0.25
+# 按鈕的正中間落在海報由上往下的幾成：主角的小腿，下面露出整隻鞋（多米 2026-12-28 說往上移）。
+const BUTTON_POSTER_RATIO: float = 0.834
+# 短螢幕海報下面被裁掉，按鈕最低停在離底邊這麼遠，才不會掉出畫面。
+const BUTTON_BOTTOM_GAP_PX: float = 100.0
 const FADE_SEC: float = 0.35
 # 球場先在海報後面畫這麼久才停，第一次畫的那一下頓（電腦上量到 0.1～0.2 秒）就不會落在按開始的時候。
 const FIELD_WARM_UP_SEC: float = 1.0
@@ -85,6 +89,10 @@ func _fit_poster() -> void:
 	_poster.size = poster_size * cover_scale
 	var extra_px := _poster.size - size
 	_poster.position = -extra_px * Vector2(0.5, POSTER_TOP_CROP_RATIO)
+	var button_height_px := _start_button.size.y
+	var button_middle_px := _poster.position.y + _poster.size.y * BUTTON_POSTER_RATIO
+	var lowest_top_px := size.y - BUTTON_BOTTOM_GAP_PX - button_height_px
+	_start_button.position.y = minf(button_middle_px - button_height_px * 0.5, lowest_top_px)
 
 
 # 平面的牌子和 3D 的人沒有共同的顯示開關，分開處理。

@@ -134,7 +134,7 @@ func _test_before_start() -> void:
 	_check(scene._swing_outcome == null and scene._game_flow.pitch_count == 0, "沒有揮棒，一球都沒投")
 	for node_path in COVERED_PATHS:
 		_check(not _is_shown(scene, node_path), "按開始之前看不到 %s" % node_path)
-	_check(not _is_music_playing(scene), "按開始之前沒有音樂")
+	_check(_is_music_playing(scene), "開始畫面就有音樂")
 	_check(root.disable_3d, "海報擋著，後面的球場不畫")
 	button.pressed.emit()
 	_check(not root.disable_3d, "按下去球場馬上開回來")
@@ -152,6 +152,8 @@ func _test_new_round() -> void:
 	)
 	var flow: GameFlow = scene._game_flow
 	var spot_px := _get_button(scene).get_global_rect().get_center()
+	var music_player := (scene.get_node("%Sound") as BattingSound)._music_player
+	var playback := music_player.get_stream_playback()
 	_tap(spot_px)
 	_tap(spot_px)
 	_get_button(scene).pressed.emit()
@@ -162,7 +164,8 @@ func _test_new_round() -> void:
 	for node_path: String in ["%Hud/%TopBoard", "%Arena/%ProgressBoard", "%Pitcher", "%StrikeZone"]:
 		_check(_is_shown(scene, node_path), "按了開始看得到 %s" % node_path)
 	_check(_is_shown(scene, "%Celebration/Board"), "按了開始看板亮起來")
-	_check(_is_music_playing(scene), "按了開始才放音樂")
+	_check(music_player.get_stream_playback() == playback, "按了開始，音樂接著放，沒有從頭來")
+	_test_music_comes_back(scene)
 	await _test_fade_out(scene)
 	_get_button(scene).pressed.emit()
 	_check(start_counts[0] == 1, "淡完再按也不會再開一輪")
@@ -178,6 +181,16 @@ func _test_new_round() -> void:
 	_check(not _is_open(scene), "繼續打也不回開始畫面")
 	root.disable_3d = false
 	scene.free()
+
+
+# 輸了馬上按再來一次，音樂還在淡掉：要拉回原本的大小，不能一路淡到沒聲音。
+func _test_music_comes_back(scene: Node) -> void:
+	var sound := scene.get_node("%Sound") as BattingSound
+	sound.fade_music_out()
+	sound._music_player.volume_db = BattingSound.SILENT_DB
+	sound.play_round_start()
+	_check(not sound._music_tween.is_valid(), "再來一次，淡掉的動作停住")
+	_check(sound._music_player.volume_db == BattingSound.MUSIC_VOLUME_DB, "音樂回到原本的大小")
 
 
 func _test_fade_out(scene: Node) -> void:
@@ -245,6 +258,10 @@ func _test_poster_covers() -> void:
 		_check(poster_rect.encloses(Rect2(Vector2.ZERO, screen_size)), "%s 海報蓋滿" % screen_size)
 		var is_same_shape := is_equal_approx(poster.size.aspect(), texture_size.aspect())
 		_check(is_same_shape, "%s 海報沒有被拉歪" % screen_size)
+		var button := screen.get_node("%StartButton") as Button
+		var gap_px := screen_size.y - button.get_rect().end.y
+		_check(gap_px >= StartScreen.BUTTON_BOTTOM_GAP_PX - 0.5, "%s 按鈕離底邊夠遠" % screen_size)
+		_check(button.position.y > screen_size.y * 0.5, "%s 按鈕在下半部" % screen_size)
 	screen.free()
 
 

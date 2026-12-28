@@ -87,6 +87,7 @@ func _ready() -> void:
 
 # 投手也先藏著，不然站在投手丘上的人按了開始又進場一次。藏的只有牌子，看不見的預畫字要留著畫。
 func _open_start_screen() -> void:
+	_sound.play_round_start()
 	_game_flow = _run_save.take_run(randi())
 	_batter_animation.play(READY_ANIMATION)
 	var covered_parts: Array[Node] = [%Hud/%TopBoard, %Arena/%ProgressBoard, _strike_zone]
@@ -170,9 +171,8 @@ func _prepare_next_pitch() -> void:
 	_field_view.hide_ball()
 	_strike_zone.visible = true
 	_camera.return_to_rest()
-	# 落點先擺好不亮，球出手才跟圓環一起出現。
 	_target_marker.global_position = _field_view.calc_target_cell_center_m(_target_cell)
-	_target_marker.visible = false
+	_target_marker.visible = false  # 落點先擺好不亮，球出手才跟圓環一起出現。
 	_hud.show_pitch_type(_pitch_type)
 	_swing_hint.show_before_pitch()
 	_pitcher_animation.play(FieldView.IDLE_ANIMATION, PITCHER_RETURN_BLEND_SEC)
