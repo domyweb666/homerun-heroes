@@ -27,6 +27,7 @@ func _initialize() -> void:
 	await _test_no_money()
 	await _test_interest_hint()
 	await _test_next_pitcher_text()
+	await _test_win_money_text()
 	await _test_locked_cards()
 	await _test_field_behind()
 	print("商店測試：通過 %d 條，沒過 %d 條" % [_pass_count, _failure_count])
@@ -180,6 +181,23 @@ func _test_next_pitcher_text() -> void:
 	var boss_rule := BossRules.EFFECTS[BossRules.calc_inning_boss(3, flow.boss_roll)]
 	_check(_get_text("%BossHintLabel") == "第 6 位王牌：%s" % boss_rule, "打贏王牌後，提醒下一位王牌")
 	_check(_get_text("%TargetLabel").begins_with("第 4 位 飄飄"), "下一位是第幾位、是誰")
+
+
+# 錢從哪裡來要寫清楚，三份加起來就是標題的總數。
+func _test_win_money_text() -> void:
+	var hit := TimingJudge.SwingOutcome.new()
+	hit.result = TimingJudge.SwingResult.HOME_RUN
+	var flow := GameFlow.new()
+	for swing_index in 3:
+		flow.record_swing(hit)
+	await _open(flow)
+	_check(_get_text("%TitleLabel") == "過關！領 6 元", "三支全壘打過關，一共領 6 元")
+	_check(_get_text("%WinMoneyLabel") == "全壘打 3 支 +1　剩 7 球 +3　其他 +2", "寫出 6 元怎麼來的")
+	var money_label := _shop.get_node("%WinMoneyLabel") as Label
+	var size_px := money_label.get_theme_font_size("font_size")
+	_check(size_px >= READABLE_SIZE_PX, "錢從哪裡來看得清楚（%d）" % size_px)
+	await _open(_make_flow())
+	_check(_get_text("%WinMoneyLabel") == "", "接著上次打，沒有剛領的錢就空著")
 
 
 # 商店蓋滿畫面時不畫後面的球場，投手進場的第一格之前要開回來。

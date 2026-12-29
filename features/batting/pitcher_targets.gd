@@ -31,18 +31,22 @@ const STREAK_SCORE: int = 10
 # 第 1 位少 20 分：開局沒有商店，他那一關手上一定沒有卡，新手打贏他的比例才跟改造前一樣。
 # 後面的不能太低，不然湊齊倍率卡一球就過關：第 5 位時代跑、留壘、機動隊、第四棒、趁勝追擊的第一球全壘打是 227 分，
 # 第 7、8 位時代跑、得點圈、第四棒、趁勝追擊、背水戰是 233 分，目標都要比它高。
-const TARGETS: Array[int] = [135, 175, 280, 215, 230, 250, 235, 235, 280, 260, 280, 555]
+# 2026-12-29 第 7 到 11 位調高：多米一次就打到第九位，說難度突然下降很多，以前高手打他們大約 4 球就過。
+# 同一天獎金改成分級，錢變少、卡變弱，第 6 位和冠軍因此低一點點，前五位沒動。
+const TARGETS: Array[int] = [135, 175, 280, 215, 230, 240, 255, 275, 300, 310, 325, 545]
 # 通關後的無盡：從這個分數開始，每多一位再多一點。沒有終點，打到過不了為止。
 # 起點比冠軍低：冠軍是整輪最難的一關，從他再往上加，通關的高手大多下一位就倒。
 # 2026-12-28 跟著上面一起重訂：模擬的高手通關後，中間是再打贏 5 位。照舊的 350 分、每位加 25 分會多打贏 13 位。
 const ENDLESS_FIRST_TARGET: int = 440
 const ENDLESS_TARGET_STEP: int = 30
-# 過關時剩幾球就再領幾元，不設上限（多米 2026-12-24 選的），早點過關才有獎賞。
-# 固定領的這份因此降成 1 元：多米 2026-12-23 嫌錢太多，要守住每次進店平均只買得起一兩張。
+# 每次過關固定領的。多米 2026-12-23 嫌錢太多，要守住每次進店平均只買得起一兩張。
 const WIN_MONEY: int = 1
 const BOSS_MONEY: int = 2
+# 過關時剩幾球、對這位投手打了幾支全壘打，各自每 3 個算一級，一級 1 元：1 到 3 領 1 元、4 到 6 領 2 元，照這樣往上。
+# 多米 2026-12-29 說要有這兩份獎金，但一球一元、一支一元會讓錢越滾越多，所以分級。被鐵壁擋掉的全壘打不算。
+const BONUS_MONEY_STEP: int = 3
 # 利息：過關那一刻手上每 5 元多領 1 元，讓人會想忍著不花（多米 2026-12-23 同意加）。
-# 要有上限，不然不買卡一直存就變成唯一的打法。剩球的錢不設上限之後高手會存一堆，上限從 2 元降成 1 元。
+# 要有上限，不然不買卡一直存就變成唯一的打法。高手會存一堆，2026-12-24 上限從 2 元降成 1 元。
 const INTEREST_STEP_MONEY: int = 5
 const INTEREST_MAX: int = 1
 # 商店花錢換一批卡：同一次進店可以一直換，第一次這麼多，之後每換一次再貴一點，下一次進店從頭算（多米 2026-12-28 同意）。
@@ -81,8 +85,15 @@ static func calc_refresh_money(refresh_count: int) -> int:
 	return REFRESH_MONEY + refresh_count * REFRESH_STEP_MONEY
 
 
-# held_money 是領錢之前手上有多少。
-static func calc_win_money(pitches_left: int, order: int, held_money: int) -> int:
-	var win_money := WIN_MONEY + pitches_left
+# 剩幾球、打了幾支全壘打都問這裡，換成多領幾元。
+static func calc_bonus_money(earned_count: int) -> int:
+	return ceili(float(earned_count) / BONUS_MONEY_STEP)
+
+
+# held_money 是領錢之前手上有多少，home_run_count 是對這位投手打了幾支全壘打。
+static func calc_win_money(
+	pitches_left: int, order: int, held_money: int, home_run_count: int
+) -> int:
+	var win_money := WIN_MONEY + calc_bonus_money(pitches_left) + calc_bonus_money(home_run_count)
 	win_money += calc_interest(held_money)
 	return win_money + BOSS_MONEY if BossRules.is_boss_order(order) else win_money

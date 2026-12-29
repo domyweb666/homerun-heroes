@@ -18,7 +18,7 @@ const KIND_NAMES: Dictionary[CardDeck.Kind, String] = {
 const BEATEN_FORMAT: String = "過關！領 %d 元"
 const MONEY_FORMAT: String = "%d 元"
 const MONEY_SIZE_PX: int = 58
-const TITLE_SIZE_PX: int = 92
+const TITLE_SIZE_PX: int = 66
 const SELL_FORMAT: String = "賣 %d 元"
 const REFRESH_FORMAT: String = "換一批 %d 元"
 const BUY_HINT: String = "點卡片就買，錢可以留到下一次"
@@ -57,6 +57,7 @@ var _new_card_tween: Tween = null
 
 @onready var _content: Control = %Content
 @onready var _title_label: Label = %TitleLabel
+@onready var _win_money_label: WinMoneyLabel = %WinMoneyLabel
 @onready var _next_board: NextBoard = %NextBoard
 @onready var _money_label: Label = %MoneyLabel
 @onready var _offers: Control = %Offers
@@ -90,7 +91,7 @@ func _ready() -> void:
 
 
 func is_scene_complete() -> bool:
-	var required_nodes: Array[Node] = [_content, _title_label, _next_board]
+	var required_nodes: Array[Node] = [_content, _title_label, _win_money_label, _next_board]
 	required_nodes.append_array([_money_label, _offers, _hint_label, _slots])
 	required_nodes.append_array([_detail_label, _sell_button, _go_button, _refresh_button])
 	required_nodes.append_array([_sold_marks, _held_label, _detail_name, _detail_hint])
@@ -138,6 +139,7 @@ func _draw_offers(old_offers: Array[CardDeck.Card]) -> void:
 func _show_next_pitcher(notice: String) -> void:
 	var title := BEATEN_FORMAT % _game_flow.last_earned_money
 	BattingHud.fit_text(_title_label, notice if notice else title, TITLE_SIZE_PX)
+	_win_money_label.show_win_money(_game_flow)
 	var next_order := _game_flow.get_next_pitcher_order()
 	var boss := BossRules.calc_inning_boss(next_order, _game_flow.boss_roll)
 	_next_board.show_next_pitcher(next_order, boss)

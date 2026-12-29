@@ -227,7 +227,9 @@ func _update_round_step() -> void:
 func _beat_pitcher() -> void:
 	round_step = RoundStep.PITCHER_BEATEN
 	shop_refresh_count = 0
-	last_earned_money = PitcherTargets.calc_win_money(get_pitches_left(), pitcher_order, money)
+	last_earned_money = PitcherTargets.calc_win_money(
+		get_pitches_left(), pitcher_order, money, pitcher_home_run_count
+	)
 	last_earned_money += card_deck.calc_bonus_money(get_sealed_slot())
 	money += last_earned_money
 

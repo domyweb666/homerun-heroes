@@ -43,7 +43,7 @@ const CARD_LIST: Array[Array] = [
 	["趁勝追擊", "倍率", 10],
 	["背水戰", "倍率", 10],
 ]
-const TARGETS: Array[int] = [135, 175, 280, 215, 230, 250, 235, 235, 280, 260, 280, 555]
+const TARGETS: Array[int] = [135, 175, 280, 215, 230, 240, 255, 275, 300, 310, 325, 545]
 
 var _pass_count: int = 0
 var _failure_count: int = 0
@@ -210,11 +210,11 @@ func _test_endless() -> void:
 	flow.start_endless()
 	_check(flow.round_step == GameFlow.RoundStep.BATTING, "還沒通關不能打無盡")
 	flow.pitcher_order = 11
-	flow.pitcher_score = 555
+	flow.pitcher_score = 545
 	_play(flow, "全")
 	_check(flow.start_endless() == flow and flow.is_shop_open(), "通關後選繼續打，先進商店")
-	_check(flow.last_earned_money == 13 and flow.money == 25, "這時才領第 12 位的錢，剩 9 球領 9 元")
-	# 無盡從 440 分重新往上爬，比冠軍的 555 分低。
+	_check(flow.last_earned_money == 8 and flow.money == 20, "這時才領第 12 位的錢，剩 9 球 3 元、全壘打 1 元")
+	# 無盡從 440 分重新往上爬，比冠軍的 545 分低。
 	var old_target := 430
 	for pitcher_order in range(12, 40):
 		flow.start_next_pitcher()
@@ -237,8 +237,8 @@ func _test_interest() -> void:
 		flow.money = row[0]
 		_play(flow, "全 全 全")
 		var label := "手上 %d 元過關，利息 %d 元" % row
-		_check(flow.last_earned_money == 8 + row[1], label)
-		_check(flow.money == row[0] + 8 + row[1], label + "，錢有進來")
+		_check(flow.last_earned_money == 5 + row[1], label)
+		_check(flow.money == row[0] + 5 + row[1], label + "，錢有進來")
 
 
 func _test_shop() -> void:
@@ -281,7 +281,7 @@ func _test_steps() -> void:
 	flow = GameFlow.new()
 	_play(flow, "全 全 全")
 	_check(flow.round_step == GameFlow.RoundStep.PITCHER_BEATEN, "拿滿目標分就過關")
-	_check(flow.last_earned_money == 9 and flow.money == 21, "剩 7 球過關，領 1 + 7 元，利息 1 元")
+	_check(flow.last_earned_money == 6 and flow.money == 18, "剩 7 球、3 支全壘打，領 1 + 3 + 1 元，利息 1 元")
 	_check(flow.get_next_pitcher_order() == 1, "商店招呼的是下一位")
 	flow.start_next_pitcher()
 	_check(flow.pitcher_order == 1 and flow.get_pitches_left() == 10, "下一位從頭投 10 球")
@@ -290,9 +290,9 @@ func _test_steps() -> void:
 	flow.pitcher_score = TARGETS[2] - 1
 	flow.boss_roll = 0
 	_play(flow, "全")
-	_check(flow.last_earned_money == 7, "打贏王牌多 2 元，剩 3 球領 3 元，21 元也只有 1 元利息")
+	_check(flow.last_earned_money == 6, "王牌 2 元、剩 3 球 1 元、全壘打只算這位的 1 元，18 元也只有 1 元利息")
 	flow = GameFlow.new()
 	flow.pitcher_order = 11
-	flow.pitcher_score = 555
+	flow.pitcher_score = 545
 	_play(flow, "全")
 	_check(flow.round_step == GameFlow.RoundStep.CLEARED and flow.is_finished(), "打贏第 12 位就通關")

@@ -89,6 +89,7 @@ func _initialize() -> void:
 	_test_pitch_counts()
 	_test_veteran()
 	_test_piggy_bank()
+	_test_bonus_money()
 	_test_fired_cards()
 	_test_last_ball_steal()
 	print("戰術卡測試：通過 %d 條，沒過 %d 條" % [_pass_count, _failure_count])
@@ -229,8 +230,18 @@ func _test_veteran() -> void:
 	_check(sealed_flow.pitcher_score == 0, "老將開打時被封，沒有分")
 
 
+# 多米 2026-12-29 定的級距：1 到 3 一元、4 到 6 兩元，照這樣往上。
+func _test_bonus_money() -> void:
+	var expected: Array[int] = [0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4]
+	for earned_count in expected.size():
+		var bonus_money := PitcherTargets.calc_bonus_money(earned_count)
+		_check(
+			bonus_money == expected[earned_count], "%d 球或 %d 支多領幾元" % [earned_count, earned_count]
+		)
+
+
 func _test_piggy_bank() -> void:
-	for row: Array in [["存錢筒", 9], ["", 8]]:
+	for row: Array in [["存錢筒", 6], ["", 5]]:
 		var flow := _make_flow(row[0], 1)
 		flow.money = 0
 		_play(flow, "全 全 全")
@@ -239,7 +250,7 @@ func _test_piggy_bank() -> void:
 	sealed_flow.money = 0
 	sealed_flow.pitcher_score = sealed_flow.get_target_score() - 1
 	_play(sealed_flow, "全")
-	_check(sealed_flow.money == 12, "存錢筒被封，只領 1 + 9 元和王牌的 2 元")
+	_check(sealed_flow.money == 7, "存錢筒被封，只領 1 + 3 元、全壘打 1 元和王牌的 2 元")
 
 
 # 畫面要知道上一球發動了哪幾張、多給幾分。

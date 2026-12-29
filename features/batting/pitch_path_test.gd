@@ -5,6 +5,7 @@ extends SceneTree
 ## 有任何一條沒過，結束碼是 1。
 ## 測不合法輸入時 PitchPath 會照設計印出 ERROR，那幾行是預期的。
 ## 落點（好球帶九格）的測試在 pitch_path_zone_test.gd，轉彎在 pitch_path_break_test.gd，
+## 球多快、每位投手的快慢範圍在 pitch_speed_test.gd，
 ## 五種特殊球什麼時候出現、怎麼飛在 pitch_path_special_test.gd，火箭球到回馬槍怎麼飛在
 ## pitch_path_trick_test.gd，這個檔案塞不下了。
 
@@ -48,16 +49,6 @@ const UNEVEN_PITCH_TYPES: Array[PitchPath.PitchType] = [
 	PitchPath.PitchType.LIGHTNING_BALL,
 	PitchPath.PitchType.BOOMERANG_BALL,
 ]
-# 2026-12-21 調難的變快表：表上的點、兩點中間的內插、超過最後一點。
-const EXPECTED_SPEED_SCALES: Dictionary[int, float] = {
-	0: 1.3, 3: 1.415, 6: 1.53, 15: 1.7, 30: 1.83, 100: 1.95, 250: 1.98, 1000: 2.0, 9999: 2.0
-}
-# 前七位投手有球速折扣，第八位起照表。這裡是每一位的第一球（表上 1.3 倍）乘完折扣的倍率。
-const EXPECTED_EARLY_SCALES: Array[float] = [1.04, 0.975, 1.131, 1.092, 1.131, 1.183, 1.235, 1.3]
-const FULL_SPEED_ORDER: int = 7
-# 一般玩家打到每一位時大約投完幾球（模擬量的）。第四位曾經一次快兩成，多米覺得突然變超難。
-const TYPICAL_PITCH_COUNTS: Array[int] = [2, 7, 13, 20, 26, 32, 38, 43]
-const LATE_STEP_MAX: float = 1.1  # 第四位起，每換一位最多快這麼多。
 # 掃全程時切成幾段：偏移是不是一路變大、幾成和秒數來回換是不是對得上。
 const OFFSET_SCAN_STEP_COUNT: int = 200
 
@@ -75,7 +66,6 @@ func _initialize() -> void:
 	_test_invalid_elapsed_sec()
 	_test_pitch_types()
 	_test_invalid_pitch_type()
-	_test_speed_scale()
 	print("PitchPath 測試：通過 %d 條，沒過 %d 條" % [_pass_count, _failure_count])
 	quit(1 if _failure_count > 0 else 0)
 
@@ -244,57 +234,3 @@ func _test_invalid_pitch_type() -> void:
 		"壞掉的球種照最慢的球算幾成"
 	)
 	_check(not PitchPath.is_pitch_finished(slow_sec * 0.5, INVALID_PITCH_TYPE), "壞掉的球種飛到一半還沒飛完")
-
-
-func _test_speed_ramp() -> void:
-	var last_scale := INF
-	for pitcher_order in TYPICAL_PITCH_COUNTS.size():
-		var pitch_count := TYPICAL_PITCH_COUNTS[pitcher_order]
-		var speed_scale := PitchSpeed.calc_speed_scale(pitch_count, 0.5, pitcher_order)
-		var step := speed_scale / last_scale
-		var is_smooth := step >= 1.0 and step <= LATE_STEP_MAX
-		_check(is_smooth or pitcher_order < 3, "第 %d 位比上一位快 %.2f 倍" % [pitcher_order + 1, step])
-		last_scale = speed_scale
-
-
-func _test_speed_scale() -> void:
-	for pitch_count in EXPECTED_SPEED_SCALES:
-		var expected := EXPECTED_SPEED_SCALES[pitch_count]
-		var speed_scale := PitchSpeed.calc_speed_scale(pitch_count, 0.5, FULL_SPEED_ORDER)
-		_check(is_equal_approx(speed_scale, expected), "投完 %d 球，快 %.3f 倍" % [pitch_count, expected])
-	_check(
-		is_equal_approx(PitchSpeed.calc_speed_scale(0, 0.0, FULL_SPEED_ORDER), 1.04),
-		"第一球最慢是原速的 1.04 倍"
-	)
-	_check(
-		is_equal_approx(PitchSpeed.calc_speed_scale(0, 1.0, FULL_SPEED_ORDER), 1.56),
-		"第一球最快是原速的 1.56 倍"
-	)
-	_check(
-		is_equal_approx(PitchSpeed.calc_speed_scale(100, 1.0, FULL_SPEED_ORDER), 2.0), "再快也不超過 2 倍"
-	)
-	for pitcher_order in EXPECTED_EARLY_SCALES.size():
-		var early_scale := PitchSpeed.calc_speed_scale(0, 0.5, pitcher_order)
-		var early_expected := EXPECTED_EARLY_SCALES[pitcher_order]
-		_check(
-			is_equal_approx(early_scale, early_expected),
-			"第 %d 位的第一球是原速的 %.3f 倍" % [pitcher_order + 1, early_expected]
-		)
-	_test_speed_ramp()
-	for pitch_type in ALL_PITCH_TYPES:
-		var fastest_hit_sec := (
-			TimingJudge.HIT_WIDTH_PROGRESS * EXPECTED_DURATIONS_SEC[pitch_type] * 0.5
-		)
-		_check(
-			fastest_hit_sec > MIN_HOME_RUN_WINDOW_SEC,
-			"快到 2 倍時，球種 %d 的打中窗口有 60Hz 的 %.2f 格，放得下全壘打" % [pitch_type, fastest_hit_sec * 60.0]
-		)
-	print("（接下來 4 行 ERROR 是故意餵壞的球數和亂數，屬於預期）")
-	_check(
-		is_equal_approx(PitchSpeed.calc_speed_scale(-1, 1.0, FULL_SPEED_ORDER), 1.0), "球數是負的：照原本的速度"
-	)
-	for bad_roll: float in [INVALID_NEGATIVE_PROGRESS, INVALID_OVER_PROGRESS, NAN]:
-		var speed_scale := PitchSpeed.calc_speed_scale(0, bad_roll, FULL_SPEED_ORDER)
-		_check(is_equal_approx(speed_scale, 1.3), "壞掉的亂數（%s）：照表上的倍率" % bad_roll)
-	var fastest_kmh := PitchSpeed.get_speed_kmh(PitchPath.PitchType.FASTBALL, 2.0)
-	_check(fastest_kmh == 300, "最快時快速球顯示 150 的 2 倍，300 km/h（實際 %d）" % fastest_kmh)
