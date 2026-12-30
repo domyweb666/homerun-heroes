@@ -38,6 +38,10 @@ func _initialize() -> void:
 	await process_frame
 	_check(page.is_scene_complete(), "場景裡的節點一個不少")
 	_check(not page.visible, "還沒打開時看不到")
+	var privacy_button := page.get_node("%PrivacyButton") as Button
+	_check(privacy_button.pressed.get_connections().size() == 1, "隱私權政策的按鈕有接上")
+	_check(_find_missing(privacy_button.text, TEXT_FONT).is_empty(), "隱私權政策的按鈕畫得出來")
+	_check(CreditsPage.PRIVACY_URL.begins_with("https://"), "隱私權政策用 HTTPS 開")
 	page.open(COVERED_TOP_PX)
 	_check(page.visible, "打開就看得到")
 	var frame := page.get_node("%Frame") as Control

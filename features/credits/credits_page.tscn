@@ -75,6 +75,16 @@ theme_override_font_sizes/font_size = 96
 text = "製作名單"
 horizontal_alignment = 1
 
+[node name="PrivacyButton" type="Button" parent="Frame"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"BareButton"
+theme_override_colors/font_color = Color(1, 0.85, 0.1, 1)
+theme_override_font_sizes/font_size = 44
+text = "看隱私權政策（會打開網頁）"
+
 [node name="Scroll" type="ScrollContainer" parent="Frame"]
 unique_name_in_owner = true
 layout_mode = 2

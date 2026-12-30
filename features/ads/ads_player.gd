@@ -7,6 +7,8 @@ extends RefCounted
 # 多米 AdMob 帳號的正式編號（2026-12-30 換上）。會播真的廣告，自己點會被 Google 當成作弊、可能停權。
 const BANNER_UNIT_ID: String = "ca-app-pub-7643759977011671/4843922970"
 const FULL_SCREEN_UNIT_ID: String = "ca-app-pub-7643759977011671/8212001549"
+# npa 是 Google 訂的名字，1 是只要非個人化廣告。
+const NON_PERSONALIZED_EXTRAS: Dictionary[String, String] = {"npa": "1"}
 const FULL_SCREEN_GAP_MS: int = 180000
 const FULL_SCREEN_GAP_ROUNDS: int = 3
 # 沒網路時連續幾輪很快就三振，每輪都重要一次廣告會太頻繁。
@@ -39,6 +41,9 @@ static func start() -> void:
 	if _is_started:
 		return
 	_is_started = true
+	var configuration: RequestConfiguration = RequestConfiguration.new()
+	configuration.max_ad_content_rating = RequestConfiguration.MAX_AD_CONTENT_RATING_G
+	MobileAds.set_request_configuration(configuration)
 	var listener: OnInitializationCompleteListener = OnInitializationCompleteListener.new()
 	listener.on_initialization_complete = _on_initialized
 	MobileAds.initialize(listener)
@@ -117,12 +122,19 @@ static func _on_initialized(_status: InitializationStatus) -> void:
 	_load_full_screen()
 
 
+# 只要非個人化廣告：遊戲不跳追蹤詢問，隱私權政策和 App Store 的隱私問卷都照這個寫。
+static func _create_request() -> AdRequest:
+	var request: AdRequest = AdRequest.new()
+	request.extras = NON_PERSONALIZED_EXTRAS
+	return request
+
+
 static func _load_banner() -> void:
 	if _is_banner_loaded or _is_banner_loading:
 		return
 	_is_banner_loading = true
 	_banner_request_ms = Time.get_ticks_msec()
-	_banner.load_ad(AdRequest.new())
+	_banner.load_ad(_create_request())
 
 
 static func _on_banner_loaded() -> void:
@@ -148,7 +160,7 @@ static func _load_full_screen() -> void:
 	var events: InterstitialAdLoadCallback = InterstitialAdLoadCallback.new()
 	events.on_ad_loaded = _on_full_screen_loaded
 	events.on_ad_failed_to_load = _on_full_screen_load_failed
-	InterstitialAdLoader.new().load(FULL_SCREEN_UNIT_ID, AdRequest.new(), events)
+	InterstitialAdLoader.new().load(FULL_SCREEN_UNIT_ID, _create_request(), events)
 
 
 static func _on_full_screen_loaded(loaded_ad: InterstitialAd) -> void:

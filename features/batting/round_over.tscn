@@ -8156,7 +8156,7 @@ vertical_alignment = 1
 [node name="CreditsButton" type="Button" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 880.0
+offset_left = 780.0
 offset_top = 1842.0
 offset_right = 1060.0
 offset_bottom = 1926.0
@@ -8169,7 +8169,7 @@ theme_override_colors/font_disabled_color = Color(0.78, 0.8, 0.95, 0.5)
 theme_override_colors/font_outline_color = Color(0.0196, 0.0157, 0.0588, 1)
 theme_override_constants/outline_size = 10
 theme_override_font_sizes/font_size = 34
-text = "製作名單"
+text = "隱私與製作名單"
 
 [node name="CreditsPage" parent="." instance=ExtResource("credits")]
 unique_name_in_owner = true

@@ -6,6 +6,8 @@ extends Control
 
 signal closed
 
+# App Store 規定遊戲裡要找得到隱私權政策。
+const PRIVACY_URL: String = "https://domyweb.org/tools/homerun/privacy/"
 const ENGINE_FORMAT: String = "\nGodot Engine\n\n%s"
 const PART_FORMAT: String = "%s\n(c) %s\nLicense: %s"
 const PARTS_TITLE: String = "\nThird-party parts used by Godot Engine"
@@ -20,16 +22,20 @@ var _has_engine_text: bool = false
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _entries: Control = %Entries
 @onready var _engine_license: Label = %EngineLicense
+@onready var _privacy_button: Button = %PrivacyButton
 @onready var _close_button: Button = %CloseButton
 
 
 func _ready() -> void:
 	if is_scene_complete():
+		_privacy_button.pressed.connect(_on_privacy_pressed)
 		_close_button.pressed.connect(_on_close_pressed)
 
 
 func is_scene_complete() -> bool:
-	var required_nodes: Array[Node] = [_frame, _scroll, _entries, _engine_license, _close_button]
+	var required_nodes: Array[Node] = [
+		_frame, _scroll, _entries, _engine_license, _privacy_button, _close_button
+	]
 	if required_nodes.any(func(node: Node) -> bool: return node == null):
 		push_error("製作名單：場景裡少了節點（null 的那個）：%s" % [required_nodes])
 		return false
@@ -99,6 +105,12 @@ static func _join_lines(license_text: String) -> String:
 			continue
 		paragraphs[-1] = (paragraphs[-1] + " " + line.strip_edges()).strip_edges()
 	return "\n\n".join(paragraphs.filter(func(text: String) -> bool: return not text.is_empty()))
+
+
+func _on_privacy_pressed() -> void:
+	var error := OS.shell_open(PRIVACY_URL)
+	if error != OK:
+		push_error("製作名單：隱私權政策打不開（%s）" % error_string(error))
 
 
 func _on_close_pressed() -> void:
