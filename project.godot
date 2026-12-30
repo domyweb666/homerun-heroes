@@ -8,6 +8,10 @@
 
 config_version=5
 
+[admob]
+
+general/ios/app_id="ca-app-pub-7643759977011671~2409331325"
+
 [application]
 
 config/name="全壘打英雄"

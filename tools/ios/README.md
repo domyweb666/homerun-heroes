@@ -32,4 +32,4 @@
 
 版號在 `export_presets.cfg` 的 `short_version`。遊戲不再用的素材列在 `publish.sh` 的 `SKIP`，不會發布出去。
 
-上架前把 `features/ads/ads_player.gd` 的兩個測試廣告編號，和 AdMob App ID（`project.godot` 的 `admob/general/ios/app_id`，現在沒寫，用的是 Google 的測試編號）換成你的。
+廣告編號 2026-12-30 起是多米的正式編號：兩個廣告單元在 `features/ads/ads_player.gd`，App ID 在 `project.godot` 的 `admob/general/ios/app_id`。自己裝來玩的時候不要點廣告。
